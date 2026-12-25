@@ -1,4 +1,4 @@
-// Glossary A–Z: 27 words explained simply, each with its source.
+// Glossary A–Z: words explained simply, each with its source.
 export type Mot = {
   slug: string;
   mot: string;
@@ -8,6 +8,8 @@ export type Mot = {
   source: { nom: string; url: string };
   /** Other spellings found in texts (highlighted and linked to this word). */
   alias?: string[];
+  /** Not underlined in the texts: too common, or with another meaning there (« école primaire »). */
+  discret?: boolean;
 };
 
 const SP = { nom: 'service-public.fr', url: 'https://www.service-public.fr' };
@@ -17,7 +19,10 @@ const AN = { nom: 'assemblee-nationale.fr', url: 'https://www.assemblee-national
 const SE = { nom: 'senat.fr', url: 'https://www.senat.fr' };
 const LF = { nom: 'legifrance.gouv.fr', url: 'https://www.legifrance.gouv.fr' };
 
-export const GLOSSAIRE: Mot[] = [
+const IN = { nom: 'Insee', url: 'https://www.insee.fr' };
+const AR = { nom: 'Arcom', url: 'https://www.arcom.fr' };
+
+const MOTS: Mot[] = [
   { slug: 'abstention', mot: 'Abstention', court: 'Ne pas voter alors qu’on est inscrit·e.',
     long: 'Ne pas aller voter alors qu’on est inscrit·e sur les listes électorales. Le taux d’abstention se calcule sur le nombre d’inscrits.',
     exemple: 'Au 1er tour de la présidentielle 2022, environ 26 % des inscrits se sont abstenus.', source: VP },
@@ -77,7 +82,170 @@ export const GLOSSAIRE: Mot[] = [
     long: 'Le droit de vote pour toutes les citoyennes et tous les citoyens majeurs. En France, les femmes votent depuis 1944. Il est direct quand on élit soi-même, indirect quand des élu·es votent à notre place.', source: VP },
   { slug: 'vote-blanc', mot: 'Vote blanc', court: 'Un bulletin vide, compté à part.',
     long: 'Une enveloppe vide ou un bulletin sans nom. Depuis 2014, les votes blancs sont comptés à part, mais ils n’entrent pas dans les suffrages exprimés.', source: SP, alias: ['vote blanc', 'votes blancs', 'bulletins blancs'] },
+  { slug: 'aide-medicale-d-etat', mot: 'Aide médicale d’État (AME)', court: 'Les soins des personnes sans papiers.',
+    long: 'Elle paie les soins des personnes étrangères sans papiers qui vivent en France depuis plus de trois mois et qui ont de faibles revenus.', source: SP, alias: ['aide médicale d’État'] },
+  { slug: 'amendement', mot: 'Amendement', court: 'Une modification proposée à une loi.',
+    long: 'Un changement proposé à un texte de loi pendant son examen : ajouter, modifier ou supprimer un passage. Les parlementaires et le gouvernement peuvent en déposer.', source: AN, alias: ['amendements'] },
+  { slug: 'article-49-3', mot: 'Article 49.3', court: 'Adopter une loi sans vote de l’Assemblée.',
+    long: 'Cet article de la Constitution permet au gouvernement de faire passer un texte sans vote de l’Assemblée nationale. Le texte est adopté, sauf si les député·es votent une motion de censure.', source: VP, alias: ['49.3'] },
+  { slug: 'assesseur', mot: 'Assesseur', court: 'La personne qui aide à tenir un bureau de vote.',
+    long: 'Elle vérifie ton identité, te fait signer la liste et surveille que tout se passe bien. Tout électeur peut se proposer auprès de sa mairie.', source: SP, alias: ['assesseurs'] },
+  { slug: 'bail-reel-solidaire', mot: 'Bail réel solidaire (BRS)', court: 'Acheter le logement sans acheter le terrain.',
+    long: 'Tu achètes les murs, et tu loues le terrain à un organisme public ou associatif. Le prix est plus bas, mais il y a un plafond de revenus et le prix de revente est encadré.', source: SP, alias: ['bail réel solidaire'] },
+  { slug: 'bourse', mot: 'Bourse sur critères sociaux', court: 'Une aide versée aux étudiants par le Crous.',
+    long: 'Son montant dépend surtout des revenus de tes parents, du nombre d’enfants à charge et de la distance entre chez toi et ton lieu d’études.', source: SP, alias: ['bourses sur critères sociaux'] },
+  { slug: 'campagne-officielle', mot: 'Campagne officielle', court: 'Les deux semaines avant le premier tour.',
+    long: 'Elle commence le deuxième lundi avant le premier tour. Les candidat·es ont alors le même temps de parole à la télé et à la radio, et des panneaux d’affichage de même taille.', source: CC },
+  { slug: 'capitalisation', mot: 'Capitalisation (retraite)', court: 'Épargner pour sa propre retraite.',
+    long: 'Chacun met de l’argent de côté pendant sa vie active. Cet argent est placé, puis reversé à la retraite. Le résultat dépend des placements.', source: VP, alias: ['retraite par capitalisation'] },
+  { slug: 'carte-electorale', mot: 'Carte électorale', court: 'La carte qui indique ton bureau de vote.',
+    long: 'Elle est envoyée aux personnes inscrites sur les listes. Elle n’est pas obligatoire pour voter : une pièce d’identité suffit.',
+    exemple: 'd', source: SP },
+  { slug: 'commission-europeenne', mot: 'Commission européenne', court: 'Elle propose les lois de l’Union européenne.',
+    long: 'Elle propose les textes européens et vérifie que les pays les appliquent. Elle compte un·e commissaire par pays membre.', source: VP },
+  { slug: 'conseil-d-etat', mot: 'Conseil d’État', court: 'Il juge l’administration et conseille le gouvernement.',
+    long: 'C’est le plus haut tribunal pour les conflits avec l’administration. Il donne aussi son avis sur les projets de loi avant leur passage en Conseil des ministres.', source: VP },
+  { slug: 'cotisations', mot: 'Cotisations sociales', court: 'L’argent prélevé sur les salaires pour la protection sociale.',
+    long: 'Elles financent surtout la santé, les retraites et le chômage. Une partie est payée par le salarié, l’autre par l’employeur : c’est la différence entre salaire brut et salaire net.', source: VP, alias: ['cotisations patronales', 'cotisations salariales'] },
+  { slug: 'cour-des-comptes', mot: 'Cour des comptes', court: 'Elle contrôle l’argent public.',
+    long: 'Elle vérifie comment l’État et les organismes publics dépensent leur argent, puis publie des rapports ouverts à tous.', source: VP },
+  { slug: 'csg', mot: 'CSG', court: 'Un impôt sur presque tous les revenus.',
+    long: 'La contribution sociale généralisée est prélevée sur les salaires, les retraites et les revenus du patrimoine. Elle finance la Sécurité sociale.', source: VP, alias: ['CSG'] },
+  { slug: 'decentralisation', mot: 'Décentralisation', court: 'Donner plus de pouvoir aux communes et aux régions.',
+    long: 'L’État confie des décisions à des élu·es locaux : communes, départements, régions. Par exemple, les lycées sont gérés par les régions.', source: VP },
+  { slug: 'deficit-public', mot: 'Déficit public', court: 'Quand l’État dépense plus qu’il ne gagne en un an.',
+    long: 'L’écart, sur une année, entre les dépenses et les recettes de l’État, des collectivités et de la Sécurité sociale. Il est financé par l’emprunt et s’ajoute à la dette.', source: VP, alias: ['déficits publics'] },
+  { slug: 'depouillement', mot: 'Dépouillement', court: 'Le comptage des bulletins.',
+    long: 'Il commence dès la fermeture du bureau de vote et se fait en public. Tout électeur peut y assister ou se proposer comme scrutateur.', source: SP },
+  { slug: 'dette-publique', mot: 'Dette publique', court: 'Tout ce que l’État doit rembourser.',
+    long: 'Le total des emprunts de l’État, des collectivités et de la Sécurité sociale qui restent à rembourser. À ne pas confondre avec le déficit, qui se calcule sur une seule année.', source: VP },
+  { slug: 'dissolution', mot: 'Dissolution', court: 'Mettre fin au mandat des député·es avant la date prévue.',
+    long: 'Le ou la président·e peut dissoudre l’Assemblée nationale. De nouvelles élections législatives ont alors lieu 20 à 40 jours plus tard.',
+    exemple: 'L’Assemblée nationale a été dissoute en juin 2024.', source: VP, alias: ['dissoudre l’Assemblée'] },
+  { slug: 'dpe', mot: 'DPE', court: 'La note énergétique d’un logement, de A à G.',
+    long: 'Le diagnostic de performance énergétique indique combien un logement consomme. Il est obligatoire pour vendre ou louer.', source: SP, alias: ['DPE'] },
+  { slug: 'droit-d-asile', mot: 'Droit d’asile', court: 'Protéger une personne en danger dans son pays.',
+    long: 'Il permet à une personne persécutée ou menacée dans son pays de demander la protection de la France.', source: VP },
+  { slug: 'droit-du-sol', mot: 'Droit du sol', court: 'Devenir français parce qu’on est né en France.',
+    long: 'En France, il n’est pas automatique à la naissance. Un enfant né de parents étrangers peut devenir français, au plus tard à 18 ans, s’il a vécu en France.', source: SP },
+  { slug: 'droits-de-succession', mot: 'Droits de succession', court: 'L’impôt payé sur un héritage.',
+    long: 'Leur montant dépend de la valeur de l’héritage et du lien de famille. Une partie n’est pas taxée.', source: SP },
+  { slug: 'dsa', mot: 'DSA', court: 'La loi européenne sur les grandes plateformes.',
+    long: 'Le règlement sur les services numériques oblige les réseaux sociaux et les sites de vente à agir contre les contenus illégaux et à mieux protéger les mineurs.', source: VP, alias: ['DSA'] },
+  { slug: 'elections-europeennes', mot: 'Élections européennes', court: 'Élire les député·es européen·nes.',
+    long: 'Elles ont lieu tous les cinq ans, dans tous les pays de l’Union. Depuis 2024, la France élit 81 député·es européen·nes, à la proportionnelle.', source: VP },
+  { slug: 'elections-legislatives', mot: 'Élections législatives', court: 'Élire les 577 député·es.',
+    long: 'Elles servent à élire les député·es de l’Assemblée nationale, un·e par circonscription, en deux tours.', source: AN, alias: ['législatives'] },
+  { slug: 'france-travail', mot: 'France Travail', court: 'Le service public de l’emploi.',
+    long: 'Il inscrit les demandeurs d’emploi, verse les allocations chômage et aide à trouver un travail. Il a remplacé Pôle emploi en 2024.', source: SP },
+  { slug: 'gouvernement', mot: 'Gouvernement', court: 'Le Premier ministre et ses ministres.',
+    long: 'Il décide de la politique du pays, prépare des projets de loi et fait appliquer les lois. L’Assemblée nationale peut le renverser.',
+    exemple: 'd', source: VP },
+  { slug: 'grands-electeurs', mot: 'Grands électeurs', court: 'Les élu·es qui votent aux sénatoriales.',
+    long: 'Environ 162 000 personnes, presque toutes des élu·es municipaux, qui élisent les sénateur·rices.', source: SE, alias: ['grand électeur'] },
+  { slug: 'groupe-parlementaire', mot: 'Groupe parlementaire', court: 'Des élu·es qui s’organisent ensemble.',
+    long: 'Des député·es ou des sénateur·rices aux idées proches. Un groupe a du temps de parole et des moyens pour travailler.', source: AN },
+  { slug: 'hemicycle', mot: 'Hémicycle', court: 'La salle en demi-cercle des parlementaires.',
+    long: 'La salle où siègent les député·es ou les sénateur·rices. Les groupes y sont placés de gauche à droite : c’est de là que viennent les mots « gauche » et « droite ».', source: AN },
+  { slug: 'hlm', mot: 'HLM', court: 'Un logement social au loyer limité.',
+    long: 'Une habitation à loyer modéré, réservée aux personnes dont les revenus ne dépassent pas un plafond. La demande se fait en ligne ou en mairie.', source: SP, alias: ['HLM', 'logements sociaux', 'logement social'] },
+  { slug: 'ineligibilite', mot: 'Inéligibilité', court: 'L’interdiction de se présenter à une élection.',
+    long: 'Une peine décidée par un juge, par exemple après un détournement d’argent public. La personne condamnée ne peut pas être candidate pendant la durée fixée.', source: VP },
+  { slug: 'isf', mot: 'ISF', court: 'Un ancien impôt sur les grandes fortunes.',
+    long: 'L’impôt de solidarité sur la fortune portait sur l’ensemble du patrimoine. Il a été remplacé en 2018 par l’IFI, qui ne porte que sur l’immobilier.', source: VP, alias: ['ISF'] },
+  { slug: 'journal-officiel', mot: 'Journal officiel', court: 'Là où les lois sont publiées.',
+    long: 'Le journal de l’État, consultable en ligne. Une loi ou un décret s’applique après y avoir été publié.', source: LF },
+  { slug: 'laicite', mot: 'Laïcité', court: 'L’État est neutre face aux religions.',
+    long: 'Chacun est libre de croire ou de ne pas croire. L’État ne finance et ne favorise aucune religion, selon la loi de 1905.', source: VP },
+  { slug: 'loi-de-finances', mot: 'Loi de finances', court: 'Le budget de l’État pour un an.',
+    long: 'Elle prévoit les recettes et les dépenses de l’État pour l’année suivante. Le Parlement l’examine chaque automne.', source: VP },
+  { slug: 'maprimerenov', mot: 'MaPrimeRénov’', court: 'Une aide pour rénover son logement.',
+    long: 'Une aide de l’État pour mieux isoler ou mieux chauffer un logement. Son montant dépend des revenus et des travaux.', source: SP },
+  { slug: 'mercosur', mot: 'Mercosur', court: 'Un marché commun d’Amérique du Sud.',
+    long: 'Il réunit notamment l’Argentine, le Brésil, le Paraguay et l’Uruguay. L’Union européenne a négocié avec lui un accord de commerce, très discuté chez les agriculteurs.', source: VP },
+  { slug: 'motion-de-censure', mot: 'Motion de censure', court: 'Le vote qui peut renverser le gouvernement.',
+    long: 'Si plus de la moitié des député·es la votent, le gouvernement doit démissionner. Il faut au moins 58 député·es pour la déposer.', source: AN },
+  { slug: 'navette-parlementaire', mot: 'Navette parlementaire', court: 'L’aller-retour d’une loi entre les deux chambres.',
+    long: 'Un texte passe de l’Assemblée au Sénat, et inversement, jusqu’à ce que les deux votent la même version. En cas de blocage, l’Assemblée peut avoir le dernier mot.', source: SE },
+  { slug: 'opposition', mot: 'Opposition', court: 'Les élu·es qui ne soutiennent pas le gouvernement.',
+    long: 'Elle critique, propose d’autres solutions et contrôle l’action du gouvernement. Elle a des droits garantis au Parlement.',
+    exemple: 'd', source: VP },
+  { slug: 'ordonnance', mot: 'Ordonnance', court: 'Une règle prise par le gouvernement à la place du Parlement.',
+    long: 'Le Parlement autorise le gouvernement à décider lui-même sur un sujet précis et pendant une durée limitée. Il doit ensuite l’approuver pour qu’elle ait la valeur d’une loi.', source: VP, alias: ['ordonnances'] },
+  { slug: 'otan', mot: 'OTAN', court: 'Une alliance militaire entre l’Europe et l’Amérique du Nord.',
+    long: 'Ses pays membres promettent de s’aider si l’un d’eux est attaqué. La France en fait partie depuis sa création, en 1949.', source: VP, alias: ['OTAN'] },
+  { slug: 'pac', mot: 'PAC', court: 'L’aide européenne aux agriculteurs.',
+    long: 'La politique agricole commune est un des plus gros budgets de l’Union européenne. La France est le pays qui en reçoit le plus.', source: VP, alias: ['PAC', 'politique agricole commune'] },
+  { slug: 'parcoursup', mot: 'Parcoursup', court: 'Le site pour s’inscrire dans le supérieur.',
+    long: 'La plateforme où les lycéen·nes et les étudiant·es en réorientation font leurs vœux après le bac. Ce sont les formations qui classent les dossiers.', source: SP },
+  { slug: 'parti-politique', mot: 'Parti politique', court: 'Des personnes qui défendent un même projet.',
+    long: 'Une organisation qui présente des candidat·es aux élections et participe au débat. La Constitution garantit sa liberté.',
+    exemple: 'd', source: VP },
+  { slug: 'passoire-thermique', mot: 'Passoire thermique', court: 'Un logement très mal isolé.',
+    long: 'Un logement classé F ou G par le DPE. Il coûte cher à chauffer l’hiver et devient vite trop chaud l’été.', source: SP, alias: ['passoires thermiques'] },
+  { slug: 'pouvoir-d-achat', mot: 'Pouvoir d’achat', court: 'Ce que tu peux acheter avec ton revenu.',
+    long: 'Il augmente si tes revenus montent plus vite que les prix. Il baisse si les prix montent plus vite que tes revenus.',
+    exemple: 'd', source: IN },
+  { slug: 'pouvoir-executif', mot: 'Pouvoir exécutif', court: 'Ceux qui font appliquer les lois.',
+    long: 'Le ou la président·e et le gouvernement. On le distingue du pouvoir législatif, qui vote les lois, et du pouvoir judiciaire, qui rend la justice.', source: VP },
+  { slug: 'primaire', mot: 'Primaire', court: 'Un vote pour choisir son candidat.',
+    long: 'Un parti ou plusieurs partis font voter leurs membres ou leurs sympathisants pour désigner la personne qui les représentera à l’élection.', source: VP, discret: true },
+  { slug: 'prime-d-activite', mot: 'Prime d’activité', court: 'Une aide pour les petits salaires.',
+    long: 'Elle complète les revenus des personnes qui travaillent et gagnent peu. Un étudiant ou un apprenti peut y avoir droit s’il gagne assez. Elle est versée par la CAF ou la MSA.', source: SP },
+  { slug: 'projet-de-loi', mot: 'Projet de loi', court: 'Un texte proposé par le gouvernement.',
+    long: 'Un texte écrit par le gouvernement et soumis au vote du Parlement. Quand il vient d’un·e parlementaire, on parle de proposition de loi.', source: AN, alias: ['projets de loi', 'proposition de loi', 'propositions de loi'] },
+  { slug: 'proportionnelle', mot: 'Proportionnelle', court: 'Des sièges selon le nombre de voix.',
+    long: 'Un mode de scrutin où chaque liste reçoit une part de sièges proche de sa part de voix. En France, il sert par exemple aux élections européennes.', source: VP, alias: ['à la proportionnelle'] },
+  { slug: 'quinquennat', mot: 'Quinquennat', court: 'Le mandat de cinq ans.',
+    long: 'La durée du mandat présidentiel. Il est passé de sept à cinq ans après le référendum de 2000. On ne peut pas faire plus de deux mandats de suite.', source: VP },
+  { slug: 'quorum', mot: 'Quorum', court: 'Le nombre minimum de présents pour voter.',
+    long: 'Si trop peu de personnes sont là, le vote peut être reporté. Il n’y en a pas pour la présidentielle : elle est valable quel que soit le nombre de votants.', source: VP },
+  { slug: 'recensement-citoyen', mot: 'Recensement citoyen', court: 'La démarche à faire à 16 ans.',
+    long: 'À faire en mairie ou en ligne dans les trois mois après tes 16 ans. Il permet d’être inscrit·e automatiquement sur les listes électorales à 18 ans.', source: SP },
+  { slug: 'repartition', mot: 'Répartition (retraite)', court: 'Les actifs paient les retraites d’aujourd’hui.',
+    long: 'Le système français : les cotisations de ceux qui travaillent servent à payer tout de suite les pensions des retraités.', source: VP, alias: ['retraite par répartition'] },
+  { slug: 'reserve-electorale', mot: 'Réserve électorale', court: 'Le silence des candidats avant le vote.',
+    long: 'À partir de la veille du scrutin, la campagne s’arrête : plus de meeting, de tract ni de nouveau sondage jusqu’à la fermeture des derniers bureaux.', source: CC },
+  { slug: 'ric', mot: 'RIC', court: 'Un référendum demandé par les citoyens.',
+    long: 'Avec le référendum d’initiative citoyenne, un nombre fixé de signatures suffirait à déclencher un vote. Il n’existe pas en France au niveau national.', source: VP, alias: ['RIC', 'référendum d’initiative citoyenne'] },
+  { slug: 'rip', mot: 'Référendum d’initiative partagée (RIP)', court: 'Un référendum lancé par des parlementaires et des électeurs.',
+    long: 'Il faut l’accord de 185 parlementaires, puis la signature d’un électeur sur dix. Il existe depuis 2015 et n’a encore jamais abouti.', source: CC, alias: ['référendum partagé'] },
+  { slug: 'rsa', mot: 'RSA', court: 'Un revenu minimum pour vivre.',
+    long: 'Le revenu de solidarité active est versé aux personnes sans ressources ou presque. Il faut en général avoir au moins 25 ans, sauf cas particuliers.', source: SP, alias: ['RSA'] },
+  { slug: 'schengen', mot: 'Schengen (espace)', court: 'Des pays sans contrôle à leurs frontières communes.',
+    long: 'On peut y circuler sans contrôle régulier entre les pays membres. Un pays peut rétablir des contrôles pour un temps limité.', source: VP, alias: ['espace Schengen'] },
+  { slug: 'securite-sociale', mot: 'Sécurité sociale', court: 'Elle protège contre les risques de la vie.',
+    long: 'Créée en 1945, elle couvre la santé, la famille, la retraite, les accidents du travail et l’autonomie.', source: SP },
+  { slug: 'separation-des-pouvoirs', mot: 'Séparation des pouvoirs', court: 'Voter, appliquer et juger ne se mélangent pas.',
+    long: 'Trois pouvoirs différents votent les lois, les appliquent et jugent. Cela évite qu’une seule personne décide de tout.', source: VP },
+  { slug: 'service-civique', mot: 'Service civique', court: 'Une mission utile et indemnisée pour les 16-25 ans.',
+    long: 'Un engagement volontaire de 6 à 12 mois dans une association ou un service public. L’âge limite est de 30 ans pour les jeunes en situation de handicap.', source: SP },
+  { slug: 'smic', mot: 'SMIC', court: 'Le salaire minimum légal.',
+    long: 'Aucun salarié adulte ne peut être payé moins, sauf exceptions comme l’apprentissage. Il est revu au moins une fois par an, le 1er janvier.', source: SP, alias: ['SMIC'] },
+  { slug: 'sondage', mot: 'Sondage', court: 'Une photo de l’opinion à un moment donné.',
+    long: 'On interroge un petit groupe qui ressemble à la population. Le résultat a une marge d’erreur : ce n’est pas une prédiction.', source: VP, alias: ['sondages'] },
+  { slug: 'souverainete', mot: 'Souveraineté', court: 'Pouvoir décider par soi-même.',
+    long: 'Pour un pays, le fait de choisir ses propres règles. En France, la Constitution dit que la souveraineté nationale appartient au peuple.', source: CC },
+  { slug: 'taux-de-participation', mot: 'Taux de participation', court: 'La part des inscrits qui ont voté.',
+    long: 'Il se calcule sur le nombre de personnes inscrites. C’est l’inverse du taux d’abstention.', source: VP, alias: ['Au 1er tour de la présidentielle 2022', 'il était d’environ 74 %.'] },
+  { slug: 'temps-de-parole', mot: 'Temps de parole', court: 'Le temps donné à chaque candidat dans les médias.',
+    long: 'À la télé et à la radio, l’Arcom vérifie que chaque candidat·e a une place juste, puis le même temps que les autres pendant la campagne officielle.', source: AR },
+  { slug: 'tva', mot: 'TVA', court: 'L’impôt compris dans les prix.',
+    long: 'La taxe sur la valeur ajoutée est payée à chaque achat. Son taux normal est de 20 %. Il est plus bas pour certains produits, comme la nourriture ou les livres.', source: SP, alias: ['TVA'] },
+  { slug: 'union-europeenne', mot: 'Union européenne', court: '27 pays qui décident de règles communes.',
+    long: 'Ses pays partagent un marché, des lois et, pour une partie d’entre eux, l’euro. Ses principales institutions sont la Commission, le Parlement et le Conseil.',
+    exemple: 'd', source: VP },
+  { slug: 'urne', mot: 'Urne', court: 'La boîte où tu glisses ton enveloppe.',
+    long: 'Elle est transparente et fermée par deux serrures. Un compteur affiche le nombre d’enveloppes.', source: SP },
+  { slug: 'v-republique', mot: 'Ve République', court: 'Le régime politique de la France depuis 1958.',
+    long: 'Il donne une place importante au ou à la président·e, élu·e directement par les citoyens depuis 1965.', source: VP },
+  { slug: 'zfe', mot: 'Zone à faibles émissions (ZFE)', court: 'Une zone interdite aux voitures les plus polluantes.',
+    long: 'La vignette Crit’Air dit si une voiture peut y entrer. Le Parlement a voté la fin de ces zones en 2026, mais le Conseil constitutionnel a annulé cette mesure en mai.', source: SP, alias: ['ZFE', 'zone à faibles émissions', 'zones à faibles émissions'] },
+  { slug: 'zone-tendue', mot: 'Zone tendue', court: 'Une ville où il est dur de se loger.',
+    long: 'La demande y dépasse largement le nombre de logements libres. Le préavis pour quitter une location vide y est d’un mois, au lieu de trois.', source: SP, alias: ['zones tendues'] },
 ];
+
+export const GLOSSAIRE = MOTS.sort((a, b) => a.mot.localeCompare(b.mot, 'fr'));
 
 export const GLOSSAIRE_PAR_SLUG = Object.fromEntries(GLOSSAIRE.map((m) => [m.slug, m])) as Record<string, Mot>;
 
@@ -87,7 +255,7 @@ export function motDuJour(date = new Date()): Mot {
   return GLOSSAIRE[jour % GLOSSAIRE.length];
 }
 
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'");
 
 export function chercherMots(q: string): Mot[] {
   const n = norm(q.trim());
@@ -96,6 +264,6 @@ export function chercherMots(q: string): Mot[] {
 }
 
 /** Terms to highlight inside running text, longest first. */
-export const TERMES: { terme: string; slug: string }[] = GLOSSAIRE.flatMap((m) =>
+export const TERMES: { terme: string; slug: string }[] = GLOSSAIRE.filter((m) => !m.discret).flatMap((m) =>
   [m.mot.replace(/\s*\(.*\)$/, ''), ...(m.alias ?? [])].map((t) => ({ terme: t, slug: m.slug })),
 ).sort((a, b) => b.terme.length - a.terme.length);

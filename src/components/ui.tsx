@@ -1,6 +1,6 @@
 // Shared building blocks of the VoxPop design system (UI/Bouton, UI/Puce, UI/Segment, UI/Champ,
 // UI/Interrupteur, UI/Verdict, cards, section heads, sources…).
-import { Fragment, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffectEvent, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { Link } from './Lien';
@@ -324,17 +324,6 @@ export const IconeTheme = ({ theme, size = 20 }: { theme: Theme; size?: number }
   <Icon name={theme.icone} size={size} fill="var(--moutarde)" />
 );
 
-export function CarteTheme({ theme }: { theme: Theme }) {
-  return (
-    <Link href={`/comparer/${theme.id}`} className="carte carte-theme">
-      <img src={coin56.src} alt="" className="carte-theme__coin" aria-hidden />
-      <span className="carte-theme__picto"><IconeTheme theme={theme} /></span>
-      <span className="carte-theme__titre">{theme.titre}</span>
-      <span className="carte-theme__sous">{nbSujets(theme)} à comparer</span>
-    </Link>
-  );
-}
-
 /** Themes of one family, in a single card: any number of themes fits. */
 export function CarteFamille({ titre, themes }: { titre: string; themes: Theme[] }) {
   return (
@@ -419,13 +408,15 @@ function FeuilleOuverte({ onClose, titre, surTitre, surIcone, children, pied, la
   const ref = useRef<HTMLDivElement>(null);
   const titreId = useId();
   useSortie(fond);
-  useEffect(() => {
+  const fermer = useEffectEvent(onClose);
+  useLayoutEffect(() => {
     const avant = document.activeElement as HTMLElement | null;
     const el = ref.current;
     const focusables = () => el?.querySelectorAll<HTMLElement>('button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])');
-    focusables()?.[0]?.focus();
+    const debloquer = bloquerDefilement();
+    focusables()?.[0]?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') { e.preventDefault(); fermer(); } // the page behind must not react to this key
       if (e.key === 'Tab') {
         const f = focusables();
         if (!f?.length) return;
@@ -435,13 +426,12 @@ function FeuilleOuverte({ onClose, titre, surTitre, surIcone, children, pied, la
       }
     };
     document.addEventListener('keydown', onKey);
-    const debloquer = bloquerDefilement();
     return () => {
       document.removeEventListener('keydown', onKey);
       debloquer();
-      avant?.focus?.();
+      avant?.focus?.({ preventScroll: true });
     };
-  }, [onClose]);
+  }, []);
   return createPortal(
     <div ref={fond} className="feuille-fond" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} className={cx('feuille', large && 'feuille--large', className)} role="dialog" aria-modal="true" aria-labelledby={titre ? titreId : undefined}>

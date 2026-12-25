@@ -1,12 +1,12 @@
 'use client';
 // App shell: floating pill header (desktop), title/back bars and bottom tab bar (mobile), footer.
-import { useEffect, useRef, useSyncExternalStore, ViewTransition, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, ViewTransition, type CSSProperties, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Link } from '../Lien';
 import { Icon } from '../icons/Icon';
 import type { IconName } from '../icons/iconData';
 import { cx, partager } from '../../lib/utils';
-import { revenir, useRetour } from '../../lib/mouvement';
+import { revenir, useHautDePage, useRetour } from '../../lib/mouvement';
 import { handleDe, type Handle } from '../../lib/routes';
 import { useStore } from '../../state/store';
 import { useUI } from '../../state/ui';
@@ -28,7 +28,7 @@ const ONGLETS: { id: Onglet; label: string; icone: IconName; to: string }[] = [
 export function ongletDe(path: string): Onglet | null {
   if (path === '/') return 'accueil';
   if (/^\/(comparer|candidats)/.test(path)) return 'comparer';
-  if (/^\/(comprendre|decryptages|glossaire|shorts|infographies)/.test(path)) return 'comprendre';
+  if (/^\/(comprendre|decryptages|glossaire|shorts|infographies|quiz)/.test(path)) return 'comprendre';
   if (path.startsWith('/debats')) return 'debats';
   if (path.startsWith('/verifier')) return 'verifier';
   return null;
@@ -154,7 +154,7 @@ function BarreMobile({ handle }: { handle: Handle }) {
   return (
     <header className="barre-mobile barre-mobile--retour mobile-only">
       <BoutonIcone icone="chevron-left" label="Retour" iconeTaille={24} onClick={() => revenir(router)} />
-      <p className="barre-mobile__titre">{titreDynamique ?? handle.titre}</p>
+      <p className="barre-mobile__titre" key={titreDynamique ?? handle.titre}>{titreDynamique ?? handle.titre}</p>
       <div className="barre-mobile__droite">
         {handle.actions?.includes('partager') && (
           <BoutonIcone
@@ -182,19 +182,37 @@ function BarreMobile({ handle }: { handle: Handle }) {
   );
 }
 
+/** Dark pill at the bottom of phones. A small sun rises behind the current section and travels to the next one. */
 function BarreOnglets() {
   const pathname = usePathname();
+  const router = useRouter();
   const actif = ongletDe(pathname);
+  // The sun leaves as soon as the finger lifts, without waiting for the page
+  const [vise, setVise] = useState<Onglet | null>(null);
+  const [arrivee, setArrivee] = useState(pathname);
+  if (arrivee !== pathname) { setArrivee(pathname); setVise(null); }
+  const montre = vise ?? actif;
+  const rang = ONGLETS.findIndex((o) => o.id === montre);
+  const [dernier, setDernier] = useState(Math.max(0, rang));
+  if (rang >= 0 && rang !== dernier) setDernier(rang);
   return (
     <nav className="onglets mobile-only" aria-label="Navigation principale">
-      <ul>
+      <ul className={cx(rang < 0 && 'onglets--couche')} style={{ '--rang': dernier } as CSSProperties}>
         {ONGLETS.map((o) => (
           <li key={o.id}>
-            <Link href={o.to} className={cx('onglets__item', actif === o.id && 'onglets__item--actif')} aria-current={actif === o.id ? 'page' : undefined}>
-              <span className="onglets__icone">
-                <Icon name={o.icone} size={22} strokeWidth={actif === o.id ? 2 : 1.75} />
-              </span>
-              {o.label}
+            <Link
+              href={o.to}
+              className={cx('onglets__item', montre === o.id && 'onglets__item--actif')}
+              aria-current={actif === o.id ? 'page' : undefined}
+              onTouchStart={() => { if (o.to !== pathname) router.prefetch(o.to); }}
+              onClick={(e) => {
+                if (o.to !== pathname) return setVise(o.id);
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              <span className="onglets__icone"><Icon name={o.icone} size={22} /></span>
+              <span className="onglets__nom">{o.label}</span>
             </Link>
           </li>
         ))}
@@ -204,7 +222,7 @@ function BarreOnglets() {
 }
 
 const PIED: { titre: string; liens: [string, string][] }[] = [
-  { titre: 'Comprendre', liens: [['Décryptages en 90 s', '/comprendre'], ['Glossaire A–Z', '/glossaire'], ['Lois votées au Sénat', '/comprendre/senat']] },
+  { titre: 'Comprendre', liens: [['Décryptages en 90 s', '/comprendre'], ['Glossaire A–Z', '/glossaire'], ['Teste tes connaissances', '/quiz'], ['Lois votées au Sénat', '/comprendre/senat']] },
   { titre: 'Participer', liens: [['Agenda des débats', '/debats'], ['Poser une question', '/debats/direct'], ['Vérifier une info', '/verifier']] },
   {
     titre: 'VoxPop',
@@ -248,7 +266,9 @@ function Pied() {
 }
 
 export function Layout({ children }: { children: ReactNode }) {
-  const handle = handleDe(usePathname());
+  const chemin = usePathname();
+  const handle = handleDe(chemin);
+  useHautDePage(chemin);
   const { setRecherche } = useUI();
 
   useEffect(() => {

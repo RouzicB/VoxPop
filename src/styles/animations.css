@@ -24,12 +24,13 @@
   pointer-events: none;
 }
 
+/* Both at once: the screen is never empty in between */
 ::view-transition-old(.page-sort) {
-  animation: page-sort 0.1s ease-out both;
+  animation: page-sort 0.18s ease-out both;
 }
 
 ::view-transition-new(.page-entre) {
-  animation: page-entre 0.28s var(--courbe) 0.08s both;
+  animation: page-entre 0.26s var(--courbe) both;
 }
 
 .entete__pilule {
@@ -52,12 +53,13 @@
   view-transition-class: fixe;
 }
 
+/* Its title fades in by itself (layout.css); the buttons on the right must not blink */
 .barre-mobile {
   view-transition-name: barre-mobile;
+  view-transition-class: fixe;
 }
 
-::view-transition-group(.fixe),
-::view-transition-group(barre-mobile) {
+::view-transition-group(.fixe) {
   z-index: 100;
 }
 
@@ -68,13 +70,6 @@
 
 ::view-transition-old(.fixe) {
   display: none;
-}
-
-/* The title and the buttons of the mobile bar change with the page */
-::view-transition-group(barre-mobile),
-::view-transition-old(barre-mobile),
-::view-transition-new(barre-mobile) {
-  animation-duration: 0.22s;
 }
 
 /* The portrait of a candidate moves from the list to the top of the sheet */
@@ -93,14 +88,12 @@
    Browsers without anchor positioning keep the plain background of the tab. */
 @supports (left: anchor(--a left)) {
   .entete__onglets,
-  .onglets ul,
   .segment {
     position: relative;
     isolation: isolate;
   }
 
   .entete__onglets::before,
-  .onglets ul::before,
   .segment::before {
     content: '';
     position: absolute;
@@ -119,16 +112,6 @@
     anchor-name: --onglet;
   }
 
-  .onglets ul::before {
-    position-anchor: --onglet-bas;
-    border-radius: 15px;
-    background: var(--teinte-moutarde);
-  }
-
-  .onglets__item--actif .onglets__icone {
-    anchor-name: --onglet-bas;
-  }
-
   .segment::before {
     position-anchor: --choix;
     background: var(--fond-accentue);
@@ -144,14 +127,12 @@
 
   .entete__onglet--actif,
   .entete__onglet--actif:hover,
-  .onglets__item--actif .onglets__icone,
   .segment .segment__item--actif {
     background: none;
   }
 
   /* Pages outside the five sections: no mark at all */
-  .entete__onglets:not(:has(.entete__onglet--actif))::before,
-  .onglets ul:not(:has(.onglets__item--actif))::before {
+  .entete__onglets:not(:has(.entete__onglet--actif))::before {
     opacity: 0;
   }
 
@@ -237,6 +218,11 @@
   }
 }
 
+/* The scrollbar is back while the copy fades: the copy goes on under it, so its content stays in place */
+body:not(.sans-defilement) > .sortie {
+  right: calc(-1 * var(--barre, 0px));
+}
+
 .sortie {
   pointer-events: none;
   animation: page-sort 0.2s ease-in both;
@@ -295,10 +281,6 @@
 
 :is(.entete__monvote, .barre-mobile__monvote, .barre-mobile__rond) {
   transition: background-color 0.15s, scale 0.15s;
-}
-
-.onglets__icone {
-  transition: background-color 0.2s, scale 0.15s;
 }
 
 :is(.carte-video, .carte-short, .video-une, .carte-candidat, .carte-prop--lien, .carte-replay, .carte-verif, .tuile-sujet, .une) {

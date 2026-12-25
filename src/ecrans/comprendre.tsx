@@ -7,6 +7,8 @@ import { Link } from '../components/Lien';
 import { Icon } from '../components/icons/Icon';
 import { Bouton, BoutonPartager, Champ, EnteteSection, FilAriane, Feuille, Portrait, Puce, Segment, Sources, Vide, Volet } from '../components/ui';
 import { CarteShort, CarteVideo } from '../components/cartes';
+import { MotDuJour, useMotDuJour } from '../components/MotDuJour';
+import { SautVideo } from '../components/SautVideo';
 import { BarreComprendre, teinteSujet } from '../components/BarreComprendre';
 import { Lecteur } from '../components/Lecteur';
 import { ListeChapitres } from '../components/ListeChapitres';
@@ -15,16 +17,17 @@ import { Page } from '../components/layout/Layout';
 import { useStore } from '../state/store';
 import { useUI } from '../state/ui';
 import { revenir, useBascule } from '../lib/mouvement';
-import { cx, partager, useAncre, useHydrate } from '../lib/utils';
+import { cx, partager, useAncre } from '../lib/utils';
 import { pdf } from '../lib/pdf';
 import {
-  SHORTS, SUJETS_COMPRENDRE, VIDEOS_PAR_ID, duree, dureeLongue, sujetComprendre, sujetDeVideo, type Short,
+  SHORTS, SUJETS_VIDEO, VIDEOS_PAR_ID, duree, dureeLongue, sujetComprendre, sujetDeVideo, type Short,
 } from '../data/comprendre';
 import { chapitresVideo } from '../data/chapitres';
 import { sousTitres } from '../data/sousTitres';
+import { useSauts, useTape } from '../lib/lecture';
 import { useFichierVideo } from '../lib/videos';
 import coin56 from '../assets/motifs/debats-coin-56.svg';
-import { GLOSSAIRE, GLOSSAIRE_PAR_SLUG, chercherMots, motDuJour } from '../data/glossaire';
+import { GLOSSAIRE, GLOSSAIRE_PAR_SLUG, chercherMots } from '../data/glossaire';
 import { ICONES_THEMES, PRESENTATIONS_PARTIS, libelleCandidature, presentationParSlug } from '../data/partis';
 import { CANDIDATS, CANDIDATS_PAR_ID, PARTIS, ageEtFonction, nomComplet } from '../data/candidats';
 import { Introuvable } from './divers';
@@ -41,17 +44,14 @@ export function Comprendre() {
 }
 
 /** The word changes every day: hidden until the visitor's date is known. */
-function useMotDuJour() {
-  const hydrate = useHydrate();
-  return { mot: motDuJour(hydrate ? new Date() : new Date(0)), attente: !hydrate && 'attente-visite' };
-}
+type FiltreFil = 'tout' | 'videos' | 'lecture';
 
-type FiltreFil = 'tout' | 'videos' | 'infographies';
-
-const INFOGRAPHIES_FIL = [
+const LECTURES_FIL = [
   { to: '/infographies/qui-peut-se-presenter', titre: 'Qui peut se présenter ?', detail: 'Infographie, 2 min de lecture', teinte: 'terracotta' },
   { to: '/comprendre/senat/logement-etudiant', titre: 'Vote d’une loi au Sénat', detail: 'Hémicycle de 348 sièges', teinte: 'petrole' },
+  { to: '/comprendre/senat', titre: 'Lois votées au Sénat', detail: '6 textes votés, groupe par groupe', teinte: 'terracotta' },
   { to: '/comprendre/partis', titre: 'Les partis politiques', detail: '12 partis présentés', teinte: 'moutarde' },
+  { to: '/glossaire', titre: 'Le glossaire', detail: `${GLOSSAIRE.length} mots expliqués simplement`, teinte: 'petrole' },
 ];
 
 function VideoUne({ id, surtitre, accroche }: { id: string; surtitre?: string; accroche?: string }) {
@@ -78,32 +78,30 @@ function VideoUne({ id, surtitre, accroche }: { id: string; surtitre?: string; a
 
 function FilMobile() {
   const [filtre, setFiltre] = useState<FiltreFil>('tout');
-  const { mot, attente } = useMotDuJour();
-  const videos = filtre !== 'infographies';
+  const videos = filtre !== 'lecture';
   return (
     <Page className="fil-decryptages">
       <div className="puces puces--rail" role="group" aria-label="Filtrer le fil">
         <Puce actif={filtre === 'tout'} onClick={() => setFiltre('tout')}>Tout</Puce>
         <Puce actif={filtre === 'videos'} onClick={() => setFiltre('videos')} icone="circle-play">Vidéos</Puce>
-        <Puce actif={filtre === 'infographies'} onClick={() => setFiltre('infographies')} icone="chart-no-axes-column">Infographies</Puce>
-        <Puce to="/glossaire" icone="book-open">Glossaire</Puce>
+        <Puce actif={filtre === 'lecture'} onClick={() => setFiltre('lecture')} icone="book-open">À lire</Puce>
       </div>
 
       {videos && (
         <>
           <section aria-labelledby="h-sujets">
-            <h2 className="titre-section" id="h-sujets">Explorer par sujet</h2>
+            <h2 className="titre-section" id="h-sujets">À regarder, par sujet</h2>
             <p className="fil-decryptages__sous">Toutes les vidéos d’un sujet, dans le bon ordre.</p>
             <ul className="rail rail--sujets">
-              {SUJETS_COMPRENDRE.map((s) => {
+              {SUJETS_VIDEO.map((s) => {
                 const total = (s.videos ?? []).reduce((a, x) => a + (VIDEOS_PAR_ID[x.id]?.duree ?? 0), 0);
                 return (
                   <li key={s.id}>
-                    <Link href={s.lien ?? `/comprendre/${s.id}`} className="tuile-sujet">
+                    <Link href={`/comprendre/${s.id}`} className="tuile-sujet">
                       <img src={coin56.src} alt="" className="tuile-sujet__coin" aria-hidden />
                       <span className={`pastille teinte-${teinteSujet(s.id)}`}><Icon name={s.icone} size={20} /></span>
                       <strong>{s.titre}</strong>
-                      <span>{s.videos ? `${s.videos.length} vidéos, ${Math.round(total / 60)} min` : s.compteur}</span>
+                      <span>{s.compteur}, {Math.round(total / 60)} min</span>
                     </Link>
                   </li>
                 );
@@ -131,10 +129,10 @@ function FilMobile() {
       )}
 
       {filtre !== 'videos' && (
-        <section aria-labelledby="h-infographies">
-          <h2 className="titre-section" id="h-infographies">Infographies</h2>
+        <section aria-labelledby="h-lectures">
+          <h2 className="titre-section" id="h-lectures">À lire</h2>
           <ul className="liste-infographies">
-            {INFOGRAPHIES_FIL.map((x) => (
+            {LECTURES_FIL.map((x) => (
               <li key={x.to}>
                 <Link href={x.to} className="infographie-ligne">
                   <span className={`infographie-ligne__img teinte-pleine-${x.teinte}`} aria-hidden />
@@ -146,12 +144,18 @@ function FilMobile() {
         </section>
       )}
 
-      <section className={cx('carte carte-pad mot-du-jour-fil', attente)} aria-labelledby="h-mot-jour">
-        <p className="surtitre"><Icon name="book-open" size={16} /> Mot du jour</p>
-        <h2 id="h-mot-jour">{mot.mot}</h2>
-        <p>{mot.court}</p>
-        <Link href={`/glossaire#${mot.slug}`} className="lien-fleche">Voir dans le glossaire <Icon name="arrow-right" size={16} /></Link>
-      </section>
+      {filtre !== 'videos' && (
+        <Link href="/quiz" className="invite-quiz">
+          <span className="invite-quiz__txt">
+            <span>Quiz de 10 questions</span>
+            <strong>Teste tes connaissances</strong>
+            <span>Dix vraies propositions : qui les défend&nbsp;?</span>
+          </span>
+          <Icon name="arrow-right" size={20} />
+        </Link>
+      )}
+
+      <MotDuJour />
     </Page>
   );
 }
@@ -182,13 +186,12 @@ function VueSujet({ id }: { id: string }) {
 
   return (
     <Page className="sujet-comprendre">
-      <FilAriane miettes={[{ label: 'Comprendre', to: '/comprendre' }, { label: s.titre }]} className="mobile-hidden" />
       <div className="mise-en-page-laterale">
         <BarreComprendre actif={s.id} />
         <div className="sujet-comprendre__principal">
           <header className="sujet-entete">
             <span className={`pastille pastille--grande teinte-${teinteSujet(s.id)}`}><Icon name={s.icone} size={26} /></span>
-            <p className="surtitre">Comprendre</p>
+            <p className="surtitre">En vidéo</p>
             <h1 className="titre-page">{s.titre}</h1>
             <p className="sujet-entete__desc">{s.description}</p>
             <ul className="meta-puces">
@@ -473,7 +476,6 @@ export function Glossaire() {
 
   return (
     <Page className="glossaire">
-      <FilAriane miettes={[{ label: 'Comprendre', to: '/comprendre' }, { label: 'Glossaire A–Z' }]} />
       <header className="glossaire__entete">
         <h1 className="titre-page desktop-only">Glossaire A–Z</h1>
         <p>{GLOSSAIRE.length} mots expliqués simplement, de A à Z.</p>
@@ -640,6 +642,12 @@ export function Shorts() {
     router.replace(`/shorts/${SHORTS[n].id}`);
   }, [index, router]);
 
+  const avancer = useCallback((s: number) => {
+    const m = media.current;
+    if (m?.readyState) m.currentTime = Math.min(m.duration || 0, Math.max(0, m.currentTime + s));
+  }, []);
+  const { saut, sauter } = useSauts(avancer);
+
   const lire = useCallback(() => {
     const m = media.current;
     if (!m) return;
@@ -658,11 +666,12 @@ export function Shorts() {
   useEffect(() => {
     const dialogue = () => document.querySelector('[role="dialog"]');
     const onKey = (e: KeyboardEvent) => {
-      if (dialogue()) return;
+      if (dialogue() || e.defaultPrevented) return; // Escape has just closed a dialog
       // On the volume bar, the arrows change the volume
       if ((e.target as Element).closest?.('input') && e.key !== 'Escape') return;
       if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); aller(1); }
       if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); aller(-1); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); sauter(e.key === 'ArrowRight' ? 1 : -1); }
       if (e.key === ' ' && !(e.target as Element).closest?.('button, a')) { e.preventDefault(); lire(); }
       if (e.key === 'Escape') revenir(router, '/comprendre');
     };
@@ -679,7 +688,9 @@ export function Shorts() {
     window.addEventListener('keydown', onKey);
     window.addEventListener('wheel', onWheel, { passive: true });
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('wheel', onWheel); };
-  }, [aller, lire, router]);
+  }, [aller, lire, sauter, router]);
+
+  const taper = useTape({ enLecture: lecture, simple: lire, double: sauter });
 
   const suivants = [1, 2, 3, 4].map((k) => SHORTS[(index + k) % SHORTS.length]);
   const diapos = [
@@ -726,7 +737,7 @@ export function Shorts() {
                 aria-hidden
                 tabIndex={-1}
                 {...(d.actif && {
-                  onClick: lire,
+                  onClick: taper,
                   onPlay: () => setLecture(true),
                   onPause: () => setLecture(false),
                   onError: () => { setLecture(false); setErreur(true); },
@@ -735,6 +746,9 @@ export function Shorts() {
               />
               <span className="shorts__voile" aria-hidden />
               <div className="shorts__infos">
+                {d.actif && (erreur ? (
+                  <p className="shorts__st" role="alert">La vidéo n’a pas pu être chargée. Vérifie ta connexion, puis réessaie.</p>
+                ) : prefs.sousTitres && st && <p className="shorts__st">{st.replace(/-(?=\S)/g, '-\u2060')}</p>)}
                 <p className="shorts__auteur">
                   <span className="auteur__vp" aria-hidden>VP</span>
                   VoxPop Décryptage <Icon name="badge-check" size={14} color="#fffbf5" fill="var(--palette-petrole)" />
@@ -760,9 +774,7 @@ export function Shorts() {
           <button type="button" className={cx('shorts__centre', lecture && 'shorts__centre--lecture', auto && !erreur && 'shorts__centre--auto')} onClick={lire} aria-label={lecture ? 'Pause' : 'Lecture'}>
             <Icon name={lecture ? 'pause' : 'play'} size={30} color="#fffbf5" fill={lecture ? 'none' : '#fffbf5'} />
           </button>
-          {erreur ? (
-            <p className="shorts__st" role="alert">La vidéo n’a pas pu être chargée. Vérifie ta connexion, puis réessaie.</p>
-          ) : prefs.sousTitres && st && <p className="shorts__st">{st}</p>}
+          <SautVideo saut={saut} />
         </div>
         <ul className="shorts__actions">
           <li>
@@ -787,7 +799,7 @@ export function Shorts() {
         <div className="shorts__nav">
           <button type="button" onClick={() => aller(-1)} aria-label="Short précédent"><Icon name="arrow-up" size={22} /></button>
           <button type="button" onClick={() => aller(1)} aria-label="Short suivant"><Icon name="arrow-up" size={22} style={{ transform: 'rotate(180deg)' }} /></button>
-          <p>Ou les flèches ↑ ↓ du clavier</p>
+          <p>Au clavier&nbsp;: ↑ ↓<br />± 5 secondes&nbsp;: ← →</p>
         </div>
         <h2 className="sous-titre">À suivre</h2>
         <ul className="shorts__suivants">
@@ -814,7 +826,6 @@ export function Shorts() {
 export function Partis() {
   return (
     <Page className="partis">
-      <FilAriane miettes={[{ label: 'Comprendre', to: '/comprendre' }, { label: 'Les partis politiques' }]} />
       <div className="mise-en-page-laterale">
         <BarreComprendre actif="partis" />
         <div className="partis__principal">

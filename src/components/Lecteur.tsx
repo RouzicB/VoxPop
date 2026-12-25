@@ -1,13 +1,15 @@
 // UI/Lecteur vidéo. Nothing starts on its own here (eco-design): playback begins on a tap, on the player or on a chapter. Only the shorts do.
 // Audio only, subtitles and quality follow the reading settings.
 // With `source`, a real file is played (décryptages). Without it (debates), playback is simulated.
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icons/Icon';
+import { SautVideo } from './SautVideo';
 import { Volume, useVolume } from './Volume';
 import { useStore } from '../state/store';
 import { useUI } from '../state/ui';
 import { cx, horloge, nombre } from '../lib/utils';
 import { useFichierVideo } from '../lib/videos';
+import { toucheReservee, usePleinEcran, useSauts, useTape } from '../lib/lecture';
 import fondAudio from '../assets/motifs/lecteur-audio.svg';
 
 type Props = {
@@ -109,10 +111,60 @@ export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [
     lire();
   };
 
+  // Double tap on a phone, arrows on a keyboard
+  const avancer = useCallback((s: number) => {
+    const m = media.current;
+    const depuis = m?.readyState ? m.currentTime : reprise.current?.t ?? t;
+    allerA(Math.min(duree, Math.max(0, depuis + s)));
+  }, [allerA, duree, t]);
+  const { saut, sauter } = useSauts(avancer);
+  const { plein, possible, basculer: basculerPlein } = usePleinEcran(boite, media, typeof sousTitres === 'string' ? undefined : sousTitres, duree);
+
+  // Full screen: the buttons leave after a moment without any move
+  const [calme, setCalme] = useState(false);
+  const etaitCalme = useRef(false);
+  const cacher = plein && lecture;
+  const [suivi, setSuivi] = useState(cacher);
+  if (suivi !== cacher) { setSuivi(cacher); setCalme(false); }
+  useEffect(() => {
+    if (!cacher) return;
+    let i = window.setTimeout(() => setCalme(true), 2600);
+    const reveiller = (e: Event) => {
+      if (e.type === 'pointerdown') etaitCalme.current = Boolean(boite.current?.classList.contains('lecteur--calme'));
+      setCalme(false);
+      window.clearTimeout(i);
+      i = window.setTimeout(() => setCalme(true), 2600);
+    };
+    const evenements = ['pointermove', 'pointerdown', 'keydown'];
+    evenements.forEach((x) => window.addEventListener(x, reveiller, true));
+    return () => { window.clearTimeout(i); evenements.forEach((x) => window.removeEventListener(x, reveiller, true)); };
+  }, [cacher]);
+
+  const taper = useTape({
+    enLecture: lecture,
+    simple: () => {
+      // The first tap on a bare picture only brings the buttons back
+      if (etaitCalme.current && window.matchMedia('(pointer: coarse)').matches) { etaitCalme.current = false; return; }
+      basculer();
+    },
+    double: direct ? undefined : sauter,
+  });
+
+  const clavier = useEffectEvent((e: KeyboardEvent) => {
+    if (toucheReservee(e)) return;
+    if (!direct && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); sauter(e.key === 'ArrowRight' ? 1 : -1); }
+    if (e.key.toLowerCase() === 'f' && possible) basculerPlein(prefs.sousTitres);
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => clavier(e);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   return (
     <div
       ref={boite}
-      className={cx('lecteur', vertical && 'lecteur--vertical', prefs.audioSeul && 'lecteur--audio', className)}
+      className={cx('lecteur', vertical && 'lecteur--vertical', prefs.audioSeul && 'lecteur--audio', calme && cacher && 'lecteur--calme', className)}
       onKeyDown={(e) => {
         if (e.key === ' ' && e.target === e.currentTarget) { e.preventDefault(); basculer(); }
       }}
@@ -128,7 +180,6 @@ export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [
           playsInline
           aria-hidden
           tabIndex={-1}
-          onClick={basculer}
           onPlay={() => setLecture(true)}
           onPause={() => setLecture(false)}
           onEnded={() => { setLecture(false); setT(duree); }}
@@ -155,6 +206,9 @@ export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [
       )}
       <div className={cx('lecteur__voile', source && entame && !prefs.audioSeul && 'lecteur__voile--film')} aria-hidden />
 
+      <div className="lecteur__gestes" onClick={taper} aria-hidden />
+      <SautVideo saut={saut} />
+
       {enTete && <div className="lecteur__entete">{enTete}</div>}
       {direct && !enTete && (
         <div className="lecteur__entete">
@@ -169,7 +223,7 @@ export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [
 
       {erreur ? (
         <p className="lecteur__st" role="alert">La vidéo n’a pas pu être chargée. Vérifie ta connexion, puis réessaie.</p>
-      ) : prefs.sousTitres && st && (!source || entame) && (
+      ) : prefs.sousTitres && st && (source ? entame : direct || lecture) && (
         <p className="lecteur__st" aria-live="off">{st}</p>
       )}
 
@@ -187,9 +241,14 @@ export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [
             <button type="button" onClick={() => setPref('audioSeul', !prefs.audioSeul)} aria-pressed={prefs.audioSeul} aria-label="Audio seul">
               <Icon name="headphones" size={20} color="#fffbf5" fill={prefs.audioSeul ? 'var(--palette-moutarde)' : 'none'} />
             </button>
-            <button type="button" onClick={() => ouvrir({ type: 'reglages-lecture' })} aria-label="Réglages de lecture">
+            <button type="button" className="lecteur__reglages" onClick={() => ouvrir({ type: 'reglages-lecture' })} aria-label="Réglages de lecture">
               <Icon name="sliders-horizontal" size={20} color="#fffbf5" fill="none" />
             </button>
+            {possible && (
+              <button type="button" onClick={() => basculerPlein(prefs.sousTitres)} aria-label={plein ? 'Quitter le plein écran' : 'Plein écran'}>
+                <Icon name={plein ? 'minimize' : 'maximize'} size={20} color="#fffbf5" />
+              </button>
+            )}
           </span>
         </div>
         <div
@@ -205,11 +264,6 @@ export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [
             if (direct) return;
             const r = e.currentTarget.getBoundingClientRect();
             allerA(Math.round(((e.clientX - r.left) / r.width) * duree));
-          }}
-          onKeyDown={(e) => {
-            if (direct) return;
-            if (e.key === 'ArrowRight') allerA(Math.min(duree, t + 5));
-            if (e.key === 'ArrowLeft') allerA(Math.max(0, t - 5));
           }}
         >
           <span className="lecteur__rempli" style={{ width: `${progres * 100}%` }} />

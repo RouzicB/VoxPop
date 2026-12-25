@@ -1,6 +1,6 @@
 'use client';
 // D20a/M35a laws voted in the Senate, D20/D20b/M35 vote of a law seat by seat.
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type PointerEvent } from 'react';
 import { useParams } from 'next/navigation';
 import { Link } from '../components/Lien';
 import { Icon } from '../components/icons/Icon';
@@ -36,7 +36,6 @@ export function Lois() {
 
   return (
     <Page className="lois">
-      <FilAriane miettes={[{ label: 'Comprendre', to: '/comprendre' }, { label: 'Lois votées au Sénat' }]} />
       <div className="mise-en-page-laterale">
         <BarreComprendre actif="senat" />
         <div>
@@ -165,6 +164,49 @@ function Hemicycle({ l, mode }: { l: Loi; mode: 'vote' | 'groupe' }) {
   );
 }
 
+/** Vote of one group. The figures show up in a tooltip, like on a chart: under the mouse, on tap, or with the keyboard. */
+function BarreGroupe({ nom, sigle, r, total }: { nom: string; sigle: string; r: Record<Choix, number>; total: number }) {
+  const [bulle, setBulle] = useState<{ x: number; choix?: Choix } | null>(null);
+  const presents = CHOIX.filter((c) => r[c]);
+  const pct = (n: number) => `${Math.round((n / total) * 100)}\u00a0%`;
+  const suivre = (e: PointerEvent<HTMLDivElement>) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - b.left) / b.width;
+    let fin = 0;
+    const choix = presents.find((c) => (fin += r[c] / total) >= x) ?? presents.at(-1);
+    setBulle({ x: Math.min(1, Math.max(0, x)), choix });
+  };
+  return (
+    <div
+      className="groupe__barre"
+      role="img"
+      aria-label={`${nom} : ${presents.map((c) => `${LIBELLES_VOTE[c].toLowerCase()} ${r[c]}`).join(', ')}.`}
+      tabIndex={0}
+      onPointerDown={suivre}
+      onPointerMove={suivre}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setBulle(null)}
+      onFocus={() => setBulle((b) => b ?? { x: 0.5 })}
+      onBlur={() => setBulle(null)}
+    >
+      <span className="barre-vote">
+        {presents.map((c) => (
+          <span key={c} className={cx(bulle?.choix && bulle.choix !== c && 'en-retrait')} style={{ width: `${(r[c] / total) * 100}%`, background: COULEURS_VOTE[c] }} />
+        ))}
+      </span>
+      {bulle && (
+        <span className="bulle-graphique" style={{ left: `clamp(92px, ${bulle.x * 100}%, 100% - 92px)` }}>
+          <strong className="bulle-graphique__titre">{sigle}, {total} sénateurs</strong>
+          {presents.map((c) => (
+            <span key={c} className={cx('bulle-graphique__ligne', bulle.choix === c && 'bulle-graphique__ligne--active')}>
+              <i style={{ background: COULEURS_VOTE[c] }} />{c === 'sansVote' ? 'Sans vote' : LIBELLES_VOTE[c]}<strong>{r[c]}</strong><span>{pct(r[c])}</span>
+            </span>
+          ))}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function VoteLoi() {
   const { loi } = useParams<{ loi: string }>();
   const l = trouverLoi(loi);
@@ -172,7 +214,6 @@ export function VoteLoi() {
   if (!l) return <Introuvable />;
   const adopte = estAdopte(l.total);
   const parGroupe = repartitionParGroupe(l);
-  const libelle: Record<Choix, string> = { pour: 'pour', contre: 'contre', abstention: 'abst.', sansVote: 'sans vote' };
 
   return (
     <Page className="vote-loi">
@@ -234,18 +275,19 @@ export function VoteLoi() {
 
       <section aria-labelledby="h-groupes">
         <h2 className="titre-section titre-puce" id="h-groupes">Le vote, groupe par groupe</h2>
-        <p className="section-intro">Les groupes sont rangés comme dans l’hémicycle, de gauche à droite.</p>
+        <p className="section-intro">Les groupes sont rangés comme dans l’hémicycle, de gauche à droite. <span className="desktop-only">Passe la souris sur une barre pour voir le détail.</span><span className="mobile-only">Touche une barre pour voir le détail.</span></p>
+        <ul className="legende legende--gauche">
+          {CHOIX.map((c) => <li key={c}><i style={{ background: COULEURS_VOTE[c] }} />{LIBELLES_VOTE[c]}</li>)}
+        </ul>
         <ul className="carte groupes">
           {GROUPES.map((g) => {
             const r = parGroupe[g.id];
             const pos = positionGroupe(r);
-            const detail = CHOIX.filter((c) => r[c]).map((c) => `${r[c]} ${libelle[c]}`).join(', ');
             return (
               <li key={g.id} className="groupe">
                 <span className="groupe__pastille" style={{ background: g.couleur }} aria-hidden />
                 <span className="groupe__nom"><strong>{g.nom}</strong><span>{g.id}, {g.sieges} sénateur{g.sieges > 1 ? 's' : ''}</span></span>
-                <Barre r={r} total={g.sieges} />
-                <span className="groupe__detail">{detail}</span>
+                <BarreGroupe nom={g.nom} sigle={g.id} r={r} total={g.sieges} />
                 <span className={cx('etiquette', pos === 'Pour' ? 'etiquette--pour' : pos === 'Contre' ? 'etiquette--contre' : 'etiquette--divise')}>{pos}</span>
               </li>
             );

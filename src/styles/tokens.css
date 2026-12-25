@@ -65,7 +65,7 @@
   /* Layout */
   --contenu-max: 1200px;
   --marge-mobile: 16px;
-  --tabbar-h: 72px;
+  --tabbar-h: 84px; /* bar, air under it, and the sun that sticks out */
 
   color-scheme: light;
 }

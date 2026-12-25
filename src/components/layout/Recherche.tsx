@@ -1,5 +1,5 @@
 // Search (D18 palette on desktop, M21 full screen on mobile). History stays on this device.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { Icon } from '../icons/Icon';
@@ -10,7 +10,7 @@ import { bloquerDefilement, useSortie } from '../../lib/mouvement';
 import { norm } from '../../lib/utils';
 import { THEMES, nbSujets } from '../../data/themes';
 import { CANDIDATS, nomComplet, partiDe } from '../../data/candidats';
-import { VIDEOS, dureeLongue, sujetDeVideo } from '../../data/comprendre';
+import { SHORTS, VIDEOS, dureeLongue, sujetDeVideo } from '../../data/comprendre';
 import { GLOSSAIRE } from '../../data/glossaire';
 import { VERIFICATIONS, VERDICTS } from '../../data/verifications';
 import { LOIS } from '../../data/senat';
@@ -29,9 +29,12 @@ function index(): Resultat[] {
   for (const c of CANDIDATS)
     r.push({ titre: nomComplet(c), detail: partiDe(c).nom, to: `/candidats/${c.id}`, icone: 'user-round', groupe: 'Candidats', motsCles: 'candidat candidate' });
   for (const v of VIDEOS)
-    r.push({ titre: v.titre, detail: `Décryptage de ${dureeLongue(v.duree)}`, to: `/decryptages/${v.id}`, icone: 'circle-play', groupe: 'Comprendre', motsCles: `${v.resume} ${sujetDeVideo(v.id)?.titre ?? ''}` });
+    r.push({ titre: v.titre, detail: `Décryptage de ${dureeLongue(v.duree)}`, to: `/decryptages/${v.id}`, icone: 'circle-play', groupe: 'Vidéos', motsCles: `vidéo ${v.resume} ${sujetDeVideo(v.id)?.titre ?? ''}` });
+  for (const s of SHORTS)
+    r.push({ titre: s.titre, detail: `Short de ${dureeLongue(s.duree)}`, to: `/shorts/${s.id}`, icone: 'circle-play', groupe: 'Vidéos', motsCles: `vidéo short ${s.description}` });
   for (const m of GLOSSAIRE)
     r.push({ titre: m.mot, detail: m.court, to: `/glossaire#${m.slug}`, icone: 'book-open', groupe: 'Glossaire', motsCles: `glossaire ${m.alias?.join(' ') ?? ''}` });
+  r.push({ titre: 'Teste tes connaissances', detail: 'Quiz de 10 questions : qui propose ça ?', to: '/quiz', icone: 'lightbulb', groupe: 'Comprendre', motsCles: 'quiz jeu test question propositions candidats' });
   for (const v of VERIFICATIONS)
     r.push({ titre: v.citation, detail: `Verdict : ${VERDICTS[v.verdict].label.toLowerCase()}`, to: `/verifier/${v.id}`, icone: 'shield-check', groupe: 'Vérifier', motsCles: 'vérifier' });
   for (const l of LOIS)
@@ -63,11 +66,15 @@ function Panneau() {
 
   useSortie(fond);
 
-  useEffect(() => {
-    input.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setRecherche(false);
-    document.addEventListener('keydown', onKey);
+  useLayoutEffect(() => {
     const debloquer = bloquerDefilement();
+    input.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      setRecherche(false);
+    };
+    document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       debloquer();

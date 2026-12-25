@@ -33,6 +33,7 @@ const ROUTES: [string, Handle][] = [
   ['/decryptages/:id', { titre: 'Décryptage', actions: ['partager', 'garder'] }],
   ['/infographies/qui-peut-se-presenter', { titre: 'Infographie', actions: ['partager'] }],
   ['/glossaire', { titre: 'Glossaire A–Z' }],
+  ['/quiz', { titre: 'Quiz' }],
   ['/shorts', { barre: 'aucune', immersif: true }],
   ['/shorts/:id', { barre: 'aucune', immersif: true }],
 

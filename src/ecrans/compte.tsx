@@ -5,7 +5,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Link } from '../components/Lien';
 import { Icon, type IconName } from '../components/icons/Icon';
-import { Bouton, Champ, FilAriane, Interrupteur } from '../components/ui';
+import { Bouton, Champ, Interrupteur } from '../components/ui';
 import { FormulaireCompte } from '../components/FormulaireCompte';
 import { Page } from '../components/layout/Layout';
 import { useStore, type Preferences } from '../state/store';
@@ -35,10 +35,9 @@ function BarreCompte() {
   );
 }
 
-function CadreCompte({ titre, children, miette }: { titre: string; children: ReactNode; miette?: string }) {
+function CadreCompte({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <Page className="compte">
-      {miette && <FilAriane miettes={[{ label: 'Mon compte', to: '/compte' }, { label: miette }]} />}
       <h1 className="titre-page desktop-only">{titre}</h1>
       <div className="mise-en-page-laterale">
         <BarreCompte />
@@ -161,7 +160,7 @@ export function MesDonnees() {
     toast('Tes données sont téléchargées (voxpop-donnees.json)', 'download');
   };
   return (
-    <CadreCompte titre="Mes données" miette="Mes données">
+    <CadreCompte titre="Mes données">
       <section className="carte carte-pad" aria-labelledby="h-garde">
         <h2 className="sous-titre" id="h-garde">Ce que VoxPop garde</h2>
         <ul className="liste-donnees">
@@ -215,7 +214,7 @@ export function MesSignalements() {
   const { signalements } = useStore();
   const { ouvrir } = useUI();
   return (
-    <CadreCompte titre="Mes signalements" miette="Mes signalements">
+    <CadreCompte titre="Mes signalements">
       <section className="carte" aria-labelledby="h-sig">
         <h2 className="sous-titre carte-pad" id="h-sig">Mes signalements <span className="compteur">{signalements.length}</span></h2>
         <ul className="liste-signalements">

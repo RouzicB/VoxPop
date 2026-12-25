@@ -1,5 +1,5 @@
 // Motion helpers. The animations themselves are in src/styles/animations.css.
-import { useLayoutEffect, useState, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 type Routeur = { back: () => void; push: (to: string) => void };
 
@@ -18,6 +18,39 @@ export function useRetour(ref: RefObject<HTMLElement | null>) {
     if (ref.current && performance.now() - retourDepuis < 2000) ref.current.dataset.retour = '';
     retourDepuis = -Infinity;
   }, [ref]);
+}
+
+/**
+ * A new page always starts at the top. Next.js scrolls once; on a phone the page may still be gliding from the last
+ * swipe and carry on in the new one, so the position is held for a moment, until the finger comes back.
+ * Going back keeps the place where the reader was, and links to a word or a section keep their target.
+ */
+export function useHautDePage(chemin: string) {
+  const retourVers = useRef<string | null>(null);
+  const precedent = useRef(chemin);
+  useLayoutEffect(() => {
+    const onPop = () => { retourVers.current = window.location.pathname; };
+    window.addEventListener('popstate', onPop, true);
+    return () => window.removeEventListener('popstate', onPop, true);
+  }, []);
+  useLayoutEffect(() => {
+    if (precedent.current === chemin) return;
+    precedent.current = chemin;
+    const retour = retourVers.current === chemin;
+    retourVers.current = null;
+    if (retour || window.location.hash) return;
+    const fin = performance.now() + 400;
+    let image = 0;
+    const tenir = () => {
+      if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' });
+      if (performance.now() < fin) image = requestAnimationFrame(tenir);
+    };
+    const lacher = () => cancelAnimationFrame(image);
+    tenir();
+    const gestes = ['touchstart', 'wheel', 'keydown', 'pointerdown'];
+    gestes.forEach((g) => window.addEventListener(g, lacher, { passive: true }));
+    return () => { lacher(); gestes.forEach((g) => window.removeEventListener(g, lacher)); };
+  }, [chemin]);
 }
 
 /** Class of what a tab or a filter replaces in place: it fades in, except when the page opens. */
@@ -49,12 +82,22 @@ export function useSortie(ref: RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
-/** Nothing scrolls behind an overlay. The page keeps the width of the scrollbar, so nothing moves sideways. */
+let verrous = 0;
+
+/**
+ * Nothing scrolls behind an overlay. The scrollbar goes away: its width (--barre) is given back as padding to the page
+ * and to the overlay, so neither moves sideways. Call it before the browser paints (useLayoutEffect).
+ */
 export function bloquerDefilement() {
   const { body, documentElement: html } = document;
-  if (!body.classList.contains('sans-defilement')) html.style.setProperty('--barre', `${window.innerWidth - html.clientWidth}px`);
-  body.classList.add('sans-defilement');
-  return () => body.classList.remove('sans-defilement');
+  if (++verrous === 1) {
+    const avant = html.getBoundingClientRect().width;
+    body.classList.add('sans-defilement');
+    html.style.setProperty('--barre', `${html.getBoundingClientRect().width - avant}px`);
+  }
+  return () => {
+    if (--verrous === 0) body.classList.remove('sans-defilement');
+  };
 }
 
 /** Keeps the pressed button in view while the panels around it fold. */

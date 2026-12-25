@@ -10,6 +10,8 @@ import '../styles/base.css';
 import '../styles/layout.css';
 import '../styles/ui.css';
 import '../styles/pages.css';
+import '../styles/accueil.css';
+import '../styles/quiz.css';
 import '../styles/grands-ecrans.css';
 import '../styles/animations.css';
 import { Fournisseurs } from '../components/Fournisseurs';

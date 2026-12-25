@@ -819,29 +819,6 @@ a.sources:hover {
 }
 
 /* Theme cards. Every theme looks the same: a colour per theme means nothing and could suggest a party. */
-.carte-theme {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  height: 100%;
-  min-height: 126px;
-  padding: 16px;
-  overflow: hidden;
-  transition: transform 0.15s, border-color 0.15s;
-}
-
-@media (min-width: 960px) {
-  .carte-theme {
-    padding: 20px;
-  }
-}
-
-.carte-theme:hover {
-  transform: translateY(-2px);
-  border-color: var(--texte-secondaire);
-}
-
 .carte-theme__coin {
   position: absolute;
   top: 0;
@@ -863,17 +840,6 @@ a.sources:hover {
 
 .carte-theme__picto {
   margin-bottom: 8px;
-}
-
-.carte-theme__titre {
-  font-family: var(--famille-titrage);
-  font-weight: 600;
-  font-size: 0.9375rem;
-}
-
-.carte-theme__sous {
-  font-size: 0.75rem;
-  color: var(--texte-secondaire);
 }
 
 /* Themes grouped by family: a new theme only adds one row to its card */
@@ -1323,7 +1289,103 @@ a.sources:hover {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* Whole picture: click, tap, double tap */
+.lecteur__gestes {
+  position: absolute;
+  inset: 0;
   cursor: pointer;
+  touch-action: manipulation; /* a double tap moves in the video, it does not zoom the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* "+5 s" on the tapped side */
+.saut-video {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.saut-video__bulle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 38%;
+  background: rgb(30 22 19 / 42%);
+  font-weight: 700;
+  font-size: 1rem;
+  color: #fffbf5;
+  animation: saut-video 0.7s ease-out both;
+}
+
+.saut-video__bulle--avant {
+  right: 0;
+  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+}
+
+.saut-video__bulle--arriere {
+  left: 0;
+  border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+}
+
+@keyframes saut-video {
+  0% { opacity: 0; }
+  15%, 65% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Full screen, with the same buttons */
+.lecteur:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.lecteur:fullscreen .lecteur__reglages {
+  display: none; /* its panel would open behind the video */
+}
+
+.lecteur:fullscreen .lecteur__bas {
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: max(20px, env(safe-area-inset-left));
+}
+
+.lecteur:fullscreen .lecteur__st {
+  bottom: 84px;
+  font-size: clamp(1rem, 2.2vw, 1.75rem);
+}
+
+.lecteur__bas,
+.lecteur__entete {
+  transition: opacity 0.25s;
+}
+
+.lecteur--calme {
+  cursor: none;
+}
+
+.lecteur--calme .lecteur__gestes {
+  cursor: none;
+}
+
+.lecteur--calme :is(.lecteur__bas, .lecteur__entete, .lecteur__voile) {
+  opacity: 0;
+}
+
+.lecteur--calme .lecteur__st {
+  bottom: 32px;
 }
 
 .lecteur__video--cachee {
@@ -1493,6 +1555,7 @@ a.sources:hover {
   border-radius: 8px;
   background: rgb(255 251 245 / 16%);
   font-size: 0.6875rem;
+  white-space: nowrap;
 }
 
 .lecteur__ctrl {
@@ -1514,12 +1577,18 @@ a.sources:hover {
 }
 
 /* Narrow player: room for the volume bar first */
-@container (max-width: 480px) {
+@container (max-width: 560px) {
   .lecteur__qualite > span { display: none; }
 }
 
-@container (max-width: 380px) {
+@container (max-width: 420px) {
   .lecteur__qualite { display: none; }
+}
+
+@container (max-width: 364px) {
+  .lecteur__ctrl { gap: 0; }
+  .lecteur__ctrl > button { width: 34px; }
+  .lecteur__ctrl .volume__barre { width: 52px; }
 }
 
 @container (max-width: 310px) {
@@ -1626,6 +1695,7 @@ a.sources:hover {
 .feuille-fond {
   position: fixed;
   inset: 0;
+  padding-right: var(--barre, 0);
   z-index: 300;
   display: flex;
   align-items: flex-end;
