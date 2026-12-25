@@ -2800,7 +2800,8 @@ html:has(.appli--immersif) {
   }
 }
 
-.shorts__ctrl button {
+.shorts__ctrl > button,
+.volume--pastille {
   display: grid;
   place-items: center;
   width: 40px;
@@ -2811,7 +2812,15 @@ html:has(.appli--immersif) {
   backdrop-filter: blur(6px);
 }
 
-.shorts__ctrl button:last-child {
+/* The volume bar shares the pill of its button */
+.volume--pastille {
+  display: flex;
+  width: auto;
+  padding-right: 6px;
+  border-radius: var(--r-pill);
+}
+
+.shorts__ctrl > button:last-child {
   margin-left: auto;
 }
 

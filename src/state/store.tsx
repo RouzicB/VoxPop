@@ -11,6 +11,9 @@ export type Preferences = {
   sousTitres: boolean;
   audioSeul: boolean;
   qualite: Qualite;
+  /** From 0 to 1, for every video. */
+  volume: number;
+  muet: boolean;
   rappelsDebats: boolean;
   reponsesVerifs: boolean;
 };
@@ -46,6 +49,8 @@ const INITIAL: Etat = {
     sousTitres: true,
     audioSeul: false,
     qualite: 'auto',
+    volume: 1,
+    muet: false,
     rappelsDebats: true,
     reponsesVerifs: true,
   },

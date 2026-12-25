@@ -3,6 +3,7 @@
 // With `source`, a real file is played (décryptages). Without it (debates), playback is simulated.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icons/Icon';
+import { Volume, useVolume } from './Volume';
 import { useStore } from '../state/store';
 import { useUI } from '../state/ui';
 import { cx, horloge, nombre } from '../lib/utils';
@@ -39,6 +40,7 @@ export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [
   const media = useRef<HTMLVideoElement>(null);
   const reprise = useRef<{ t: number; lecture: boolean } | null>(null);
   const fichier = useFichierVideo(source, prefs);
+  useVolume(media);
 
   const allerA = useCallback((x: number) => {
     setT(x);
@@ -166,8 +168,9 @@ export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [
           <span className="lecteur__temps">
             {direct ? `En direct · ${horloge(t)}` : `${horloge(t)} / ${horloge(duree)}`}
           </span>
-          {(source ? fichier?.endsWith('-480.mp4') : prefs.qualite === 'economie' && !prefs.audioSeul) && <span className="lecteur__qualite">480p · économie de données</span>}
+          {(source ? fichier?.endsWith('-480.mp4') : prefs.qualite === 'economie' && !prefs.audioSeul) && <span className="lecteur__qualite">480p<span> · économie de données</span></span>}
           <span className="lecteur__ctrl">
+            {source && <Volume />}
             <button type="button" onClick={() => setPref('sousTitres', !prefs.sousTitres)} aria-pressed={prefs.sousTitres} aria-label="Sous-titres">
               <Icon name="captions" size={20} color="#fffbf5" fill={prefs.sousTitres ? 'var(--palette-moutarde)' : 'none'} />
             </button>

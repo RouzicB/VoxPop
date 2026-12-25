@@ -9,6 +9,7 @@ import { Bouton, BoutonPartager, Champ, EnteteSection, FilAriane, Feuille, Portr
 import { CarteShort, CarteVideo } from '../components/cartes';
 import { BarreComprendre, teinteSujet } from '../components/BarreComprendre';
 import { Lecteur } from '../components/Lecteur';
+import { Volume, useVolume } from '../components/Volume';
 import { Page } from '../components/layout/Layout';
 import { useStore } from '../state/store';
 import { useUI } from '../state/ui';
@@ -577,11 +578,11 @@ export function Shorts() {
   const [lecture, setLecture] = useState(false);
   const [entame, setEntame] = useState(false);
   const [erreur, setErreur] = useState(false);
-  const [son, setSon] = useState(true);
   const [sources, setSources] = useState(false);
   const boite = useRef<HTMLDivElement>(null);
   const media = useRef<HTMLVideoElement>(null);
   const fichier = useFichierVideo(`/videos/shorts/${s.id}`, prefs);
+  useVolume(media, fichier);
   const textes = useMemo(() => sousTitres('shorts', s.id), [s.id]);
   const st = [...textes].reverse().find((l) => l.t <= t)?.texte ?? textes[0]?.texte;
   const geste = useRef({ dernier: 0, change: 0 });
@@ -635,6 +636,8 @@ export function Shorts() {
     const dialogue = () => document.querySelector('[role="dialog"]');
     const onKey = (e: KeyboardEvent) => {
       if (dialogue()) return;
+      // On the volume bar, the arrows change the volume
+      if ((e.target as Element).closest?.('input') && e.key !== 'Escape') return;
       if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); aller(1); }
       if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); aller(-1); }
       if (e.key === ' ' && !(e.target as Element).closest?.('button, a')) { e.preventDefault(); lire(); }
@@ -695,7 +698,7 @@ export function Shorts() {
                 src={d.fichier}
                 preload="none"
                 playsInline
-                muted={!son}
+                muted={prefs.muet}
                 aria-hidden
                 tabIndex={-1}
                 {...(d.actif && {
@@ -725,7 +728,7 @@ export function Shorts() {
           <div className="shorts__progres" aria-hidden><span style={{ width: `${Math.min(1, t / s.duree) * 100}%` }} /></div>
           <div className="shorts__ctrl">
             <button type="button" onClick={lire} aria-label={lecture ? 'Pause' : 'Lecture'}><Icon name={lecture ? 'pause' : 'play'} size={20} color="#fffbf5" fill={lecture ? 'none' : '#fffbf5'} /></button>
-            <button type="button" onClick={() => setSon(!son)} aria-label={son ? 'Couper le son' : 'Remettre le son'} aria-pressed={!son}><Icon name="volume-2" size={20} color="#fffbf5" fill="none" /></button>
+            <Volume className="volume--pastille" />
             <button type="button" onClick={() => setPref('sousTitres', !prefs.sousTitres)} aria-label="Sous-titres" aria-pressed={prefs.sousTitres}><Icon name="captions" size={20} color="#fffbf5" fill={prefs.sousTitres ? 'var(--palette-moutarde)' : 'none'} /></button>
           </div>
           <button type="button" className={cx('shorts__centre', lecture && 'shorts__centre--lecture')} onClick={lire} aria-label={lecture ? 'Pause' : 'Lecture'}>
