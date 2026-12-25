@@ -1,0 +1,200 @@
+// Search (D18 palette on desktop, M21 full screen on mobile). History stays on this device.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useRouter } from 'next/navigation';
+import { Icon } from '../icons/Icon';
+import type { IconName } from '../icons/iconData';
+import { useUI } from '../../state/ui';
+import { useStore } from '../../state/store';
+import { norm } from '../../lib/utils';
+import { THEMES } from '../../data/themes';
+import { CANDIDATS, nomComplet, partiDe } from '../../data/candidats';
+import { VIDEOS, dureeLongue, sujetDeVideo } from '../../data/comprendre';
+import { GLOSSAIRE } from '../../data/glossaire';
+import { VERIFICATIONS, VERDICTS } from '../../data/verifications';
+import { LOIS } from '../../data/senat';
+import { PRESENTATIONS_PARTIS } from '../../data/partis';
+import { DIRECT } from '../../data/debats';
+
+type Resultat = { titre: string; detail: string; to: string; icone: IconName; groupe: string; motsCles?: string };
+
+function index(): Resultat[] {
+  const r: Resultat[] = [];
+  for (const t of THEMES) {
+    r.push({ titre: t.titre, detail: 'Thème · 4 sujets à comparer', to: `/comparer/${t.id}`, icone: t.icone, groupe: 'Comparer' });
+    for (const s of t.sujets)
+      r.push({ titre: `${t.titre} : ${s.titre}`, detail: 'Comparer · 12 candidats', to: `/comparer/${t.id}/${s.id}`, icone: 'scale', groupe: 'Comparer', motsCles: Object.values(s.propositions).join(' ') });
+  }
+  for (const c of CANDIDATS)
+    r.push({ titre: nomComplet(c), detail: `Candidat·e · ${partiDe(c).nom}`, to: `/candidats/${c.id}`, icone: 'user-round', groupe: 'Candidats' });
+  for (const v of VIDEOS)
+    r.push({ titre: v.titre, detail: `Décryptage · ${dureeLongue(v.duree)}`, to: `/decryptages/${v.id}`, icone: 'circle-play', groupe: 'Comprendre', motsCles: `${v.resume} ${sujetDeVideo(v.id)?.titre ?? ''}` });
+  for (const m of GLOSSAIRE)
+    r.push({ titre: m.mot, detail: `Glossaire · ${m.court}`, to: `/glossaire#${m.slug}`, icone: 'book-open', groupe: 'Glossaire', motsCles: m.alias?.join(' ') });
+  for (const v of VERIFICATIONS)
+    r.push({ titre: v.citation, detail: `Vérifier · ${VERDICTS[v.verdict].label}`, to: `/verifier/${v.id}`, icone: 'shield-check', groupe: 'Vérifier' });
+  for (const l of LOIS)
+    r.push({ titre: l.titre, detail: `Sénat · scrutin n° ${l.numero}`, to: `/comprendre/senat/${l.id}`, icone: 'landmark', groupe: 'Comprendre' });
+  for (const p of PRESENTATIONS_PARTIS)
+    r.push({ titre: p.nom, detail: 'Parti politique · présentation', to: `/comprendre/partis/${p.slug}`, icone: 'flag', groupe: 'Comprendre' });
+  r.push({ titre: `Débat : ${DIRECT.titre}`, detail: 'Débat en direct', to: '/debats/direct', icone: 'radio', groupe: 'Débats' });
+  return r;
+}
+
+const POPULAIRES: Resultat[] = [
+  { titre: 'Emploi des jeunes', detail: 'Débat en direct · 2 340 spectateurs', to: '/debats/direct', icone: 'radio', groupe: '' },
+  { titre: 'Logement : qui propose quoi ?', detail: 'Comparer · 12 candidats', to: '/comparer/logement/loyers-etudiants', icone: 'scale', groupe: '' },
+  { titre: 'Vérifier une info vue sur les réseaux', detail: 'Vérifier · coller un lien', to: '/verifier', icone: 'shield-check', groupe: '' },
+];
+
+export function Recherche() {
+  const { recherche, setRecherche } = useUI();
+  const { recherches, ajouterRecherche, effacerRecherches } = useStore();
+  const [q, setQ] = useState('');
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const tout = useMemo(index, []);
+
+  useEffect(() => {
+    if (!recherche) return;
+    setQ('');
+    setTimeout(() => input.current?.focus(), 0);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setRecherche(false);
+    document.addEventListener('keydown', onKey);
+    document.body.classList.add('sans-defilement');
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.classList.remove('sans-defilement');
+    };
+  }, [recherche, setRecherche]);
+
+  const resultats = useMemo(() => {
+    const n = norm(q.trim());
+    if (n.length < 2) return [];
+    const mots = n.split(/\s+/);
+    return tout
+      .map((r) => {
+        const titre = norm(r.titre);
+        const reste = norm(`${r.detail} ${r.motsCles ?? ''}`);
+        if (!mots.every((m) => titre.includes(m) || reste.includes(m))) return null;
+        return { r, score: (titre.startsWith(n) ? 3 : 0) + (titre.includes(n) ? 2 : 0) + mots.filter((m) => titre.includes(m)).length };
+      })
+      .filter((x): x is { r: Resultat; score: number } => !!x)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 12)
+      .map((x) => x.r);
+  }, [q, tout]);
+
+  if (!recherche) return null;
+
+  const aller = (to: string, terme?: string) => {
+    if (terme) ajouterRecherche(terme);
+    setRecherche(false);
+    if (to.includes('#') && to.startsWith(`${window.location.pathname}#`)) {
+      // Same page, other anchor: the router does not announce it, useAncre() needs the event.
+      window.history.pushState(null, '', to);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      return;
+    }
+    router.push(to);
+  };
+
+  const groupes = [...new Set(resultats.map((r) => r.groupe))];
+
+  return createPortal(
+    <div className="recherche-fond" onMouseDown={(e) => e.target === e.currentTarget && setRecherche(false)}>
+      <div className="recherche" role="dialog" aria-modal="true" aria-label="Rechercher">
+        <form
+          className="recherche__champ"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (resultats[0]) aller(resultats[0].to, q.trim());
+          }}
+        >
+          <Icon name="search" size={20} />
+          <input
+            ref={input}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Rechercher un thème, un candidat, un mot…"
+            aria-label="Rechercher"
+            autoComplete="off"
+          />
+          <button type="button" className="recherche__fermer" onClick={() => setRecherche(false)}>
+            <span className="desktop-only"><kbd>Échap</kbd></span>
+            <span className="mobile-only">Annuler</span>
+          </button>
+        </form>
+
+        <div className="recherche__corps">
+          {q.trim().length < 2 ? (
+            <>
+              {recherches.length > 0 && (
+                <section>
+                  <div className="recherche__entete">
+                    <h2>Recherches récentes</h2>
+                    <button type="button" onClick={effacerRecherches}>Effacer</button>
+                  </div>
+                  <ul className="recherche__liste">
+                    {recherches.map((r) => (
+                      <li key={r}>
+                        <button type="button" className="recherche__item" onClick={() => setQ(r)}>
+                          <span className="recherche__pastille recherche__pastille--moutarde"><Icon name="history" size={18} /></span>
+                          <span className="recherche__txt"><strong>{r}</strong></span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              <section>
+                <div className="recherche__entete">
+                  <h2><Icon name="trending-up" size={16} /> Sujets populaires</h2>
+                </div>
+                <ul className="recherche__liste">
+                  {POPULAIRES.map((r) => (
+                    <li key={r.titre}>
+                      <button type="button" className="recherche__item" onClick={() => aller(r.to)}>
+                        <span className="recherche__pastille"><Icon name={r.icone} size={18} /></span>
+                        <span className="recherche__txt"><strong>{r.titre}</strong><span>{r.detail}</span></span>
+                        <Icon name="chevron-right" size={18} className="recherche__chevron" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </>
+          ) : resultats.length === 0 ? (
+            <div className="recherche__vide">
+              <p><strong>Aucun résultat pour « {q} »</strong></p>
+              <p>Essaie un autre mot : loyer, bourse, stage, procuration…</p>
+            </div>
+          ) : (
+            groupes.map((g) => (
+              <section key={g}>
+                <div className="recherche__entete"><h2>{g}</h2></div>
+                <ul className="recherche__liste">
+                  {resultats.filter((r) => r.groupe === g).map((r) => (
+                    <li key={r.to + r.titre}>
+                      <button type="button" className="recherche__item" onClick={() => aller(r.to, q.trim())}>
+                        <span className="recherche__pastille"><Icon name={r.icone} size={18} /></span>
+                        <span className="recherche__txt"><strong>{r.titre}</strong><span>{r.detail}</span></span>
+                        <Icon name="chevron-right" size={18} className="recherche__chevron" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </div>
+        <p className="recherche__pied">
+          <Icon name="lock" size={16} />
+          Ton historique reste sur cet appareil.
+        </p>
+      </div>
+    </div>,
+    document.body,
+  );
+}
