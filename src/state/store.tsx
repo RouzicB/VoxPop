@@ -119,7 +119,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.dataset.theme = etat.prefs.theme;
     root.dataset.texte = etat.prefs.texteAgrandi ? 'agrandi' : 'standard';
-    document.querySelectorAll('meta[name="theme-color"]:not([media*="max-width"])').forEach((m) => m.setAttribute('content', etat.prefs.theme === 'sombre' ? '#1e1613' : '#f7f1e6'));
+    document.querySelectorAll('meta[name="theme-color"]:not([media*="max-width"])').forEach((m) => m.setAttribute('content', etat.prefs.theme === 'sombre' ? '#1a120f' : '#f7f1e6'));
   }, [charge, etat.prefs.theme, etat.prefs.texteAgrandi]);
 
   const setPref = useCallback(<K extends keyof Preferences>(k: K, v: Preferences[K]) => {

@@ -45,17 +45,17 @@ export const DIRECT = {
   verif: {
     heure: '41:52',
     verdict: 'imprecis' as const,
-    citation: '« Le chômage des jeunes a doublé en 5 ans »',
+    citation: '« Le chômage des jeunes a doublé en 5 ans »',
     auteur: 'B',
     note: 'Les chiffres officiels varient selon la période choisie.',
     fiche: 'chomage-jeunes',
   },
   comparaison: { theme: 'emploi', sujet: 'jeunes-et-premier-emploi' },
   questions: [
-    { id: 'q1', pseudo: 'Léa_22', il: 'il y a 2 min', texte: 'Quelles aides pour un premier logement quand on est en alternance ?', soutiens: 12 },
-    { id: 'q2', pseudo: 'Anonyme', il: 'il y a 3 min', texte: 'Les stages de moins de 2 mois seront-ils payés ?', soutiens: 31, posee: true },
-    { id: 'q3', pseudo: 'Tom.R', il: 'il y a 4 min', texte: 'Comment vous comptez financer ça ?', soutiens: 4 },
-    { id: 'q4', pseudo: 'Sami', il: 'il y a 6 min', texte: 'Quelle place pour l’apprentissage dans le public ?', soutiens: 9 },
+    { id: 'q1', pseudo: 'Léa_22', il: 'il y a 2 min', texte: 'Quelles aides pour un premier logement quand on est en alternance ?', soutiens: 12 },
+    { id: 'q2', pseudo: 'Anonyme', il: 'il y a 3 min', texte: 'Les stages de moins de 2 mois seront-ils payés ?', soutiens: 31, posee: true },
+    { id: 'q3', pseudo: 'Tom.R', il: 'il y a 4 min', texte: 'Comment vous comptez financer ça ?', soutiens: 4 },
+    { id: 'q4', pseudo: 'Sami', il: 'il y a 6 min', texte: 'Quelle place pour l’apprentissage dans le public ?', soutiens: 9 },
   ] as Question[],
 };
 

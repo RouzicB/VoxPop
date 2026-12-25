@@ -95,7 +95,7 @@
 }
 
 .btn-icone--actif svg path:last-child {
-  fill: var(--palette-moutarde);
+  fill: var(--ic-moutarde);
 }
 
 /* ---------- Chips ---------- */
@@ -250,6 +250,19 @@
   transform: translateX(18px);
 }
 
+:root[data-theme='sombre'] .interrupteur__bouton {
+  background: var(--texte-secondaire);
+}
+
+:root[data-theme='sombre'] .interrupteur--actif {
+  border-color: var(--cta-fond);
+  background: var(--cta-fond);
+}
+
+:root[data-theme='sombre'] .interrupteur--actif .interrupteur__bouton {
+  background: var(--texte-inverse);
+}
+
 /* ---------- Fields ---------- */
 .champ {
   display: flex;
@@ -344,6 +357,19 @@
   accent-color: var(--texte-principal);
 }
 
+/* The browser draws an empty box in cold grey at night */
+:root[data-theme='sombre'] .case input:not(:checked) {
+  appearance: none;
+  border: 1.5px solid var(--texte-secondaire);
+  border-radius: 5px;
+  background: var(--fond-principal);
+}
+
+/* Chocolate badges and circles on a chocolate page */
+:root[data-theme='sombre'] :is(.badge-direct:not(.badge-direct--clair), .auteur > .auteur__vp, .video-une__chaine) {
+  background: var(--fond-accentue);
+}
+
 /* Radio list (report dialogs, quality) */
 .radios {
   margin: 0;
@@ -385,7 +411,7 @@
 
 .radios__item--actif .radios__rond {
   border: 6px solid var(--texte-principal);
-  background: #fffcf7;
+  background: var(--fond-carte);
 }
 
 .radios__item:has(input:focus-visible) .radios__rond {
@@ -602,6 +628,11 @@
   height: 36px;
   border-radius: 50%;
   background: var(--fond-accentue);
+}
+
+/* A touch deeper under a cream figure */
+.pastille.teinte-terracotta:not(:has(svg)) {
+  background: #b54c2e;
 }
 
 .teinte-rose {
@@ -1700,7 +1731,7 @@ a.sources:hover {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgb(58 38 32 / 45%);
+  background: var(--voile);
   animation: fondu 0.15s ease-out;
 }
 

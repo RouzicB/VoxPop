@@ -76,7 +76,7 @@ export function Lois() {
             );
           })}
           {liste.length === 0 && <p className="section-intro">Aucune loi ne correspond à ta recherche.</p>}
-          <p className="note-tirage"><Icon name="info" size={16} /> Source : scrutins publics du Sénat (senat.fr). Liste mise à jour après chaque séance.</p>
+          <p className="note-tirage"><Icon name="info" size={16} /> Source : scrutins publics du Sénat (senat.fr). Liste mise à jour après chaque séance.</p>
         </div>
       </div>
     </Page>
@@ -233,7 +233,7 @@ export function VoteLoi() {
               <li key={b.titre} className="carte">
                 <span className={`en-bref__picto teinte-${TEINTES_BREF[i]}`}><Icon name={b.icone} size={34} /></span>
                 <span className="en-bref__txt">
-                  <span className="en-bref__label">{i === 2 ? 'Pour qui ?' : adopte ? 'Ce qui est prévu' : 'Ce qui était prévu'}</span>
+                  <span className="en-bref__label">{i === 2 ? 'Pour qui ?' : adopte ? 'Ce qui est prévu' : 'Ce qui était prévu'}</span>
                   <strong>{b.titre}</strong>
                   <span>{b.texte}</span>
                 </span>
@@ -262,7 +262,7 @@ export function VoteLoi() {
       <section className="carte carte-pad qui-a-vote" aria-labelledby="h-qui">
         <div className="qui-a-vote__entete">
           <div>
-            <h2 className="titre-section" id="h-qui">Qui a voté quoi ?</h2>
+            <h2 className="titre-section" id="h-qui">Qui a voté quoi ?</h2>
             <p className="section-intro">Chaque arc est un siège. {mode === 'vote' ? 'Les couleurs indiquent le vote' : 'Les couleurs repèrent les groupes politiques'}, placés de gauche à droite comme dans l’hémicycle.</p>
           </div>
           <div className="qui-a-vote__mode">
@@ -298,7 +298,7 @@ export function VoteLoi() {
       <ul className="infos-3">
         <li className="carte carte-pad"><span className="info-num">1</span><strong>Un siège, une personne</strong><p>{TOTAL_SIEGES} sénateurs et sénatrices, élus pour six ans par les grands électeurs (élus locaux).</p></li>
         <li className="carte carte-pad"><span className="info-num">2</span><strong>De gauche à droite</strong><p>Les groupes sont placés comme dans l’hémicycle du Sénat.</p></li>
-        <li className="carte carte-pad"><span className="info-num">3</span><strong>D’où viennent les chiffres</strong><p>Composition des groupes au 8 décembre 2026. Source : scrutin public n° {l.numero}, compte rendu intégral de la séance (senat.fr).</p></li>
+        <li className="carte carte-pad"><span className="info-num">3</span><strong>D’où viennent les chiffres</strong><p>Composition des groupes au 8 décembre 2026. Source : scrutin public n° {l.numero}, compte rendu intégral de la séance (senat.fr).</p></li>
       </ul>
     </Page>
   );

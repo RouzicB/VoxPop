@@ -102,7 +102,7 @@ export function Debats() {
                   <span className="badge-date"><span>{d.jour}</span><strong>{d.num}</strong></span>
                   <span className="agenda__txt"><strong>{d.titre}</strong><span>{d.detail}</span></span>
                   <button type="button" className={cx('btn-icone', on && 'btn-icone--actif')} aria-pressed={on} aria-label={on ? `Retirer le rappel : ${d.titre}` : `Me rappeler : ${d.titre}`} onClick={() => rappel(d.id, d.titre)}>
-                    <Icon name="bell" size={20} fill={on ? 'var(--palette-moutarde)' : 'none'} />
+                    <Icon name="bell" size={20} fill={on ? 'var(--ic-moutarde)' : 'none'} />
                   </button>
                 </li>
               );
@@ -543,7 +543,7 @@ export function Replay() {
               </button>
               <p>{c.secondes === 0
                 ? `Présentation des règles : ${r.intervenants.length} invité·es, même temps de parole maximum par thème, questions du public relues avant publication.`
-                : `Chaque invité·e présente sa proposition sur « ${c.titre.toLowerCase()} », puis répond aux questions des jeunes invité·es.`}</p>
+                : `Chaque invité·e présente sa proposition sur « ${c.titre.toLowerCase()} », puis répond aux questions des jeunes invité·es.`}</p>
             </li>
           ))}
         </ol>

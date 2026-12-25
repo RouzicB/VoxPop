@@ -15,16 +15,16 @@ export type Groupe = {
 
 // Ordered as in the hemicycle, from left to right. Composition on 8 December 2026.
 export const GROUPES: Groupe[] = [
-  { id: 'CRCE-K', nom: 'Communiste Républicain Citoyen et Écologiste — Kanaky', legende: 'Communistes (CRCE-K)', sieges: 18, couleur: '#a8432c', position: 0 },
-  { id: 'GEST', nom: 'Écologiste — Solidarité et Territoires', legende: 'Écologistes (GEST)', sieges: 15, couleur: '#7e9070', position: 0.1 },
-  { id: 'SER', nom: 'Socialiste, Écologiste et Républicain', legende: 'Socialistes (SER)', sieges: 62, couleur: '#d98b73', position: 0.2 },
-  { id: 'RDSE', nom: 'Rassemblement Démocratique et Social Européen', legende: 'RDSE', sieges: 18, couleur: '#e2793a', position: 0.45 },
-  { id: 'RDPI', nom: 'Rassemblement des démocrates, progressistes et indépendants', legende: 'RDPI', sieges: 16, couleur: '#e0a630', position: 0.5 },
-  { id: 'UCI', nom: 'Union Centriste et Indépendants', legende: 'Centristes (UCI)', sieges: 63, couleur: '#8fb3c0', position: 0.6 },
-  { id: 'LIRT', nom: 'Les Indépendants — République et Territoires', legende: 'Indépendants (LIRT)', sieges: 14, couleur: '#5e8a9c', position: 0.7 },
-  { id: 'LR', nom: 'Les Républicains', legende: 'Républicains (LR)', sieges: 124, couleur: '#2f5f73', position: 0.8 },
-  { id: 'UNT', nom: 'Union Nationale pour les Territoires', legende: 'UNT', sieges: 15, couleur: '#3d4a52', position: 0.9 },
-  { id: 'NI', nom: 'Non-inscrits', legende: 'Non-inscrits', sieges: 3, couleur: '#b5a797', position: 0.95 },
+  { id: 'CRCE-K', nom: 'Communiste Républicain Citoyen et Écologiste — Kanaky', legende: 'Communistes (CRCE-K)', sieges: 18, couleur: 'var(--groupe-crce)', position: 0 },
+  { id: 'GEST', nom: 'Écologiste — Solidarité et Territoires', legende: 'Écologistes (GEST)', sieges: 15, couleur: 'var(--groupe-gest)', position: 0.1 },
+  { id: 'SER', nom: 'Socialiste, Écologiste et Républicain', legende: 'Socialistes (SER)', sieges: 62, couleur: 'var(--groupe-ser)', position: 0.2 },
+  { id: 'RDSE', nom: 'Rassemblement Démocratique et Social Européen', legende: 'RDSE', sieges: 18, couleur: 'var(--groupe-rdse)', position: 0.45 },
+  { id: 'RDPI', nom: 'Rassemblement des démocrates, progressistes et indépendants', legende: 'RDPI', sieges: 16, couleur: 'var(--groupe-rdpi)', position: 0.5 },
+  { id: 'UCI', nom: 'Union Centriste et Indépendants', legende: 'Centristes (UCI)', sieges: 63, couleur: 'var(--groupe-uci)', position: 0.6 },
+  { id: 'LIRT', nom: 'Les Indépendants — République et Territoires', legende: 'Indépendants (LIRT)', sieges: 14, couleur: 'var(--groupe-lirt)', position: 0.7 },
+  { id: 'LR', nom: 'Les Républicains', legende: 'Républicains (LR)', sieges: 124, couleur: 'var(--groupe-lr)', position: 0.8 },
+  { id: 'UNT', nom: 'Union Nationale pour les Territoires', legende: 'UNT', sieges: 15, couleur: 'var(--groupe-unt)', position: 0.9 },
+  { id: 'NI', nom: 'Non-inscrits', legende: 'Non-inscrits', sieges: 3, couleur: 'var(--groupe-ni)', position: 0.95 },
 ];
 
 export const TOTAL_SIEGES = 348;
@@ -32,10 +32,10 @@ export const TOTAL_SIEGES = 348;
 export type Choix = 'pour' | 'contre' | 'abstention' | 'sansVote';
 export const CHOIX: Choix[] = ['pour', 'contre', 'abstention', 'sansVote'];
 export const COULEURS_VOTE: Record<Choix, string> = {
-  pour: 'var(--palette-petrole)',
+  pour: 'var(--vote-pour)',
   contre: 'var(--palette-terracotta)',
   abstention: 'var(--palette-moutarde)',
-  sansVote: 'var(--bordure)',
+  sansVote: 'var(--vote-absent)',
 };
 export const LIBELLES_VOTE: Record<Choix, string> = {
   pour: 'Pour',

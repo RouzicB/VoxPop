@@ -19,6 +19,12 @@
   opacity: 0.2; /* light enough for the small texts that sit on it */
 }
 
+/* At night the same colours turn khaki: warmer, and a little deeper */
+:root[data-theme='sombre'] .fond-rubans {
+  filter: hue-rotate(-6deg);
+  opacity: 0.14;
+}
+
 @media (max-aspect-ratio: 1 / 1) {
   .fond-rubans {
     background-image: url('../assets/motifs/rubans-mobile.svg');
@@ -285,7 +291,6 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
-  animation: titre-barre 0.3s ease-out;
 }
 
 .barre-mobile__picto {
@@ -297,13 +302,6 @@
   border-radius: 50%;
   background: var(--lin);
   color: var(--chocolat);
-}
-
-@keyframes titre-barre {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
 }
 
 .barre-mobile__actions {
@@ -402,7 +400,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
-  animation: titre-barre 0.3s ease-out;
 }
 
 .barre-mobile__droite {
@@ -592,17 +589,13 @@
   color: rgb(243 235 221 / 78%);
 }
 
-:root[data-theme='sombre'] .pied {
-  background: #140e0c;
-}
-
 /* ---------- Search ---------- */
 .recherche-fond {
   position: fixed;
   inset: 0;
   padding-right: var(--barre, 0);
   z-index: 200;
-  background: rgb(58 38 32 / 45%);
+  background: var(--voile);
   animation: fondu 0.15s ease-out;
 }
 

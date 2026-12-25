@@ -35,7 +35,7 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
     creation: '2008', nomActuel: 'Depuis 2014 (ex-Debout la République)', site: 'debout-la-france.fr',
     tags: ['Europe', 'Démocratie', 'Économie'],
     propositions: [
-      { theme: 'Europe', texte: 'Remplacer l’Union européenne actuelle par une « Europe des nations », fondée sur la coopération entre États.' },
+      { theme: 'Europe', texte: 'Remplacer l’Union européenne actuelle par une « Europe des nations », fondée sur la coopération entre États.' },
       { theme: 'Démocratie', texte: 'Créer un référendum d’initiative citoyenne (RIC) pour que les citoyens puissent proposer des lois.' },
       { theme: 'Économie', texte: 'Favoriser les entreprises françaises dans les achats publics (patriotisme économique).' },
       { theme: 'Immigration', texte: 'Réduire fortement l’immigration et durcir l’accès à la nationalité.' },

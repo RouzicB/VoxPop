@@ -57,7 +57,7 @@ export function Methode() {
           </section>
           <div className="grille-2">
             <section className="carte carte-pad encart-qui">
-              <h2><Icon name="users" size={20} /> Qui sommes-nous ?</h2>
+              <h2><Icon name="users" size={20} /> Qui sommes-nous ?</h2>
               <p>Une association lancée par quatre personnes venues du journalisme, de l’éducation, de la com et du monde associatif.</p>
             </section>
             <section className="carte carte-pad encart-qui" id="financements">
@@ -138,7 +138,7 @@ export function Equite() {
         <EtapesParole />
       </section>
       <section className="carte carte-pad" aria-labelledby="h-chez-nous">
-        <h2 className="sous-titre" id="h-chez-nous">Et sur VoxPop ?</h2>
+        <h2 className="sous-titre" id="h-chez-nous">Et sur VoxPop ?</h2>
         <p>Nos débats n’ont pas encore commencé. Pour chacun, tu verras ici qui a été invité, qui est venu et combien de temps chaque personne a parlé.</p>
       </section>
       <Sources titre="Source" texte={SOURCE_PAROLE.texte} url={SOURCE_PAROLE.url} />
@@ -162,7 +162,7 @@ export function Charte() {
         <li><span>4</span>Pas de données personnelles dans les messages</li>
       </ol>
       <section className="carte carte-pad">
-        <h2 className="sous-titre"><Icon name="shield-check" size={20} /> Qui modère ?</h2>
+        <h2 className="sous-titre"><Icon name="shield-check" size={20} /> Qui modère ?</h2>
         <p>Des modérateurs sont là pendant chaque direct et relisent les questions avant publication.</p>
       </section>
       <section aria-labelledby="h-sanctions">

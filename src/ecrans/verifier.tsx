@@ -73,7 +73,7 @@ export function Verifier() {
       {resultat && (
         <section className="resultats-verif" aria-live="polite" aria-labelledby="h-resultat">
           <h2 className="titre-section" id="h-resultat">
-            {resultat.liste.length ? `${resultat.liste.length} vérification${resultat.liste.length > 1 ? 's' : ''} pour « ${resultat.q} »` : 'Pas encore vérifiée'}
+            {resultat.liste.length ? `${resultat.liste.length} vérification${resultat.liste.length > 1 ? 's' : ''} pour « ${resultat.q} »` : 'Pas encore vérifiée'}
           </h2>
           {resultat.liste.length ? (
             <ul className="grille-verifs">{resultat.liste.map((v) => <li key={v.id}><CarteVerif v={v} /></li>)}</ul>
@@ -117,7 +117,7 @@ export function Verifier() {
         <section className="carte carte-pad encart-demande" aria-labelledby="h-pas-encore">
           <span className="pastille pastille--grande teinte-petrole"><Icon name="send" size={22} /></span>
           <div>
-            <h2 id="h-pas-encore">Pas encore vérifiée ?</h2>
+            <h2 id="h-pas-encore">Pas encore vérifiée ?</h2>
             <p>Envoie-la-nous, on répond en 48 h.<span className="desktop-only"> C’est anonyme.</span></p>
           </div>
           <Bouton variante="contour" pleine className="desktop-only" onClick={() => ouvrir({ type: 'demander-verif', texte: q || undefined })}>Demander une vérification</Bouton>
@@ -160,7 +160,7 @@ export function FicheVerif() {
             <p>{v.vrai}</p>
           </section>
           <section className="carte carte-pad bloc-fiche" aria-labelledby="h-origine">
-            <h2 id="h-origine"><Icon name="history" size={20} /> D’où vient l’info ?</h2>
+            <h2 id="h-origine"><Icon name="history" size={20} /> D’où vient l’info ?</h2>
             <p>{v.origine}</p>
           </section>
           <section aria-labelledby="h-sources">

@@ -552,7 +552,7 @@ export const THEMES: Theme[] = [
         MLP: 'Supprimer une partie de la loi européenne sur l’IA et proposer une charte mondiale.',
         JLM: 'Interdire certains usages de l’IA, comme la reconnaissance faciale.',
         EP: 'Créer un droit à la reconversion pour les métiers menacés par l’IA.',
-        BR: 'Créer « Marianne », un assistant numérique pour toutes les démarches.',
+        BR: 'Créer « Marianne », un assistant numérique pour toutes les démarches.',
         FR: 'Empêcher que des algorithmes surveillent et dirigent les salariés.',
         EZ: 'Former à l’IA dès l’école.',
       }),

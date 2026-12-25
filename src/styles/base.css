@@ -97,6 +97,12 @@ button {
   color: var(--texte-principal);
 }
 
+/* Pictures drawn twice, once for each theme: the hidden one is not downloaded */
+:root:not([data-theme='sombre']) .en-sombre,
+:root[data-theme='sombre'] .en-clair {
+  display: none;
+}
+
 /* Accessibility helpers */
 .sr-only {
   position: absolute !important;

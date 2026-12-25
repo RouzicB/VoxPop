@@ -39,9 +39,18 @@
   color: var(--texte-secondaire);
 }
 
+/* Alone in the page, the column already spaces it */
+.page > .section-intro {
+  margin-bottom: 0;
+}
+
+.replay section > .titre-section {
+  margin-bottom: 12px;
+}
+
 .note-tirage {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   font-size: 0.8125rem;
   line-height: 1.45;
@@ -50,6 +59,7 @@
 
 .note-tirage svg {
   flex-shrink: 0;
+  margin-top: 0.09em;
 }
 
 .note-tirage a {
@@ -232,7 +242,7 @@
 }
 
 .btn--garde svg path:first-child {
-  fill: var(--palette-moutarde);
+  fill: var(--ic-moutarde);
 }
 
 .jauge {
@@ -552,6 +562,13 @@
   min-width: 0;
 }
 
+/* Phone: the filters keep a full row, sorting goes under them */
+@media (max-width: 959px) {
+  .filtres > .puces {
+    flex: 1 1 100%;
+  }
+}
+
 /* ---------- D01 / M01 · Accueil ---------- */
 .accueil__date {
   font-weight: 600;
@@ -632,7 +649,7 @@
   padding: 6px 12px;
   border: 1px solid rgb(255 251 245 / 40%);
   border-radius: var(--r-pill);
-  background: rgb(255 251 245 / 20%);
+  background: rgb(255 251 245 / 12%);
   backdrop-filter: blur(8px);
   font-weight: 600;
   font-size: 0.6875rem;
@@ -777,7 +794,7 @@
 }
 
 .rappel svg path:first-child {
-  fill: var(--palette-moutarde);
+  fill: var(--ic-moutarde);
 }
 
 .rappel--actif {
@@ -2016,11 +2033,13 @@
 .etape__case--faite .etape__rond {
   border-color: var(--palette-sauge);
   background: var(--palette-sauge);
-  color: #fffcf7;
+  color: #3a2620;
 }
 
+/* Fills its card, which is as tall as the one with the map beside it */
 .lien-officiel {
   display: flex;
+  flex: 1;
   overflow: hidden;
   border: 1px solid var(--bordure);
   border-radius: var(--r-card);
@@ -2036,6 +2055,7 @@
 .lien-officiel > div {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: flex-start;
   gap: 4px;
   padding: 14px;
@@ -2073,11 +2093,75 @@
   flex: 1;
 }
 
-.plan {
-  width: 100%;
-  height: auto;
+.bureau__form {
+  display: flex;
+  gap: 10px;
+}
+
+.bureau__form .champ {
+  flex: 1;
+  min-width: 0;
+}
+
+.carte-bureau {
+  position: relative;
+  height: 260px;
+  overflow: clip;
   border: 1px solid var(--bordure);
   border-radius: var(--r-card);
+  background: var(--fond-accentue);
+}
+
+/* The only rules of MapLibre that the map needs: its own sheet weighs 71 KB, mostly for buttons */
+.carte-bureau__carte {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  -webkit-touch-callout: none;
+}
+
+.maplibregl-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: calc(var(--r-card) - 1px);
+}
+
+.maplibregl-canvas:focus-visible {
+  outline-offset: -3px;
+}
+
+.maplibregl-interactive {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.maplibregl-interactive:active {
+  cursor: grabbing;
+}
+
+.maplibregl-touch-drag-pan,
+.maplibregl-touch-drag-pan .maplibregl-canvas {
+  touch-action: none;
+}
+
+/* The licences ask for these names next to the map */
+.carte-bureau__sources {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-top-left-radius: 8px;
+  background: color-mix(in srgb, var(--fond-carte) 82%, transparent);
+  font-size: 0.625rem;
+  line-height: 1.5;
+  color: var(--texte-secondaire);
+}
+
+.carte-bureau__sources a:hover {
+  text-decoration: underline;
 }
 
 .bureau {
@@ -2097,7 +2181,36 @@
   flex: 1;
 }
 
+@media (max-width: 599px) {
+  .bureau {
+    flex-wrap: wrap;
+  }
+  .bureau > div {
+    flex: 1 1 60%;
+  }
+  .bureau .btn,
+  .bureau__form .btn {
+    width: 100%;
+  }
+  .bureau__form {
+    flex-direction: column;
+  }
+  /* The picture goes above the text, so that the button has the whole width */
+  .lien-officiel {
+    flex-direction: column;
+  }
+  .lien-officiel img {
+    width: 100%;
+    height: 124px;
+    object-position: 50% 22%;
+  }
+  .lien-officiel > div {
+    align-items: stretch;
+  }
+}
+
 .bureau strong {
+  overflow-wrap: anywhere;
   font-weight: 600;
   font-size: 0.9375rem;
   color: var(--texte-principal);
@@ -2274,6 +2387,13 @@
   }
 }
 
+/* On a phone, the top bar already has its share button */
+@media (max-width: 959px) {
+  .sujet-entete__partager {
+    display: none;
+  }
+}
+
 .sujet-entete__partager {
   position: absolute;
   top: 0;
@@ -2284,7 +2404,7 @@
   background: var(--fond-carte);
 }
 
-.meta-puces li:nth-child(1) svg path:first-child { fill: var(--palette-terracotta); }
+.meta-puces li:nth-child(1) svg path:first-child { fill: var(--ic-terracotta); }
 
 .reprendre {
   display: grid;
@@ -2928,11 +3048,9 @@ html:has(.appli--immersif) {
   .appli--immersif {
     background: #1e1613;
   }
-  /* The video goes on behind the bar */
+  /* The video goes on behind the bar. No blur anywhere on a film: a phone would work it out again for every picture. */
   .appli--immersif .onglets {
-    background: rgb(30 22 19 / 78%);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgb(30 22 19 / 86%);
   }
   .appli--immersif .onglets ul::before {
     box-shadow: 0 0 0 3px var(--orange), 0 0 0 6px var(--terracotta);
@@ -3023,8 +3141,7 @@ html:has(.appli--immersif) {
     user-select: none;
     -webkit-user-select: none;
   }
-  .shorts__infos,
-  .shorts__centre--lecture {
+  .shorts__infos {
     pointer-events: none;
   }
   .shorts__infos a {
@@ -3043,25 +3160,48 @@ html:has(.appli--immersif) {
   }
 }
 
-/* One slide per short; two of them during the change */
-.shorts__diapo {
+/* The scroller: one screen per short, stopped by the browser itself */
+.shorts__defil {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  outline: none;
 }
 
-.shorts__diapo--entre-suivant { animation: short-entre-bas 0.5s cubic-bezier(0.22, 0.8, 0.24, 1) both; }
-.shorts__diapo--sort-suivant { animation: short-sort-haut 0.5s cubic-bezier(0.22, 0.8, 0.24, 1) both; }
-.shorts__diapo--entre-precedent { animation: short-entre-haut 0.5s cubic-bezier(0.22, 0.8, 0.24, 1) both; }
-.shorts__diapo--sort-precedent { animation: short-sort-bas 0.5s cubic-bezier(0.22, 0.8, 0.24, 1) both; }
+.shorts__defil--pret {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-width: none;
+  touch-action: pan-y pinch-zoom;
+}
 
-@keyframes short-entre-bas { from { transform: translateY(100%); } }
-@keyframes short-sort-haut { to { transform: translateY(-100%); } }
-@keyframes short-entre-haut { from { transform: translateY(-100%); } }
-@keyframes short-sort-bas { to { transform: translateY(100%); } }
+.shorts__defil::-webkit-scrollbar {
+  display: none;
+}
 
-.shorts__diapo > img,
-.shorts__diapo > video {
+.shorts__cran {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.shorts__diapo {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.shorts__film,
+.shorts__film > img,
+.shorts__film > video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -3104,7 +3244,9 @@ html:has(.appli--immersif) {
   display: block;
   height: 100%;
   background: #fffbf5;
-  transition: width 1s linear;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.28s linear;
 }
 
 .shorts__ctrl {
@@ -3130,10 +3272,8 @@ html:has(.appli--immersif) {
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid rgb(255 251 245 / 30%);
   border-radius: 50%;
-  background: rgb(255 251 245 / 18%);
-  backdrop-filter: blur(6px);
+  background: rgb(30 22 19 / 55%);
 }
 
 /* The volume bar shares the pill of its button */
@@ -3160,6 +3300,7 @@ html:has(.appli--immersif) {
   background: rgb(30 22 19 / 45%);
   transform: translate(-50%, -50%);
   transition: opacity 0.2s;
+  pointer-events: none; /* the picture behind it does the same, and lets the finger slide */
 }
 
 .shorts__centre--lecture {
@@ -3340,8 +3481,7 @@ html:has(.appli--immersif) {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgb(255 251 245 / 18%);
-  backdrop-filter: blur(6px);
+  background: rgb(30 22 19 / 55%);
 }
 
 @media (min-width: 960px) {
@@ -3364,8 +3504,7 @@ html:has(.appli--immersif) {
 
 /* Phone lying down: the whole video in the middle, the words on its left, the buttons on its right */
 @media (max-width: 959px) and (max-height: 500px) {
-  .shorts__diapo > img,
-  .shorts__diapo > video {
+  .shorts__film {
     left: calc(50% - 50vh * 9 / 16);
     width: calc(100vh * 9 / 16);
   }
@@ -4074,7 +4213,7 @@ html:has(.appli--immersif) {
   min-width: 44px;
   padding: 0 14px;
   border-radius: 26px 6px 6px 26px;
-  background: var(--palette-petrole);
+  background: var(--vote-pour);
 }
 
 .duel-vote__barre > span:last-child {
@@ -4380,8 +4519,9 @@ html:has(.appli--immersif) {
   animation: fondu 0.12s ease-out;
 }
 
-:root[data-theme='sombre'] .bulle-graphique {
-  background: #120c0a;
+:root[data-theme='sombre'] :is(.bulle-graphique, .hemicycle__bulle) {
+  background: #5b443a;
+  box-shadow: 0 0 0 1px rgb(255 252 247 / 14%), 0 10px 28px rgb(0 0 0 / 50%);
 }
 
 .bulle-graphique__ligne {
@@ -4501,7 +4641,7 @@ html:has(.appli--immersif) {
 }
 
 .debats .bandeau .puce svg path:first-child {
-  fill: var(--palette-moutarde);
+  fill: var(--ic-moutarde);
 }
 
 .direct-une {
@@ -5581,7 +5721,7 @@ html:has(.appli--immersif) {
 .suivi__etapes .fait > span:first-child {
   border-color: var(--palette-sauge);
   background: var(--palette-sauge);
-  color: #fffcf7;
+  color: #3a2620;
 }
 
 .suivi__etapes .en-cours > span:first-child {
@@ -5658,11 +5798,11 @@ html:has(.appli--immersif) {
 }
 
 .verifier .puces .puce:nth-child(3) svg path:first-child {
-  fill: var(--verdict-imprecis);
+  fill: var(--ic-moutarde);
 }
 
 .verifier .puces .puce:nth-child(4) svg path:first-child {
-  fill: var(--verdict-vrai);
+  fill: var(--ic-sauge);
 }
 
 .grille-verifs {
@@ -6338,7 +6478,10 @@ html:has(.appli--immersif) {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin-bottom: 16px;
+}
+
+.liste-donnees + * {
+  margin-top: 16px;
 }
 
 .liste-donnees li {
@@ -6366,7 +6509,7 @@ html:has(.appli--immersif) {
   margin-bottom: 8px;
 }
 
-.compte__principal > section > p {
+.compte__principal > section > p:not(.surtitre) {
   margin-bottom: 14px;
   font-size: 0.9375rem;
   color: var(--texte-secondaire);
@@ -6447,6 +6590,7 @@ html:has(.appli--immersif) {
   align-items: center;
   gap: 14px;
   min-height: 72px;
+  padding-block: 12px;
   border-bottom: 1px solid var(--bordure);
   font-weight: 500;
   font-size: 0.9375rem;
@@ -6591,17 +6735,17 @@ html:has(.appli--immersif) {
   gap: 10px;
 }
 
-.liste-sources ul {
+.documents ul {
   display: flex;
   flex-direction: column;
   margin-top: 6px;
 }
 
-.liste-sources li + li {
+.documents li + li {
   border-top: 1px solid var(--bordure);
 }
 
-.liste-sources a {
+.documents a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -6611,11 +6755,11 @@ html:has(.appli--immersif) {
   text-decoration: none;
 }
 
-.liste-sources li:last-child a {
+.documents li:last-child a {
   padding-bottom: 0;
 }
 
-.liste-sources a > span {
+.documents a > span {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -6623,28 +6767,26 @@ html:has(.appli--immersif) {
   overflow-wrap: anywhere;
 }
 
-.liste-sources a strong {
+.documents a strong {
   font-weight: 600;
   font-size: 0.875rem;
 }
 
-.liste-sources a:hover strong {
+.documents a:hover strong {
   text-decoration: underline;
 }
 
-.liste-sources a > span > span {
+.documents a > span > span {
   font-size: 0.75rem;
   color: var(--texte-secondaire);
 }
 
-.liste-sources svg {
+.documents svg {
   flex-shrink: 0;
 }
 
-.equite > .carte {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+.equite > section.carte > .sous-titre {
+  margin-bottom: 14px;
 }
 
 /* M30 · Charte */
@@ -6663,6 +6805,7 @@ html:has(.appli--immersif) {
   align-items: center;
   gap: 14px;
   min-height: 64px;
+  padding-block: 12px;
   border-bottom: 1px solid var(--bordure);
   font-weight: 500;
   font-size: 0.9375rem;
@@ -6802,6 +6945,7 @@ html:has(.appli--immersif) {
   align-items: center;
   gap: 12px;
   min-height: 58px;
+  padding-block: 12px;
   border-bottom: 1px solid var(--bordure);
   font-weight: 500;
   font-size: 0.9375rem;
@@ -7467,7 +7611,14 @@ html:has(.appli--immersif) {
 }
 
 @media (max-width: 959px) {
+  .fiche-verif__date {
+    margin-top: -14px;
+  }
+}
+
+@media (max-width: 959px) {
   .fiche-verif__citation {
+    margin-top: -10px;
     font-size: 1.5rem;
   }
   .fiche-verif__meta {
@@ -7530,5 +7681,16 @@ html:has(.appli--immersif) {
   }
   .prochain__bas .rappel {
     padding-inline: 12px;
+  }
+}
+
+/* ---------- Phone and tablet: one spacing between the blocks of a page ---------- */
+@media (max-width: 959px) {
+  .proposition .col-principale,
+  .fiche-verif .col-principale,
+  .compte__principal,
+  .methode__col,
+  .direct__grille {
+    gap: 24px;
   }
 }

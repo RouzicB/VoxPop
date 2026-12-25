@@ -94,7 +94,7 @@ export function FormulaireCompte({ mode, setMode, apres, direct }: {
           {!direct && (
             <label className="case"><input type="checkbox" checked={rester} onChange={(e) => setRester(e.target.checked)} /> Rester connecté sur cet appareil</label>
           )}
-          <Link href="/mot-de-passe-oublie" className="lien-discret">Mot de passe oublié ?</Link>
+          <Link href="/mot-de-passe-oublie" className="lien-discret">Mot de passe oublié ?</Link>
         </div>
       ) : (
         <>
@@ -106,7 +106,7 @@ export function FormulaireCompte({ mode, setMode, apres, direct }: {
       <Bouton type="submit" pleine>
         {connexion ? (direct ? 'Se connecter et rejoindre le direct' : 'Se connecter') : direct ? 'Créer mon compte et rejoindre le direct' : 'Créer mon compte'}
       </Bouton>
-      <p className="form-compte__separateur"><span>{connexion ? 'Pas encore de compte ?' : 'Déjà inscrit·e ?'}</span></p>
+      <p className="form-compte__separateur"><span>{connexion ? 'Pas encore de compte ?' : 'Déjà inscrit·e ?'}</span></p>
       <Bouton variante="clair" pleine onClick={() => { setErreur(''); setMode(connexion ? 'inscription' : 'connexion'); }}>
         {connexion ? (direct ? 'Créer un compte en 2 minutes' : 'Créer un compte') : 'J’ai déjà un compte'}
       </Bouton>

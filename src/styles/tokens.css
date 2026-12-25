@@ -28,6 +28,29 @@
   --teinte-sauge: #d8dfcf;
   /* "What you have opened": same colour for every theme, strong enough to stand out from the background ribbon */
   --teinte-forte-moutarde: #ecc25c;
+  --ciel: #f5dfae; /* behind the sun of the home page */
+  --voile: rgb(58 38 32 / 45%); /* behind a dialog */
+
+  /* Charts of the Senate: votes and groups */
+  --vote-pour: #2f5f73;
+  --vote-absent: #e4d8c5;
+  --groupe-crce: #a8432c;
+  --groupe-gest: #7e9070;
+  --groupe-ser: #d98b73;
+  --groupe-rdse: #e2793a;
+  --groupe-rdpi: #e0a630;
+  --groupe-uci: #8fb3c0;
+  --groupe-lirt: #5e8a9c;
+  --groupe-lr: #2f5f73;
+  --groupe-unt: #3d4a52;
+  --groupe-ni: #b5a797;
+
+  /* Colour shapes of the icons, under a dark line */
+  --ic-moutarde: #e0a630;
+  --ic-sauge: #9ba88a;
+  --ic-rose: #e9b7a2;
+  --ic-orange: #e2793a;
+  --ic-terracotta: #c65a3a;
 
   /* Visual palette — illustrations only, never to encode information */
   --terracotta: #c65a3a;
@@ -70,26 +93,80 @@
   color-scheme: light;
 }
 
-/* Mode Sombre (chocolat) — prepared in the Figma variables */
+/* Mode Sombre (chocolat): the same warm world at night. Each surface is one clear step above the one below it. */
 :root[data-theme='sombre'] {
-  --fond-principal: #1e1613;
-  --fond-carte: #2a201c;
-  --fond-accentue: #3a2c26;
-  --bordure: #4a3a33;
-  --texte-principal: #f3ebdd;
-  --texte-secondaire: #c9b8a8;
-  --texte-inverse: #1e1613;
-  --cta-fond: #8fbacb;
-  --cta-presse: #7aa6b8;
-  --cta-doux: #24363d;
-  --teinte-moutarde: #4a3b22;
-  --teinte-rose: #4a3029;
-  --teinte-petrole: #23353c;
-  --teinte-sauge: #2f3628;
-  --teinte-forte-moutarde: #74591f;
-  --ombre-carte: 0 10px 28px -6px rgb(0 0 0 / 30%), 0 1px 2px 0 rgb(0 0 0 / 25%);
-  --ombre-nav: 0 8px 24px 0 rgb(0 0 0 / 30%);
+  --fond-principal: #1a120f;
+  --fond-carte: #2c201b;
+  --fond-accentue: #43312a;
+  --bordure: #56433a;
+  --texte-principal: #f8f0e3;
+  --texte-secondaire: #d8c8b8;
+  --texte-inverse: #1a120f;
+  --cta-fond: #8ec5d9;
+  --cta-presse: #b4dce9;
+  --cta-doux: #1f3f4b;
+  --teinte-moutarde: #664515;
+  --teinte-rose: #65372a;
+  --teinte-petrole: #1e4857;
+  --teinte-sauge: #3f4e33;
+  --teinte-forte-moutarde: #74490f;
+  --ciel: #40211b;
+  --voile: rgb(8 5 4 / 66%);
+  --ombre-carte: 0 12px 28px -8px rgb(0 0 0 / 45%), 0 1px 2px 0 rgb(0 0 0 / 30%);
+  --ombre-nav: 0 10px 28px 0 rgb(0 0 0 / 45%);
   color-scheme: dark;
+}
+
+/* Charts at night: the deep blues and greys would melt into the card */
+:root[data-theme='sombre'] {
+  --vote-pour: #4a8ca8;
+  --vote-absent: #79655a;
+  --groupe-crce: #c0503a;
+  --groupe-gest: #93a884;
+  --groupe-ser: #e8a48e;
+  --groupe-rdse: #ea8a4c;
+  --groupe-rdpi: #e8b64c;
+  --groupe-uci: #b9d6e0;
+  --groupe-lirt: #7fb0c3;
+  --groupe-lr: #4a8ca8;
+  --groupe-unt: #75858f;
+  --groupe-ni: #d0c3b4;
+}
+
+/* Icons at night: the line is light, so the colour under it gets deeper, otherwise the drawing disappears */
+:root[data-theme='sombre'] {
+  --ic-moutarde: #a36c14;
+  --ic-sauge: #60734f;
+  --ic-rose: #a9604a;
+  --ic-orange: #b4541f;
+  --ic-terracotta: #a5452a;
+}
+
+/* …except on the light surfaces (dark line) and on the bars that are the same in both themes */
+:root[data-theme='sombre'] :is(
+  .btn--primaire, .btn--sombre, .btn-icone--plein, .puce--actif, .puce--sombre, .etiquette--sombre, .rappel--actif,
+  .entete__onglet--actif, .entete__monvote, .barre-laterale__item--actif, .etapes-parole .actif, .soleil, .une, .toast,
+  .barre-mobile, .onglets, .pied, .lecteur, .shorts__lecteur, .mini-lecteur
+) {
+  --ic-moutarde: #e0a630;
+  --ic-sauge: #9ba88a;
+  --ic-rose: #e9b7a2;
+  --ic-orange: #e2793a;
+  --ic-terracotta: #c65a3a;
+}
+
+/* The open item of the side menu is light: so are its icon circles */
+:root[data-theme='sombre'] .barre-laterale__item--actif .pastille {
+  --teinte-moutarde: #f5dfae;
+  --teinte-rose: #f2d3c6;
+  --teinte-petrole: #d3e0e4;
+  --teinte-sauge: #d8dfcf;
+  color: var(--texte-inverse);
+}
+
+/* Fields, boxes and small cards inside a card: a soft hollow, not a black hole */
+:root[data-theme='sombre'] :is(.carte, .feuille, .recherche, .regarder) {
+  --fond-principal: #221814;
 }
 
 /* Collection « Taille du texte » : Normal / Agrandi */

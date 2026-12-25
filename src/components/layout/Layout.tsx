@@ -1,12 +1,12 @@
 'use client';
 // App shell: floating pill header (desktop), title/back bars and bottom tab bar (mobile), footer.
-import { useEffect, useRef, useState, useSyncExternalStore, ViewTransition, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Link } from '../Lien';
 import { Icon } from '../icons/Icon';
 import type { IconName } from '../icons/iconData';
 import { cx, partager } from '../../lib/utils';
-import { revenir, useHautDePage, useRetour } from '../../lib/mouvement';
+import { revenir, usePageSuivante } from '../../lib/mouvement';
 import { handleDe, type Handle } from '../../lib/routes';
 import { useStore } from '../../state/store';
 import { useUI } from '../../state/ui';
@@ -38,7 +38,7 @@ export function Logo({ taille = 34, texte = true }: { taille?: number; texte?: b
   return (
     <span className="logo">
       <span className="logo__marque" style={{ width: taille, height: taille }}>
-        <Icon name="messages-square" size={taille * 0.6} color="var(--texte-inverse)" fill="var(--palette-orange)" strokeWidth={2} />
+        <Icon name="messages-square" size={taille * 0.6} color="#fffcf7" fill="var(--palette-orange)" strokeWidth={2} />
       </span>
       {texte && <span className="logo__texte">voxpop</span>}
     </span>
@@ -126,7 +126,7 @@ function BarreMobile({ handle }: { handle: Handle }) {
         {barre === 'accueil' ? (
           <Link href="/" aria-label="VoxPop, accueil"><Logo taille={32} /></Link>
         ) : (
-          <h1 className="barre-mobile__titre-racine" key={handle.titre}>
+          <h1 className="barre-mobile__titre-racine">
             {onglet && <span className="barre-mobile__picto"><Icon name={onglet.icone} size={20} /></span>}
             {handle.titre}
           </h1>
@@ -154,7 +154,7 @@ function BarreMobile({ handle }: { handle: Handle }) {
   return (
     <header className="barre-mobile barre-mobile--retour mobile-only">
       <BoutonIcone icone="chevron-left" label="Retour" iconeTaille={24} onClick={() => revenir(router)} />
-      <p className="barre-mobile__titre" key={titreDynamique ?? handle.titre}>{titreDynamique ?? handle.titre}</p>
+      <p className="barre-mobile__titre">{titreDynamique ?? handle.titre}</p>
       <div className="barre-mobile__droite">
         {handle.actions?.includes('partager') && (
           <BoutonIcone
@@ -268,7 +268,7 @@ function Pied() {
 export function Layout({ children }: { children: ReactNode }) {
   const chemin = usePathname();
   const handle = handleDe(chemin);
-  useHautDePage(chemin);
+  usePageSuivante(chemin);
   const { setRecherche } = useUI();
 
   useEffect(() => {
@@ -311,13 +311,7 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
-/** Page container with the standard width and vertical rhythm. One page fades into the next (animations.css). */
+/** Page container with the standard width and vertical rhythm. A new page fades in (animations.css). */
 export function Page({ children, className, etroite }: { children: ReactNode; className?: string; etroite?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useRetour(ref);
-  return (
-    <ViewTransition enter="page-entre" exit="page-sort" default="none">
-      <div ref={ref} className={cx('page', 'container', etroite && 'page--etroite', className)}>{children}</div>
-    </ViewTransition>
-  );
+  return <div className={cx('page', 'container', etroite && 'page--etroite', className)}>{children}</div>;
 }

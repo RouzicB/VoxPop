@@ -61,7 +61,7 @@
   display: block;
   min-height: 280px;
   overflow: hidden;
-  background: var(--teinte-moutarde);
+  background: var(--ciel);
   color: #3a2620;
 }
 
@@ -242,10 +242,6 @@
   color: var(--texte-principal);
 }
 
-:root[data-theme='sombre'] .regarder {
-  background: #0f0a08;
-}
-
 .regarder .entete-section {
   margin-bottom: 14px;
 }
@@ -358,6 +354,25 @@
   margin-top: 14px;
   font-size: 0.8125rem;
   color: var(--texte-secondaire);
+}
+
+/* Phone: the note goes above the row, whose height depends on the longest name */
+@media (max-width: 959px) {
+  .accueil__section:has(> .galerie) {
+    display: flex;
+    flex-direction: column;
+  }
+  .galerie {
+    order: 2;
+  }
+  .galerie__note {
+    order: 1;
+    margin: -8px 0 14px;
+  }
+}
+
+.accueil__section > .titre-section {
+  margin-bottom: 12px;
 }
 
 @media (min-width: 960px) {

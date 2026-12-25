@@ -174,6 +174,7 @@ export function MesDonnees() {
         <ul className="liste-donnees">
           <li><span className="pastille teinte-sauge"><Icon name="circle-x" size={20} /></span><span><strong>Aucune publicité, aucune revente</strong>Tes données ne sont ni vendues ni partagées.</span></li>
           <li><span className="pastille teinte-sauge"><Icon name="shield" size={20} /></span><span><strong>Pas de profil politique</strong>On ne déduit jamais tes opinions de ce que tu regardes.</span></li>
+          <li><span className="pastille teinte-sauge"><Icon name="map-pin" size={20} /></span><span><strong>Aucune adresse gardée</strong>L’adresse que tu cherches dans « Mon vote » va au service d’adresses de l’État, le temps de la trouver. VoxPop ne la garde pas.</span></li>
         </ul>
         <p className="surtitre">Ce que VoxPop ne demande jamais</p>
         <ul className="puces">
@@ -305,7 +306,7 @@ export function MotDePasse() {
           {erreur && <p className="erreur" role="alert">{erreur}</p>}
           <Bouton type="submit" pleine icone="send">Envoyer le lien</Bouton>
           <div className="form-compte__bascule">
-            <span>Ça te revient ?</span>
+            <span>Ça te revient ?</span>
             <Link href="/connexion" className="lien-discret">Revenir à la connexion</Link>
           </div>
         </form>

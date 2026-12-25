@@ -32,7 +32,7 @@ export const viewport: Viewport = {
   themeColor: [
     { media: '(max-width: 959px)', color: '#3A2620' }, // colour of the mobile header, in both themes
     { media: '(prefers-color-scheme: light)', color: '#F7F1E6' },
-    { media: '(prefers-color-scheme: dark)', color: '#1E1613' },
+    { media: '(prefers-color-scheme: dark)', color: '#1A120F' },
   ],
 };
 

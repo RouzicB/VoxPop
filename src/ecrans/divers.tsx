@@ -5,6 +5,7 @@ import { Link } from '../components/Lien';
 import { Icon } from '../components/icons/Icon';
 import type { IconName } from '../components/icons/iconData';
 import { Bandeau, Bouton, EnteteSection } from '../components/ui';
+import { CarteBureau } from '../components/CarteBureau';
 import { Logo, Page } from '../components/layout/Layout';
 import { useStore } from '../state/store';
 import { useUI } from '../state/ui';
@@ -15,7 +16,6 @@ import { VERIFICATIONS } from '../data/verifications';
 import { CANDIDATS_PAR_ID, nomComplet, type CandidatId } from '../data/candidats';
 import imgMairie from '../assets/img/mairie.webp';
 import imgProcuration from '../assets/img/procuration-en-ligne.webp';
-import imgEcole from '../assets/img/ecole-jules-ferry.webp';
 
 /* ---------- M33 · Premier lancement ---------- */
 
@@ -71,7 +71,7 @@ function CaseEtape({ i }: { i: number }) {
       aria-pressed={fait}
       onClick={() => {
         basculerEtape(i);
-        if (!fait) toast('Étape faite, bravo !', 'circle-check');
+        if (!fait) toast('Étape faite, bravo !', 'circle-check');
       }}
     >
       <span className="etape__rond" aria-hidden>{fait && <Icon name="check" size={14} strokeWidth={2.5} />}</span>
@@ -96,32 +96,6 @@ function Etape({ n, titre, icone, sous, children }: { n: number; titre: string; 
       <div className="etape__corps">{children}</div>
       <CaseEtape i={n - 1} />
     </article>
-  );
-}
-
-function Plan() {
-  return (
-    <svg viewBox="0 0 370 104" className="plan" role="img" aria-label="Plan : 8 minutes à pied jusqu’au bureau n° 12, école Jules Ferry">
-      <rect width="370" height="104" fill="var(--fond-accentue)" />
-      <g fill="var(--fond-carte)" opacity="0.9">
-        {Array.from({ length: 18 }, (_, i) => (
-          <rect key={i} x={(i % 6) * 62 + 6} y={Math.floor(i / 6) * 36 + 4} width="52" height="26" rx="3" />
-        ))}
-      </g>
-      <rect x="6" y="76" width="80" height="26" rx="3" fill="var(--teinte-sauge)" />
-      <text x="14" y="94" fontSize="7" fill="var(--texte-secondaire)">Square des Lilas</text>
-      <path d="M-10 26 L380 4" stroke="var(--teinte-moutarde)" strokeWidth="12" />
-      <path d="M210 0 L250 104" stroke="var(--teinte-moutarde)" strokeWidth="8" />
-      <path d="M96 92 L100 64 L200 64 L198 46" fill="none" stroke="var(--cta-fond)" strokeWidth="2.5" strokeDasharray="3 4" strokeLinecap="round" />
-      <circle cx="96" cy="92" r="6" fill="var(--cta-fond)" stroke="#fff" strokeWidth="2" />
-      <path d="M198 46 c-9 0 -9 -16 0 -22 c9 6 9 22 0 22z" fill="var(--palette-terracotta)" transform="translate(0 -4)" />
-      <circle cx="198" cy="30" r="3" fill="#fff" />
-      <rect x="182" y="4" width="62" height="18" rx="4" fill="#fffcf7" />
-      <text x="188" y="12" fontSize="6.5" fontWeight="700" fill="var(--palette-chocolat)">Bureau n° 12</text>
-      <text x="188" y="19" fontSize="5.5" fill="#6b5649">École Jules Ferry</text>
-      <rect x="122" y="70" width="46" height="13" rx="6.5" fill="var(--cta-fond)" />
-      <text x="128" y="79" fontSize="6.5" fontWeight="600" fill="#fffcf7">8 min à pied</text>
-    </svg>
   );
 }
 
@@ -198,7 +172,7 @@ export function MonVote() {
                     aria-label={`${actif ? 'Retirer le rappel' : 'Me rappeler'} : ${d}`}
                     onClick={() => toast(basculer('rappels', id) ? 'Rappel activé' : 'Rappel retiré', 'bell')}
                   >
-                    <Icon name={actif ? 'bell-ring' : 'bell'} size={18} fill={actif ? 'var(--palette-moutarde)' : 'var(--palette-moutarde)'} />
+                    <Icon name={actif ? 'bell-ring' : 'bell'} size={18} fill="var(--ic-moutarde)" />
                   </button>
                 </li>
               );
@@ -219,16 +193,8 @@ export function MonVote() {
           </div>
         </Etape>
 
-        <Etape n={4} titre="Où est mon bureau de vote ?" icone="map-pin" sous="C’est écrit sur ta carte électorale.">
-          <Plan />
-          <div className="bureau">
-            <img src={imgEcole.src} alt="" loading="lazy" width={36} height={36} />
-            <div>
-              <strong>École Jules Ferry</strong>
-              <p>8 rue des Lilas, ouvert de 8 h à 19 h</p>
-            </div>
-            <Bouton taille="sm" variante="contour" iconeFin="external-link" href="https://www.service-public.fr/particuliers/vosdroits/services-en-ligne-et-formulaires/ISE">Trouver mon bureau</Bouton>
-          </div>
+        <Etape n={4} titre="Où est mon bureau de vote ?" icone="map-pin" sous="L’adresse est écrite sur ta carte électorale.">
+          <CarteBureau />
         </Etape>
       </div>
 

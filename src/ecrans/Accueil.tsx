@@ -152,7 +152,7 @@ export function Accueil() {
             <span className="une__puce"><span aria-hidden />Thème du jour</span>
             <span className="une__bas">
               <strong className="une__titre">Logement</strong>
-              <span className="une__sous">Qui propose quoi ?<span className="desktop-only"> Les programmes côte à côte.</span></span>
+              <span className="une__sous">Qui propose quoi ?<span className="desktop-only"> Les programmes côte à côte.</span></span>
               <span className="une__meta">{CANDIDATS.length} candidats comparés en 3 min de lecture</span>
               <span className="une__btn">
                 Voir le comparatif

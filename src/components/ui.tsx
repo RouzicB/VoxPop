@@ -19,6 +19,11 @@ import bandeauDeuxSoleils from '../assets/motifs/bandeau-deux-soleils.svg';
 import bandeauLune from '../assets/motifs/bandeau-lune.svg';
 import bandeauNuit from '../assets/motifs/bandeau-nuit.svg';
 import bandeauSoleilLevant from '../assets/motifs/bandeau-soleil-levant.svg';
+import bandeauClimatSombre from '../assets/motifs/bandeau-climat-sombre.svg';
+import bandeauDeuxSoleilsSombre from '../assets/motifs/bandeau-deux-soleils-sombre.svg';
+import bandeauLuneSombre from '../assets/motifs/bandeau-lune-sombre.svg';
+import bandeauNuitSombre from '../assets/motifs/bandeau-nuit-sombre.svg';
+import bandeauSoleilLevantSombre from '../assets/motifs/bandeau-soleil-levant-sombre.svg';
 
 /* ---------- Button ---------- */
 
@@ -291,12 +296,13 @@ export function Sources({ texte, url, titre = 'Sources', className }: { texte: s
   );
 }
 
+/** Light and dark versions: bright stripes would dazzle at night. */
 const MOTIFS = {
-  climat: bandeauClimat.src,
-  'deux-soleils': bandeauDeuxSoleils.src,
-  nuit: bandeauNuit.src,
-  'soleil-levant': bandeauSoleilLevant.src,
-  lune: bandeauLune.src,
+  climat: [bandeauClimat.src, bandeauClimatSombre.src],
+  'deux-soleils': [bandeauDeuxSoleils.src, bandeauDeuxSoleilsSombre.src],
+  nuit: [bandeauNuit.src, bandeauNuitSombre.src],
+  'soleil-levant': [bandeauSoleilLevant.src, bandeauSoleilLevantSombre.src],
+  lune: [bandeauLune.src, bandeauLuneSombre.src],
 };
 
 export type Motif = keyof typeof MOTIFS;
@@ -313,7 +319,8 @@ export function Bandeau({ titre, intro, motif = 'climat', children, etroit, clas
         {children}
       </div>
       <div className="bandeau__motif" aria-hidden>
-        <img src={MOTIFS[motif]} alt="" />
+        <img src={MOTIFS[motif][0]} alt="" loading="lazy" className="en-clair" />
+        <img src={MOTIFS[motif][1]} alt="" loading="lazy" className="en-sombre" />
       </div>
     </section>
   );
@@ -321,7 +328,7 @@ export function Bandeau({ titre, intro, motif = 'climat', children, etroit, clas
 
 /** Every theme has the same accent: a colour per theme means nothing and could suggest a party. */
 export const IconeTheme = ({ theme, size = 20 }: { theme: Theme; size?: number }) => (
-  <Icon name={theme.icone} size={size} fill="var(--moutarde)" />
+  <Icon name={theme.icone} size={size} fill="var(--ic-moutarde)" />
 );
 
 /** Themes of one family, in a single card: any number of themes fits. */

@@ -1,8 +1,8 @@
 // Content cards shared by several pages: video, short, candidate and proposal cards.
-import { ViewTransition } from 'react';
 import { Link } from './Lien';
 import { Icon } from './icons/Icon';
 import { Portrait, TexteGlossaire } from './ui';
+import { partirDuPortrait } from '../lib/mouvement';
 import { cx } from '../lib/utils';
 import { duree, dureeLongue, type Short, type Video } from '../data/comprendre';
 import { ageEtFonction, nomComplet, partiDe, type Candidat } from '../data/candidats';
@@ -83,11 +83,9 @@ export function CarteProposition({ candidat, texte, lien, compacte }: {
 export function CarteCandidat({ candidat }: { candidat: Candidat }) {
   const p = partiDe(candidat);
   return (
-    <Link href={`/candidats/${candidat.id}`} className="carte carte-candidat">
+    <Link href={`/candidats/${candidat.id}`} className="carte carte-candidat" onClick={(e) => partirDuPortrait(e.currentTarget)}>
       <span className="carte-candidat__photo">
-        <ViewTransition name={`portrait-${candidat.id}`} share="portrait" default="none">
-          <Portrait src={candidat.photo} taille={96} className="arche" />
-        </ViewTransition>
+        <Portrait src={candidat.photo} taille={96} className="arche" />
         <img src={p.embleme} alt={p.sigle} className="embleme carte-candidat__embleme" width={30} height={30} loading="lazy" />
       </span>
       <strong>{nomComplet(candidat)}</strong>

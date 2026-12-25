@@ -18,11 +18,12 @@ const C = (cx: number, cy: number, r: number) =>
 const R = (x: number, y: number, w: number, h: number, r: number) =>
   `M${x + r} ${y}H${x + w - r}a${r} ${r} 0 0 1 ${r} ${r}V${y + h - r}a${r} ${r} 0 0 1 ${-r} ${r}H${x + r}a${r} ${r} 0 0 1 ${-r} ${-r}V${y + r}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
 
-export const MOUTARDE = '#E0A630';
-export const SAUGE = '#9BA88A';
-export const ROSE = '#E9B7A2';
-export const ORANGE = '#E2793A';
-export const TERRACOTTA = '#C65A3A';
+// The values are in tokens.css: they get deeper in the dark theme, where the line is light
+export const MOUTARDE = 'var(--ic-moutarde)';
+export const SAUGE = 'var(--ic-sauge)';
+export const ROSE = 'var(--ic-rose)';
+export const ORANGE = 'var(--ic-orange)';
+export const TERRACOTTA = 'var(--ic-terracotta)';
 
 type Entry = [string, string, (number | string)[]?];
 

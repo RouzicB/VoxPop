@@ -293,7 +293,7 @@
 
 .bilan__haut {
   height: 180px;
-  background: var(--teinte-moutarde);
+  background: var(--ciel);
 }
 
 .bilan__ciel {
@@ -460,4 +460,10 @@
 
 .invite-quiz > svg {
   flex-shrink: 0;
+}
+
+@media (max-width: 959px) {
+  .page-quiz__principal {
+    gap: 24px;
+  }
 }

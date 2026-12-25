@@ -5,16 +5,15 @@ import { Icon } from './icons/Icon';
 import { useStore } from '../state/store';
 import { cx } from '../lib/utils';
 
-/** Applies the saved volume to a video. `cle` changes when another <video> element takes its place.
-    `sourdine`: the browser only allowed the video to start without sound. */
-export function useVolume(media: RefObject<HTMLVideoElement | null>, cle?: string, sourdine = false) {
+/** Applies the saved volume to a video. */
+export function useVolume(media: RefObject<HTMLVideoElement | null>) {
   const { volume, muet } = useStore().prefs;
   useEffect(() => {
     const m = media.current;
     if (!m) return;
     m.volume = volume;
-    m.muted = muet || sourdine;
-  }, [media, volume, muet, cle, sourdine]);
+    m.muted = muet;
+  }, [media, volume, muet]);
 }
 
 /** iPhone and iPad leave the volume to the side buttons: a page can only mute there. */
@@ -30,6 +29,7 @@ function useVolumeReglable() {
   return reglable;
 }
 
+/** `sourdine`: the browser only allowed the video to start without sound. */
 export function Volume({ className, sourdine = false, onSon }: { className?: string; sourdine?: boolean; onSon?: () => void }) {
   const { prefs, setPref } = useStore();
   const reglable = useVolumeReglable();
@@ -52,8 +52,7 @@ export function Volume({ className, sourdine = false, onSon }: { className?: str
   };
 
   return (
-    // A finger on the bar must not count as a swipe to another short
-    <span className={cx('volume', className)} onTouchStart={(e) => e.stopPropagation()}>
+    <span className={cx('volume', className)}>
       <button type="button" onClick={basculer} aria-label={coupe ? 'Remettre le son' : 'Couper le son'}>
         <Icon name={coupe ? 'volume-x' : niveau < 0.5 ? 'volume-1' : 'volume-2'} size={20} color="#fffbf5" fill="none" />
       </button>

@@ -12,20 +12,15 @@ export function revenir(router: Routeur, sinon = '/') {
   router.back();
 }
 
-/** React plays no page transition when going back: a page reached with one of our buttons fades in by itself. */
-export function useRetour(ref: RefObject<HTMLElement | null>) {
-  useLayoutEffect(() => {
-    if (ref.current && performance.now() - retourDepuis < 2000) ref.current.dataset.retour = '';
-    retourDepuis = -Infinity;
-  }, [ref]);
-}
-
 /**
  * A new page always starts at the top. Next.js scrolls once; on a phone the page may still be gliding from the last
  * swipe and carry on in the new one, so the position is held for a moment, until the finger comes back.
  * Going back keeps the place where the reader was, and links to a word or a section keep their target.
+ *
+ * It also lets the new page fade in (animations.css). Nothing else on the screen moves or is drawn again: the browser's
+ * own page transitions photograph the bars, and Safari shows a hole in their place for an instant.
  */
-export function useHautDePage(chemin: string) {
+export function usePageSuivante(chemin: string) {
   const retourVers = useRef<string | null>(null);
   const precedent = useRef(chemin);
   useLayoutEffect(() => {
@@ -38,7 +33,14 @@ export function useHautDePage(chemin: string) {
     precedent.current = chemin;
     const retour = retourVers.current === chemin;
     retourVers.current = null;
+    const html = document.documentElement;
+    // Going back with a swipe already moves the whole screen: only our own buttons get the fade
+    html.toggleAttribute('data-arrivee', !retour || performance.now() - retourDepuis < 2000);
+    retourDepuis = -Infinity;
     if (retour || window.location.hash) return;
+    // Phones flash their scrollbar in the corner when the page goes back to the top
+    html.setAttribute('data-change', '');
+    const visible = window.setTimeout(() => html.removeAttribute('data-change'), 900);
     const fin = performance.now() + 400;
     let image = 0;
     const tenir = () => {
@@ -49,8 +51,32 @@ export function useHautDePage(chemin: string) {
     tenir();
     const gestes = ['touchstart', 'wheel', 'keydown', 'pointerdown'];
     gestes.forEach((g) => window.addEventListener(g, lacher, { passive: true }));
-    return () => { lacher(); gestes.forEach((g) => window.removeEventListener(g, lacher)); };
+    return () => { lacher(); window.clearTimeout(visible); html.removeAttribute('data-change'); gestes.forEach((g) => window.removeEventListener(g, lacher)); };
   }, [chemin]);
+}
+
+let depart: { cadre: DOMRect; t: number } | null = null;
+
+/** The portrait of a candidate moves from the card that was tapped to the top of the sheet. */
+export const partirDuPortrait = (carte: Element) => {
+  const cadre = carte.querySelector('.portrait')?.getBoundingClientRect();
+  depart = cadre ? { cadre, t: performance.now() } : null;
+};
+
+export function useArriveePortrait(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const d = depart;
+    depart = null;
+    const el = ref.current?.querySelector('.portrait');
+    if (!d || !el || performance.now() - d.t > 3000 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    // The page is about to go back to the top
+    const x = d.cadre.x - r.x, y = d.cadre.y - (r.y + window.scrollY);
+    el.animate(
+      [{ transformOrigin: '0 0', transform: `translate(${x}px, ${y}px) scale(${d.cadre.width / r.width}, ${d.cadre.height / r.height})` }, { transformOrigin: '0 0', transform: 'none' }],
+      { duration: 380, easing: 'cubic-bezier(0.22, 0.8, 0.24, 1)' },
+    );
+  }, [ref]);
 }
 
 /** Class of what a tab or a filter replaces in place: it fades in, except when the page opens. */

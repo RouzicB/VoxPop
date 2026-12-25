@@ -6,11 +6,11 @@
 }
 
 /* ---------- From one page to the next ----------
-   The old page fades, the new one rises a little. The bars stay in place, above both. */
+   Only the new page fades in (src/lib/mouvement.ts). The bars and the background are not touched. */
 @keyframes page-entre {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
 }
 
@@ -20,68 +20,21 @@
   }
 }
 
-::view-transition {
-  pointer-events: none;
+[data-arrivee] .page {
+  animation: page-entre 0.24s var(--courbe);
 }
 
-/* Both at once: the screen is never empty in between */
-::view-transition-old(.page-sort) {
-  animation: page-sort 0.18s ease-out both;
+[data-arrivee] .shorts {
+  animation: fondu 0.24s ease-out;
 }
 
-::view-transition-new(.page-entre) {
-  animation: page-entre 0.26s var(--courbe) both;
-}
-
-.entete__pilule {
-  view-transition-name: entete;
-  view-transition-class: fixe;
-}
-
-.onglets {
-  view-transition-name: onglets;
-  view-transition-class: fixe;
-}
-
-.mini-lecteur {
-  view-transition-name: mini-lecteur;
-  view-transition-class: fixe;
-}
-
-.toasts {
-  view-transition-name: toasts;
-  view-transition-class: fixe;
-}
-
-/* Its title fades in by itself (layout.css); the buttons on the right must not blink */
-.barre-mobile {
-  view-transition-name: barre-mobile;
-  view-transition-class: fixe;
-}
-
-::view-transition-group(.fixe) {
-  z-index: 100;
-}
-
-::view-transition-group(.fixe),
-::view-transition-new(.fixe) {
-  animation: none;
-}
-
-::view-transition-old(.fixe) {
-  display: none;
-}
-
-/* The portrait of a candidate moves from the list to the top of the sheet */
-::view-transition-group(.portrait) {
-  z-index: 50;
-  animation-duration: 0.38s;
-  animation-timing-function: var(--courbe);
-}
-
-/* "Retour" buttons (src/lib/mouvement.ts) */
-.page[data-retour] {
-  animation: fondu 0.22s ease-out;
+@media (max-width: 959px) and (pointer: coarse) {
+  html[data-change] {
+    scrollbar-width: none;
+  }
+  html[data-change]::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* ---------- The mark of the active tab slides to the next one ----------
@@ -289,12 +242,4 @@ body:not(.sans-defilement) > .sortie {
 
 :is(.carte-video, .carte-short, .video-une, .carte-candidat, .carte-prop--lien, .carte-replay, .carte-verif, .tuile-sujet, .une):active {
   scale: 0.985;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
 }

@@ -1,6 +1,6 @@
 'use client';
 // Comparer: D04/M02 themes, D04.x/M02.x theme, D02/M03 comparison, D06/M06 candidate, D05/M04 proposal.
-import { useEffect, useMemo, useRef, useState, ViewTransition, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useParams } from 'next/navigation';
 import { Link } from '../components/Lien';
 import { Icon } from '../components/icons/Icon';
@@ -10,7 +10,7 @@ import {
 import { CarteCandidat, CarteProposition } from '../components/cartes';
 import { Page, useTitreMobile } from '../components/layout/Layout';
 import { useUI } from '../state/ui';
-import { garderVisible, useBascule } from '../lib/mouvement';
+import { garderVisible, useArriveePortrait, useBascule } from '../lib/mouvement';
 import { cx, norm, useTirage } from '../lib/utils';
 import { CANDIDATS, CANDIDATS_PAR_ID, ageEtFonction, nomComplet, partiDe, type CandidatId } from '../data/candidats';
 import { FAMILLES, MISE_A_JOUR, THEMES, THEMES_PAR_ID, descriptionSujet, nbPropositions, nbSujets, trouverSujet, type Theme } from '../data/themes';
@@ -22,7 +22,7 @@ const ORDRE_NOTE = 'L’ordre change à chaque visite pour que personne ne soit 
 /** The documents a proposal or a page is based on, each with its date. */
 function ListeSources({ sources, titre = 'Sources', className }: { sources: SourceLien[]; titre?: string; className?: string }) {
   return (
-    <section className={cx('carte carte-pad liste-sources', className)}>
+    <section className={cx('carte carte-pad documents', className)}>
       <h2 className="sous-titre"><Icon name="library" size={20} /> {titre}</h2>
       <ul>
         {sources.map((s) => (
@@ -72,7 +72,7 @@ export function Themes() {
 
       {q.trim().length >= 2 ? (
         <section aria-live="polite">
-          <h2 className="titre-section">{resultats.length} sujet{resultats.length > 1 ? 's' : ''} pour « {q} »</h2>
+          <h2 className="titre-section">{resultats.length} sujet{resultats.length > 1 ? 's' : ''} pour « {q} »</h2>
           {resultats.length ? (
             <ul className="carte liste-liens themes__resultats">
               {resultats.map(({ t, s }) => (
@@ -236,7 +236,7 @@ export function Comparatif() {
       >
         Voir les {autres.length} autres candidats
       </Bouton>
-      <p className="note-tirage"><Icon name="library" size={16} /> Résumés écrits à partir des documents des candidats, relus le {MISE_A_JOUR}. La source de chaque proposition est dans « Détails ».</p>
+      <p className="note-tirage"><Icon name="library" size={16} /> Résumés écrits à partir des documents des candidats, relus le {MISE_A_JOUR}. La source de chaque proposition est dans « Détails ».</p>
     </Page>
   );
 }
@@ -367,6 +367,8 @@ export function Candidat({ pourToi, sources }: { pourToi: Record<string, string>
   const [onglet, setOnglet] = useState<OngletCandidat>('propositions');
   const [themeChoisi, setThemeChoisi] = useState<string | null>(THEMES[0].id);
   const bascule = useBascule(onglet);
+  const photo = useRef<HTMLDivElement>(null);
+  useArriveePortrait(photo);
   useTitreMobile(c ? nomComplet(c) : undefined);
   if (!c) return <Introuvable />;
   const parti = partiDe(c);
@@ -377,10 +379,8 @@ export function Candidat({ pourToi, sources }: { pourToi: Record<string, string>
     <Page className="candidat">
       <FilAriane miettes={[{ label: 'Comparer', to: '/comparer' }, { label: nomComplet(c) }]} />
       <header className="carte candidat__entete">
-        <div className="candidat__photo">
-          <ViewTransition name={`portrait-${c.id}`} share="portrait" default="none">
-            <Portrait src={c.photo} taille={120} className="arche" alt={`Portrait de ${nomComplet(c)}`} />
-          </ViewTransition>
+        <div className="candidat__photo" ref={photo}>
+          <Portrait src={c.photo} taille={120} className="arche" alt={`Portrait de ${nomComplet(c)}`} />
         </div>
         <div className="candidat__id">
           <h1 className="titre-page">{nomComplet(c)}</h1>
@@ -449,7 +449,7 @@ export function Candidat({ pourToi, sources }: { pourToi: Record<string, string>
         {onglet === 'sources' && (
           <>
             <ListeSources sources={sources} titre="Documents utilisés pour cette fiche" />
-            <p className="note-tirage"><Icon name="info" size={16} /> Fiche relue le {MISE_A_JOUR}. Un programme peut changer jusqu’au vote. <Link href="/methode#propositions">Comment nous résumons les propositions</Link></p>
+            <p className="note-tirage"><Icon name="info" size={16} /> <span>Fiche relue le {MISE_A_JOUR}. Un programme peut changer jusqu’au vote. <Link href="/methode#propositions">Comment nous résumons les propositions</Link></span></p>
           </>
         )}
       </div>
@@ -494,16 +494,16 @@ export function Proposition({ analyse: a }: { analyse: Analyse | null }) {
                 <p>{a.pourToi}</p>
               </section>
               <section className="carte carte-pad bloc-info bloc-info--libre">
-                <h2><Icon name="history" size={20} /> Déjà fait ailleurs ?</h2>
+                <h2><Icon name="history" size={20} /> Déjà fait ailleurs ?</h2>
                 <p>{a.ailleurs}</p>
               </section>
               <div className="pour-contre">
                 <section className="carte carte-pad">
-                  <h2><Icon name="circle-check" size={20} fill="var(--verdict-vrai)" /> Avantages</h2>
+                  <h2><Icon name="circle-check" size={20} fill="var(--ic-sauge)" /> Avantages</h2>
                   <ul>{a.avantages.map((x) => <li key={x}>{x}</li>)}</ul>
                 </section>
                 <section className="carte carte-pad">
-                  <h2><Icon name="circle-alert" size={20} fill="var(--verdict-imprecis)" /> Limites</h2>
+                  <h2><Icon name="circle-alert" size={20} fill="var(--ic-moutarde)" /> Limites</h2>
                   <ul>{a.limites.map((x) => <li key={x}>{x}</li>)}</ul>
                 </section>
               </div>
