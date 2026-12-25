@@ -6,8 +6,9 @@ import { Icon } from '../icons/Icon';
 import type { IconName } from '../icons/iconData';
 import { useUI } from '../../state/ui';
 import { useStore } from '../../state/store';
+import { bloquerDefilement, useSortie } from '../../lib/mouvement';
 import { norm } from '../../lib/utils';
-import { THEMES } from '../../data/themes';
+import { THEMES, nbSujets } from '../../data/themes';
 import { CANDIDATS, nomComplet, partiDe } from '../../data/candidats';
 import { VIDEOS, dureeLongue, sujetDeVideo } from '../../data/comprendre';
 import { GLOSSAIRE } from '../../data/glossaire';
@@ -21,52 +22,57 @@ type Resultat = { titre: string; detail: string; to: string; icone: IconName; gr
 function index(): Resultat[] {
   const r: Resultat[] = [];
   for (const t of THEMES) {
-    r.push({ titre: t.titre, detail: 'Thème · 4 sujets à comparer', to: `/comparer/${t.id}`, icone: t.icone, groupe: 'Comparer' });
+    r.push({ titre: t.titre, detail: `${nbSujets(t)} à comparer`, to: `/comparer/${t.id}`, icone: t.icone, groupe: 'Comparer', motsCles: 'thème' });
     for (const s of t.sujets)
-      r.push({ titre: `${t.titre} : ${s.titre}`, detail: 'Comparer · 12 candidats', to: `/comparer/${t.id}/${s.id}`, icone: 'scale', groupe: 'Comparer', motsCles: Object.values(s.propositions).join(' ') });
+      r.push({ titre: `${t.titre} : ${s.titre}`, detail: `${CANDIDATS.length} candidats à comparer`, to: `/comparer/${t.id}/${s.id}`, icone: 'scale', groupe: 'Comparer', motsCles: Object.values(s.propositions).join(' ') });
   }
   for (const c of CANDIDATS)
-    r.push({ titre: nomComplet(c), detail: `Candidat·e · ${partiDe(c).nom}`, to: `/candidats/${c.id}`, icone: 'user-round', groupe: 'Candidats' });
+    r.push({ titre: nomComplet(c), detail: partiDe(c).nom, to: `/candidats/${c.id}`, icone: 'user-round', groupe: 'Candidats', motsCles: 'candidat candidate' });
   for (const v of VIDEOS)
-    r.push({ titre: v.titre, detail: `Décryptage · ${dureeLongue(v.duree)}`, to: `/decryptages/${v.id}`, icone: 'circle-play', groupe: 'Comprendre', motsCles: `${v.resume} ${sujetDeVideo(v.id)?.titre ?? ''}` });
+    r.push({ titre: v.titre, detail: `Décryptage de ${dureeLongue(v.duree)}`, to: `/decryptages/${v.id}`, icone: 'circle-play', groupe: 'Comprendre', motsCles: `${v.resume} ${sujetDeVideo(v.id)?.titre ?? ''}` });
   for (const m of GLOSSAIRE)
-    r.push({ titre: m.mot, detail: `Glossaire · ${m.court}`, to: `/glossaire#${m.slug}`, icone: 'book-open', groupe: 'Glossaire', motsCles: m.alias?.join(' ') });
+    r.push({ titre: m.mot, detail: m.court, to: `/glossaire#${m.slug}`, icone: 'book-open', groupe: 'Glossaire', motsCles: `glossaire ${m.alias?.join(' ') ?? ''}` });
   for (const v of VERIFICATIONS)
-    r.push({ titre: v.citation, detail: `Vérifier · ${VERDICTS[v.verdict].label}`, to: `/verifier/${v.id}`, icone: 'shield-check', groupe: 'Vérifier' });
+    r.push({ titre: v.citation, detail: `Verdict : ${VERDICTS[v.verdict].label.toLowerCase()}`, to: `/verifier/${v.id}`, icone: 'shield-check', groupe: 'Vérifier', motsCles: 'vérifier' });
   for (const l of LOIS)
-    r.push({ titre: l.titre, detail: `Sénat · scrutin n° ${l.numero}`, to: `/comprendre/senat/${l.id}`, icone: 'landmark', groupe: 'Comprendre' });
+    r.push({ titre: l.titre, detail: `Scrutin n° ${l.numero} au Sénat`, to: `/comprendre/senat/${l.id}`, icone: 'landmark', groupe: 'Comprendre' });
   for (const p of PRESENTATIONS_PARTIS)
-    r.push({ titre: p.nom, detail: 'Parti politique · présentation', to: `/comprendre/partis/${p.slug}`, icone: 'flag', groupe: 'Comprendre' });
-  r.push({ titre: `Débat : ${DIRECT.titre}`, detail: 'Débat en direct', to: '/debats/direct', icone: 'radio', groupe: 'Débats' });
+    r.push({ titre: p.nom, detail: 'Présentation du parti politique', to: `/comprendre/partis/${p.slug}`, icone: 'flag', groupe: 'Comprendre' });
+  r.push({ titre: `Débat : ${DIRECT.titre}`, detail: 'Débat d’exemple en direct', to: '/debats/direct', icone: 'radio', groupe: 'Débats' });
   return r;
 }
 
 const POPULAIRES: Resultat[] = [
-  { titre: 'Emploi des jeunes', detail: 'Débat en direct · 2 340 spectateurs', to: '/debats/direct', icone: 'radio', groupe: '' },
-  { titre: 'Logement : qui propose quoi ?', detail: 'Comparer · 12 candidats', to: '/comparer/logement/loyers-etudiants', icone: 'scale', groupe: '' },
-  { titre: 'Vérifier une info vue sur les réseaux', detail: 'Vérifier · coller un lien', to: '/verifier', icone: 'shield-check', groupe: '' },
+  { titre: 'Emploi des jeunes', detail: 'Débat d’exemple en direct', to: '/debats/direct', icone: 'radio', groupe: '' },
+  { titre: 'Logement : qui propose quoi ?', detail: `${CANDIDATS.length} candidats à comparer`, to: '/comparer/logement/loyers', icone: 'scale', groupe: '' },
+  { titre: 'Vérifier une info vue sur les réseaux', detail: 'Colle un lien ou une phrase', to: '/verifier', icone: 'shield-check', groupe: '' },
 ];
 
 export function Recherche() {
-  const { recherche, setRecherche } = useUI();
+  return useUI().recherche ? <Panneau /> : null;
+}
+
+function Panneau() {
+  const { setRecherche } = useUI();
   const { recherches, ajouterRecherche, effacerRecherches } = useStore();
   const [q, setQ] = useState('');
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const fond = useRef<HTMLDivElement>(null);
   const tout = useMemo(index, []);
 
+  useSortie(fond);
+
   useEffect(() => {
-    if (!recherche) return;
-    setQ('');
-    setTimeout(() => input.current?.focus(), 0);
+    input.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setRecherche(false);
     document.addEventListener('keydown', onKey);
-    document.body.classList.add('sans-defilement');
+    const debloquer = bloquerDefilement();
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.classList.remove('sans-defilement');
+      debloquer();
     };
-  }, [recherche, setRecherche]);
+  }, [setRecherche]);
 
   const resultats = useMemo(() => {
     const n = norm(q.trim());
@@ -85,8 +91,6 @@ export function Recherche() {
       .map((x) => x.r);
   }, [q, tout]);
 
-  if (!recherche) return null;
-
   const aller = (to: string, terme?: string) => {
     if (terme) ajouterRecherche(terme);
     setRecherche(false);
@@ -102,7 +106,7 @@ export function Recherche() {
   const groupes = [...new Set(resultats.map((r) => r.groupe))];
 
   return createPortal(
-    <div className="recherche-fond" onMouseDown={(e) => e.target === e.currentTarget && setRecherche(false)}>
+    <div ref={fond} className="recherche-fond" onMouseDown={(e) => e.target === e.currentTarget && setRecherche(false)}>
       <div className="recherche" role="dialog" aria-modal="true" aria-label="Rechercher">
         <form
           className="recherche__champ"

@@ -1,15 +1,17 @@
 'use client';
-// Méthode: D15/M27 neutrality rules, M26 fairness counter, M30 moderation charter, M31 accessibility & eco-design.
-import { useEffect, useState } from 'react';
+// Méthode: D15/M27 neutrality rules, M26 speaking time, M30 moderation charter, M31 accessibility & eco-design.
+import { useEffect } from 'react';
 import { Link } from '../components/Lien';
 import { Icon, type IconName } from '../components/icons/Icon';
-import { Bandeau, Bouton, FilAriane, Interrupteur, Portrait, Segment } from '../components/ui';
+import { Bandeau, Bouton, FilAriane, Interrupteur, Portrait, Sources } from '../components/ui';
 import { Page } from '../components/layout/Layout';
 import { useStore } from '../state/store';
 import { useUI } from '../state/ui';
-import { cx, useAncre, useTirage } from '../lib/utils';
-import { EQUITE } from '../data/debats';
-import { CANDIDATS_PAR_ID, nomComplet } from '../data/candidats';
+import { cx, useAncre } from '../lib/utils';
+import { REGLES_PAROLE, SOURCE_PAROLE } from '../data/debats';
+import { CANDIDATS, CANDIDATS_PAR_ID, nomComplet } from '../data/candidats';
+import { CREDITS_PHOTOS } from '../data/credits';
+import { MISE_A_JOUR } from '../data/themes';
 
 const REGLES: { icone: IconName; teinte: string; texte: string }[] = [
   { icone: 'shuffle', teinte: 'petrole', texte: 'Ordre tiré au sort à chaque visite' },
@@ -18,42 +20,20 @@ const REGLES: { icone: IconName; teinte: string; texte: string }[] = [
   { icone: 'timer', teinte: 'moutarde', texte: 'Temps de parole compté et publié' },
 ];
 
-function Compteur({ max, complet }: { max?: number; complet?: boolean }) {
-  const [vue, setVue] = useState<'temps' | 'invitations'>('temps');
-  const { ordre: lignes, attente } = useTirage(EQUITE.temps, 'equite');
-  const visibles = max ? lignes.slice(0, max) : lignes;
-  const plafond = Math.max(...EQUITE.temps.map((l) => l.minutes));
+function EtapesParole() {
   return (
-    <div className="compteur-equite">
-      <Segment
-        label="Compteur d’équité"
-        valeur={vue}
-        onChange={setVue}
-        options={[{ v: 'temps', label: 'Temps de parole', icone: 'timer' }, { v: 'invitations', label: 'Invitations', icone: 'users' }]}
-      />
-      <ul key={String(attente)} className={cx('barres-equite', attente)}>
-        {visibles.map((l) => {
-          const c = CANDIDATS_PAR_ID[l.candidat];
-          return (
-            <li key={l.candidat}>
-              <Portrait src={c.photo} taille={28} />
-              <span className="barres-equite__nom">{nomComplet(c)}</span>
-              <strong>{vue === 'temps' ? `${l.minutes} min` : `${l.presences}/${l.invitations}`}</strong>
-              <span className="barres-equite__barre" aria-hidden>
-                <span style={{ width: `${vue === 'temps' ? (l.minutes / plafond) * 100 : (l.presences / l.invitations) * 100}%` }} />
-              </span>
-              {complet && vue === 'invitations' && (
-                <span className="barres-equite__detail">Invité·e à {l.invitations} débats · présent·e à {l.presences}{l.presences < l.invitations ? ` · ${l.invitations - l.presences} refus` : ''}</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {max && max < lignes.length && (
-        <Link href="/methode/equite" className="lien-fleche">Voir les {lignes.length} candidats <Icon name="arrow-right" size={16} /></Link>
-      )}
-      <p className="note-tirage"><Icon name="info" size={14} /> {EQUITE.source}{max ? ' Ordre tiré au sort.' : ''}</p>
-    </div>
+    <ol className="paliers">
+      {REGLES_PAROLE.map((r, i) => (
+        <li key={r.nom}>
+          <span className="paliers__num" aria-hidden>{i + 1}</span>
+          <div>
+            <p className="paliers__quand">{r.periode}</p>
+            <strong>{r.nom}</strong>
+            <p>{r.texte}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -90,12 +70,16 @@ export function Methode() {
               </ul>
             </section>
           </div>
-          <section className="carte carte-pad encart-qui" id="voix">
-            <h2><Icon name="headphones" size={20} /> Les voix des vidéos</h2>
+          <section className="carte carte-pad encart-qui" id="propositions">
+            <h2><Icon name="file-text" size={20} /> Les candidats et leurs propositions</h2>
             <p>
-              Ce sont des voix de synthèse, créées avec Qwen3-TTS. La voix d’homme est adaptée d’un enregistrement du corpus{' '}
-              <a href="https://openslr.org/146/" target="_blank" rel="noopener noreferrer">CML-TTS</a>, sous licence{' '}
-              <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+              VoxPop présente les {CANDIDATS.length} candidats portés ou soutenus par les partis du site. D’autres personnes ont annoncé leur candidature : la liste officielle sera publiée par le Conseil constitutionnel, après la vérification des 500 parrainages.
+            </p>
+            <p>
+              Chaque proposition est résumée en une phrase à partir d’un document du candidat ou de son parti, publié en 2024 ou après. Le lien vers ce document est sur la page de la proposition. Quand nous n’avons rien trouvé, nous l’écrivons. Les effets, avantages et limites sont rédigés par VoxPop, avec le même plan pour tous.
+            </p>
+            <p>
+              Fiches relues le {MISE_A_JOUR}. Pour retrouver les documents, nous nous sommes aidés de <a href="https://programmes-2027.fr" target="_blank" rel="noopener noreferrer">programmes-2027.fr</a>.
             </p>
           </section>
           <ul className="carte liste-liens liste-liens--pastilles">
@@ -104,13 +88,38 @@ export function Methode() {
             <li><Link href="/compte/donnees"><span className="pastille teinte-petrole"><Icon name="lock" size={20} /></span> Données personnelles <Icon name="chevron-right" size={18} /></Link></li>
           </ul>
         </div>
-        <section className="carte carte-pad methode__equite" aria-labelledby="h-equite">
-          <div className="entete-section">
-            <h2 className="sous-titre" id="h-equite"><Icon name="chart-no-axes-column" size={20} /> Compteur d’équité</h2>
-            <span className="etiquette">{EQUITE.debats} débats</span>
-          </div>
-          <Compteur max={4} />
-        </section>
+        <div className="methode__col">
+          <section className="carte carte-pad methode__equite" aria-labelledby="h-equite">
+            <div className="entete-section">
+              <h2 className="sous-titre" id="h-equite"><Icon name="timer" size={20} /> Temps de parole</h2>
+            </div>
+            <p className="section-intro">À la télé et à la radio, les règles changent en trois étapes avant le vote.</p>
+            <EtapesParole />
+            <Link href="/methode/equite" className="lien-fleche">Lire les règles <Icon name="arrow-right" size={16} /></Link>
+          </section>
+          <section className="carte carte-pad encart-qui" id="photos">
+            <h2><Icon name="user-round" size={20} /> Les photos des candidats</h2>
+            <p>Elles viennent de Wikimedia Commons, sous licence libre. Nous les avons seulement recadrées, avec la même taille pour tous.</p>
+            <ul className="credits-photos">
+              {CREDITS_PHOTOS.map((c) => (
+                <li key={c.candidat}>
+                  <Portrait src={CANDIDATS_PAR_ID[c.candidat].photo} taille={32} />
+                  <span>
+                    <a href={c.page} target="_blank" rel="noopener noreferrer">{nomComplet(CANDIDATS_PAR_ID[c.candidat])}</a>, {c.annee}, par {c.auteur}. Licence <a href={c.licenceUrl} target="_blank" rel="noopener noreferrer">{c.licence}</a>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="carte carte-pad encart-qui" id="voix">
+            <h2><Icon name="headphones" size={20} /> Les voix des vidéos</h2>
+            <p>
+              Ce sont des voix de synthèse, créées avec Qwen3-TTS. La voix d’homme est adaptée d’un enregistrement du corpus{' '}
+              <a href="https://openslr.org/146/" target="_blank" rel="noopener noreferrer">CML-TTS</a>, sous licence{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+            </p>
+          </section>
+        </div>
       </div>
     </Page>
   );
@@ -121,17 +130,19 @@ export function Methode() {
 export function Equite() {
   return (
     <Page className="equite" etroite>
-      <FilAriane miettes={[{ label: 'Notre méthode', to: '/methode' }, { label: 'Compteur d’équité' }]} />
-      <h1 className="titre-page">Qui a été invité, qui a parlé</h1>
-      <p className="section-intro">Depuis le premier débat, mis à jour après chaque émission.</p>
-      <div className="carte carte-pad">
-        <div className="entete-section">
-          <h2 className="sous-titre">Temps de parole cumulé</h2>
-          <span className="etiquette">{EQUITE.debats} débats</span>
-        </div>
-        <Compteur complet />
-      </div>
-      <p className="note-tirage"><Icon name="shuffle" size={16} /> Ordre tiré au sort à chaque visite. Un refus d’invitation est affiché tel quel, sans commentaire.</p>
+      <FilAriane miettes={[{ label: 'Notre méthode', to: '/methode' }, { label: 'Temps de parole' }]} />
+      <h1 className="titre-page">Qui parle, et combien de temps</h1>
+      <p className="section-intro">Avant une présidentielle, l’Arcom vérifie que les chaînes de télé et de radio laissent une place à chaque candidat.</p>
+      <section className="carte carte-pad" aria-labelledby="h-etapes">
+        <h2 className="sous-titre" id="h-etapes">Trois étapes, de plus en plus strictes</h2>
+        <EtapesParole />
+      </section>
+      <section className="carte carte-pad" aria-labelledby="h-chez-nous">
+        <h2 className="sous-titre" id="h-chez-nous">Et sur VoxPop ?</h2>
+        <p>Nos débats n’ont pas encore commencé. Pour chacun, tu verras ici qui a été invité, qui est venu et combien de temps chaque personne a parlé.</p>
+      </section>
+      <Sources titre="Source" texte={SOURCE_PAROLE.texte} url={SOURCE_PAROLE.url} />
+      <p className="note-tirage"><Icon name="info" size={16} /> L’Arcom a publié ces règles avant que le premier tour soit avancé au 11 avril. Les dates exactes de chaque étape peuvent donc changer.</p>
     </Page>
   );
 }
@@ -165,8 +176,8 @@ export function Charte() {
       <details className="carte carte-pad historique">
         <summary><span><strong>Version du 21 octobre</strong><span>Historique des modifications</span></span><Icon name="chevron-down" size={18} /></summary>
         <ul>
-          <li><strong>21 octobre</strong> — Ajout de la règle sur les données personnelles.</li>
-          <li><strong>2 octobre</strong> — Première version, publiée avant le premier débat.</li>
+          <li><strong>21 octobre :</strong> ajout de la règle sur les données personnelles.</li>
+          <li><strong>2 octobre :</strong> première version, publiée avant le premier débat.</li>
         </ul>
       </details>
     </Page>
@@ -189,7 +200,7 @@ export function Accessibilite() {
           <span><strong>Conformité RGAA : audit à venir</strong>La déclaration d’accessibilité sera publiée après l’audit.</span>
         </div>
         <ul className="carte liste-engagements">
-          <li><Icon name="captions" size={20} /> Sous-titres et transcriptions sur toutes les vidéos</li>
+          <li><Icon name="captions" size={20} /> Sous-titres sur toutes les vidéos, chapitres sur les décryptages</li>
           <li><Icon name="ear" size={20} /> Navigation au clavier et au lecteur d’écran</li>
           <li><Icon name="type" size={20} /> Texte agrandi et thème sombre dans les réglages</li>
         </ul>
@@ -200,7 +211,7 @@ export function Accessibilite() {
         <ul className="carte liste-engagements">
           <li><Icon name="headphones" size={20} /> Mode audio seul et qualité vidéo adaptative</li>
           <li><Icon name="timer" size={20} /> Vidéos de 90 s maximum, images compressées</li>
-          <li><Icon name="circle-play" size={20} /> Pas de lecture automatique</li>
+          <li><Icon name="circle-play" size={20} /> Pas de lecture automatique, sauf pour les shorts</li>
           <li className="ligne-reglage">
             <span><Icon name="moon" size={20} /> Thème sombre optionnel</span>
             <Interrupteur label="Thème sombre" actif={prefs.theme === 'sombre'} onChange={(v) => setPref('theme', v ? 'sombre' : 'clair')} />

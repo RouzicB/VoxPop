@@ -11,7 +11,7 @@ import { Bouton, Champ, Feuille, Interrupteur, ListeRadio, Portrait, Puce } from
 import { GLOSSAIRE_PAR_SLUG } from '../../data/glossaire';
 import { CANDIDATS_PAR_ID, nomComplet, type CandidatId } from '../../data/candidats';
 import { trouverSujet, PAS_DE_PROPOSITION } from '../../data/themes';
-import { DIRECT } from '../../data/debats';
+import { DIRECT, nomInvite } from '../../data/debats';
 
 function Toasts() {
   const { toasts, fermerToast } = useUI();
@@ -58,7 +58,7 @@ function BulleGlossaire() {
           {mot.exemple && <p className="bulle-glossaire__ex">Exemple : {mot.exemple.replace(/^Exemple : /, '')}</p>}
           <a className="bulle-glossaire__source" href={mot.source.url} target="_blank" rel="noopener noreferrer">
             <Icon name="library" size={16} />
-            <span><strong>Sources</strong> · {mot.source.nom}</span>
+            <span><strong>Source :</strong> {mot.source.nom}</span>
             <Icon name="external-link" size={16} />
           </a>
         </>
@@ -92,8 +92,8 @@ function Signaler({ d }: { d: Extract<Dialogue, { type: 'signaler-message' | 'si
             onClick={() => {
               ajouterSignalement(
                 message
-                  ? { titre: `Message de ${d.auteur}`, detail: `${motif} · aujourd’hui`, statut: 'Reçu', motif }
-                  : { titre: d.titre, detail: `${motif} · aujourd’hui`, statut: 'Reçu' },
+                  ? { titre: `Message de ${d.auteur}`, detail: `${motif}, aujourd’hui`, statut: 'Reçu', motif }
+                  : { titre: d.titre, detail: `${motif}, aujourd’hui`, statut: 'Reçu' },
               );
               fermer();
               toast('Signalement envoyé. Merci, on le relit sous 48 h.', 'flag');
@@ -108,7 +108,7 @@ function Signaler({ d }: { d: Extract<Dialogue, { type: 'signaler-message' | 'si
       <div className="feuille__cite">
         {message && <span className="initiale" aria-hidden>{d.auteur[0] === 'A' ? '?' : d.auteur[0]}</span>}
         <div>
-          <p className="feuille__cite-meta">{message ? `${d.auteur} · ${d.il}` : d.contexte}</p>
+          <p className="feuille__cite-meta">{message ? `${d.auteur}, ${d.il}` : d.contexte}</p>
           <p>{message ? d.texte : d.titre}</p>
         </div>
       </div>
@@ -148,9 +148,9 @@ function ReglagesLecture() {
         valeur={prefs.qualite}
         onChange={(v) => setPref('qualite', v)}
         options={[
-          { v: 'auto', label: 'Automatique · s’adapte à ta connexion' },
-          { v: 'economie', label: 'Économie de données · 480p maximum' },
-          { v: 'haute', label: 'Haute · 720p, consomme plus' },
+          { v: 'auto', label: 'Automatique (s’adapte à ta connexion)' },
+          { v: 'economie', label: 'Économie de données (480p maximum)' },
+          { v: 'haute', label: 'Haute (720p, consomme plus)' },
         ]}
       />
       <p className="feuille__note">Ces choix s’appliquent à toutes les vidéos. Tu les retrouves dans Compte et préférences.</p>
@@ -251,7 +251,7 @@ function DemanderVerif({ texte }: { texte?: string }) {
           icone="send"
           disabled={info.trim().length < 8}
           onClick={() => {
-            ajouterSignalement({ titre: `« ${info.trim().replace(/^«\s*|\s*»$/g, '')} »`, detail: 'Demande de vérification · aujourd’hui', statut: 'En cours' });
+            ajouterSignalement({ titre: `« ${info.trim().replace(/^«\s*|\s*»$/g, '')} »`, detail: 'Demande de vérification, aujourd’hui', statut: 'En cours' });
             fermer();
             toast('Demande envoyée. On te répond sous 48 h.', 'send');
           }}
@@ -275,7 +275,7 @@ function DemanderVerif({ texte }: { texte?: string }) {
         <span>Me prévenir quand c’est vérifié</span>
         <Interrupteur label="Me prévenir quand c’est vérifié" actif={prevenir} onChange={setPrevenir} />
       </div>
-      <p className="feuille__note">Délai moyen visé : 48 h · retrouve ta demande dans Compte › Mes signalements.</p>
+      <p className="feuille__note">Délai moyen visé : 48 h. Retrouve ta demande dans Compte › Mes signalements.</p>
     </Feuille>
   );
 }
@@ -289,7 +289,7 @@ function PoserQuestion() {
     <Feuille
       ouvert
       onClose={fermer}
-      surTitre="En direct · Débat Emploi des jeunes"
+      surTitre="Débat en direct : Emploi des jeunes"
       surIcone="radio"
       titre="Poser une question"
       pied={<Bouton pleine icone="send" disabled={q.trim().length < 5} onClick={() => { fermer(); toast('Question envoyée au modérateur', 'send'); }}>Envoyer ma question</Bouton>}
@@ -317,7 +317,7 @@ function PoserQuestion() {
 function DemanderParole() {
   const { fermer, toast } = useUI();
   const [etape, setEtape] = useState(0);
-  const etapes = ['1 · Micro', '2 · Question', '3 · Attente'];
+  const etapes = ['Micro', 'Question', 'Attente'];
   const [q, setQ] = useState('Quelles aides pour un premier emploi en alternance ?');
   return (
     <Feuille
@@ -336,7 +336,7 @@ function DemanderParole() {
     >
       <ol className="etapes-parole">
         {etapes.map((e, i) => (
-          <li key={e} className={i <= etape ? 'actif' : undefined}>{e}</li>
+          <li key={e} className={i <= etape ? 'actif' : undefined}>{i + 1}<span>{e}</span></li>
         ))}
       </ol>
       {etape === 0 && (
@@ -386,7 +386,7 @@ function AutresCandidats({ d }: { d: Extract<Dialogue, { type: 'autres-candidats
           );
         })}
       </ul>
-      <p className="feuille__note"><Icon name="shuffle" size={16} /> Ordre tiré au sort à chaque visite. Résumés tirés des programmes officiels.</p>
+      <p className="feuille__note"><Icon name="shuffle" size={16} /> Ordre tiré au sort à chaque visite. Résumés écrits à partir des documents des candidats.</p>
     </Feuille>
   );
 }
@@ -423,14 +423,13 @@ function MiniLecteur() {
   const pathname = usePathname();
   const [pause, setPause] = useState(false);
   if (!direct || pathname.startsWith('/debats/direct')) return null;
-  const parle = CANDIDATS_PAR_ID[DIRECT.parle];
   return (
     <div className="mini-lecteur" role="region" aria-label="Débat en direct, audio seul">
       <Link href="/debats/direct" className="mini-lecteur__lien">
         <span className="mini-lecteur__ondes" aria-hidden><Icon name="audio-lines" size={20} /></span>
         <span className="mini-lecteur__txt">
-          <strong>{nomComplet(parle)} parle</strong>
-          <span>Audio seul · {DIRECT.titre}</span>
+          <strong>{nomInvite(DIRECT.parle)} parle</strong>
+          <span>Audio seul : {DIRECT.titre}</span>
         </span>
       </Link>
       <button type="button" className="mini-lecteur__btn" onClick={() => setPause(!pause)} aria-label={pause ? 'Reprendre le direct' : 'Mettre en pause'}>

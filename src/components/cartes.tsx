@@ -1,10 +1,11 @@
 // Content cards shared by several pages: video, short, candidate and proposal cards.
+import { ViewTransition } from 'react';
 import { Link } from './Lien';
 import { Icon } from './icons/Icon';
 import { Portrait, TexteGlossaire } from './ui';
 import { cx } from '../lib/utils';
 import { duree, dureeLongue, type Short, type Video } from '../data/comprendre';
-import { nomComplet, partiDe, type Candidat } from '../data/candidats';
+import { ageEtFonction, nomComplet, partiDe, type Candidat } from '../data/candidats';
 import { PAS_DE_PROPOSITION } from '../data/themes';
 
 export function CarteVideo({ video, statut, numero, horizontal }: {
@@ -28,7 +29,7 @@ export function CarteVideo({ video, statut, numero, horizontal }: {
       <span className="carte-video__txt">
         <span className="carte-video__tag mobile-only">{video.tag}</span>
         <strong>{video.titre}</strong>
-        <span>{dureeLongue(video.duree)} · sous-titrée</span>
+        <span>{dureeLongue(video.duree)}, sous-titrée</span>
       </span>
     </Link>
   );
@@ -55,7 +56,7 @@ export function CarteProposition({ candidat, texte, lien, compacte }: {
         <Portrait src={candidat.photo} taille={44} />
         <span className="carte-prop__qui">
           <strong>{nomComplet(candidat)}</strong>
-          <span>{p.nom}{compacte ? ` · ${candidat.age} ans` : ''}</span>
+          <span>{compacte && `${candidat.age} ans, `}{p.nom}</span>
         </span>
         <img src={p.embleme} alt={p.sigle} className="embleme" width={28} height={28} loading="lazy" />
       </span>
@@ -84,12 +85,14 @@ export function CarteCandidat({ candidat }: { candidat: Candidat }) {
   return (
     <Link href={`/candidats/${candidat.id}`} className="carte carte-candidat">
       <span className="carte-candidat__photo">
-        <Portrait src={candidat.photo} taille={96} className="arche" />
+        <ViewTransition name={`portrait-${candidat.id}`} share="portrait" default="none">
+          <Portrait src={candidat.photo} taille={96} className="arche" />
+        </ViewTransition>
         <img src={p.embleme} alt={p.sigle} className="embleme carte-candidat__embleme" width={30} height={30} loading="lazy" />
       </span>
       <strong>{nomComplet(candidat)}</strong>
       <span className="carte-candidat__parti">{p.nom}</span>
-      <span className="carte-candidat__role">{candidat.age} ans · {candidat.fonction}</span>
+      <span className="carte-candidat__role">{ageEtFonction(candidat)}</span>
       <span className="carte-candidat__voir">Voir la fiche <Icon name="chevron-right" size={14} /></span>
     </Link>
   );

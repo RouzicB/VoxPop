@@ -11,6 +11,7 @@ import '../styles/layout.css';
 import '../styles/ui.css';
 import '../styles/pages.css';
 import '../styles/grands-ecrans.css';
+import '../styles/animations.css';
 import { Fournisseurs } from '../components/Fournisseurs';
 import { Layout } from '../components/layout/Layout';
 import { SCRIPT_DEMARRAGE } from '../lib/demarrage';
@@ -27,6 +28,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
+    { media: '(max-width: 959px)', color: '#3A2620' }, // colour of the mobile header, in both themes
     { media: '(prefers-color-scheme: light)', color: '#F7F1E6' },
     { media: '(prefers-color-scheme: dark)', color: '#1E1613' },
   ],

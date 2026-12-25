@@ -5,20 +5,24 @@ import { useParams, useRouter } from 'next/navigation';
 import { Link } from '../components/Lien';
 import { Icon } from '../components/icons/Icon';
 import {
-  BadgeDirect, BadgeVerdict, Bandeau, Bouton, BoutonPartager, Champ, FilAriane, Portrait, Puce, Segment, Feuille,
+  BadgeDirect, BadgeVerdict, Bandeau, Bouton, BoutonPartager, Champ, FilAriane, IconeTheme, Initiale, Puce, Segment, Feuille,
 } from '../components/ui';
 import { CarteProposition } from '../components/cartes';
 import { Lecteur } from '../components/Lecteur';
+import { ListeChapitres } from '../components/ListeChapitres';
 import { FormulaireCompte } from '../components/FormulaireCompte';
 import { Page } from '../components/layout/Layout';
 import { useStore } from '../state/store';
 import { useUI } from '../state/ui';
+import { useBascule } from '../lib/mouvement';
 import { cx, horloge, nombre, useHydrate, useTirage } from '../lib/utils';
-import { AGENDA, DIRECT, REPLAYS, replay as trouverReplay, type Question } from '../data/debats';
-import { CANDIDATS_PAR_ID, nomComplet, partiDe } from '../data/candidats';
+import { AGENDA, DIRECT, NOTE_EXEMPLE, REPLAYS, nomInvite, replay as trouverReplay, type Question } from '../data/debats';
+import { CANDIDATS } from '../data/candidats';
 import { THEMES_PAR_ID, trouverSujet } from '../data/themes';
 import { verification } from '../data/verifications';
 import { Introuvable } from './divers';
+
+const NoteExemple = () => <p className="note-tirage note-exemple"><Icon name="info" size={16} /> {NOTE_EXEMPLE}</p>;
 
 /* ---------- D09 / M09 · Débats ---------- */
 
@@ -26,8 +30,7 @@ export function Debats() {
   const { rappels, basculer } = useStore();
   const { toast } = useUI();
   const [vue, setVue] = useState<'avenir' | 'replays'>('avenir');
-  const [refus, setRefus] = useState(false);
-  const invites = DIRECT.intervenants.map((i) => CANDIDATS_PAR_ID[i.candidat]);
+  const bascule = useBascule(vue);
 
   const rappel = (id: string, titre: string) => {
     const on = basculer('rappels', id);
@@ -46,13 +49,13 @@ export function Debats() {
       <Bandeau
         className="mobile-hidden"
         titre="Débats"
-        intro="Les candidat·es face à face, en direct ou en replay. Chaque temps de parole est chronométré et affiché pendant le débat."
+        intro="Les candidat·es face à face, en direct ou en replay. Chaque temps de parole sera chronométré et affiché pendant le débat."
         motif="deux-soleils"
       >
         <div className="puces">
-          <Link href="/debats/direct" className="puce puce--sombre"><Icon name="radio" size={16} /> En direct maintenant · {DIRECT.titre}</Link>
+          <Link href="/debats/direct" className="puce puce--sombre"><Icon name="radio" size={16} /> En direct maintenant : {DIRECT.titre}</Link>
           <button type="button" className="puce" onClick={() => setVue('avenir')}><Icon name="calendar" size={16} /> {AGENDA.length} débats à venir</button>
-          <button type="button" className="puce" onClick={() => setVue('replays')}><Icon name="history" size={16} /> 12 replays</button>
+          <button type="button" className="puce" onClick={() => setVue('replays')}><Icon name="history" size={16} /> {REPLAYS.length} replays</button>
         </div>
         <Segment
           label="Débats"
@@ -62,12 +65,13 @@ export function Debats() {
           className="debats__segment"
         />
       </Bandeau>
+      <NoteExemple />
 
       <section className="carte direct-une" aria-labelledby="h-direct">
         <Link href="/debats/direct" className="direct-une__visuel">
           <img src={DIRECT.image} alt="" />
           <span className="direct-une__haut">
-            <span className="etiquette etiquette--sombre">Aujourd’hui · depuis {DIRECT.depuis}</span>
+            <span className="etiquette etiquette--sombre">Aujourd’hui depuis {DIRECT.depuis}</span>
             <BadgeDirect clair />
           </span>
           <span className="direct-une__titre">{DIRECT.titre}</span>
@@ -76,13 +80,10 @@ export function Debats() {
         <div className="direct-une__txt">
           <p className="surtitre">En ce moment</p>
           <h2 id="h-direct">{DIRECT.titre}</h2>
-          <ul className="avatars" aria-label="Candidat·es invité·es">
-            {invites.map((c) => <li key={c.id}><Portrait src={c.photo} alt={nomComplet(c)} taille={40} bord /></li>)}
+          <ul className="avatars" aria-label="Invité·es">
+            {DIRECT.intervenants.map(({ lettre }) => <li key={lettre}><span className="sr-only">{nomInvite(lettre)}</span><Initiale lettre={lettre} taille={40} /></li>)}
           </ul>
-          <p><span className="desktop-only">{DIRECT.invites}</span><span className="mobile-only">5 candidats invités · 2 jeunes citoyens tirés au sort</span></p>
-          <button type="button" className="ligne-lien" onClick={() => setRefus(true)}>
-            <Icon name="user-x" size={18} /> {DIRECT.refus.length} candidats ont refusé l’invitation <Icon name="chevron-right" size={16} />
-          </button>
+          <p><span className="desktop-only">{DIRECT.invites}</span><span className="mobile-only">5 invité·es et 2 jeunes citoyens tirés au sort</span></p>
           <div className="actions">
             <Bouton icone="play" to="/debats/direct">Regarder</Bouton>
             <Bouton variante="contour" icone="calendar" onClick={() => document.getElementById('h-calendrier')?.scrollIntoView({ behavior: 'smooth' })}>Calendrier</Bouton>
@@ -91,7 +92,7 @@ export function Debats() {
       </section>
 
       {vue === 'avenir' ? (
-        <section aria-labelledby="h-calendrier">
+        <section key="avenir" className={bascule} aria-labelledby="h-calendrier">
           <h2 className="titre-section" id="h-calendrier">Calendrier</h2>
           <ul className="grille-agenda carte-mobile">
             {AGENDA.map((d) => {
@@ -109,7 +110,7 @@ export function Debats() {
           </ul>
         </section>
       ) : (
-        <section aria-labelledby="h-replays">
+        <section key="replays" className={bascule} aria-labelledby="h-replays">
           <h2 className="titre-section" id="h-replays">Replays</h2>
           <ul className="grille-replays">
             {REPLAYS.map((r) => (
@@ -122,7 +123,7 @@ export function Debats() {
                   <span className="carte-replay__txt">
                     <span className="surtitre">Replay du {r.date}</span>
                     <strong>{r.titre}</strong>
-                    <span>{r.chapitres.length} chapitres · {r.verifs.length} vérification{r.verifs.length > 1 ? 's' : ''}</span>
+                    <span>{r.chapitres.length} chapitres et {r.verifs.length} vérification{r.verifs.length > 1 ? 's' : ''}</span>
                   </span>
                 </Link>
               </li>
@@ -131,21 +132,6 @@ export function Debats() {
           <p className="note-tirage"><Icon name="captions" size={16} /> Tous les replays sont sous-titrés et découpés par thème.</p>
         </section>
       )}
-
-      <Feuille ouvert={refus} onClose={() => setRefus(false)} surTitre={`Débat · ${DIRECT.titre}`} surIcone="user-x" titre="Ils ont refusé l’invitation" pied={<Bouton pleine onClick={() => setRefus(false)}>Compris</Bouton>}>
-        <ul className="liste-refus">
-          {DIRECT.refus.map((id) => {
-            const c = CANDIDATS_PAR_ID[id];
-            return (
-              <li key={id}>
-                <Portrait src={c.photo} taille={44} />
-                <span><strong>{nomComplet(c)}</strong><span>{partiDe(c).nom}</span></span>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="feuille__note">Chaque candidat·e est invité·e aux mêmes conditions. Un refus est indiqué tel quel, sans commentaire.</p>
-      </Feuille>
     </Page>
   );
 }
@@ -157,17 +143,16 @@ function Intervenants({ temps }: { temps: number }) {
   return (
     <ul key={String(attente)} className={cx('intervenants', attente)} aria-label="Temps de parole">
       {liste.map((i) => {
-        const c = CANDIDATS_PAR_ID[i.candidat];
-        const parle = i.candidat === DIRECT.parle;
+        const parle = i.lettre === DIRECT.parle;
         const m = i.minutes + (parle ? Math.floor((temps - 2530) / 60) : 0);
         return (
-          <li key={i.candidat} className={cx('intervenant', parle && 'intervenant--parle')}>
-            <Portrait src={c.photo} taille={40} />
+          <li key={i.lettre} className={cx('intervenant', parle && 'intervenant--parle')}>
+            <Initiale lettre={i.lettre} taille={40} />
             <span>
-              <strong>{nomComplet(c)}</strong>
+              <strong>{nomInvite(i.lettre)}</strong>
               <span>
                 {parle && <Icon name="audio-lines" size={13} />} {Math.max(i.minutes, m)} min
-                {parle && <span className="sr-only"> · parle en ce moment</span>}
+                {parle && <span className="sr-only">, parle en ce moment</span>}
               </span>
             </span>
           </li>
@@ -179,13 +164,12 @@ function Intervenants({ temps }: { temps: number }) {
 
 function CarteVerifDirect() {
   const v = DIRECT.verif;
-  const auteur = CANDIDATS_PAR_ID[v.auteur];
   return (
     <section className="carte carte-pad verif-direct" aria-label="Vérifié en direct">
-      <p className="surtitre"><Icon name="shield-check" size={14} /> Vérifié en direct · {v.heure}</p>
+      <p className="surtitre"><Icon name="shield-check" size={14} /> Vérifié en direct à {v.heure}</p>
       <BadgeVerdict verdict={v.verdict} />
       <p className="verif-direct__citation">{v.citation}</p>
-      <p className="verif-direct__note">Dit par {nomComplet(auteur)}. {v.note}</p>
+      <p className="verif-direct__note">Dit par l’invité·e {v.auteur}. {v.note}</p>
       <Link href={`/verifier/${v.fiche}`} className="lien-fleche">Voir la fiche<span className="desktop-only"> de vérification</span> <Icon name="arrow-right" size={16} /></Link>
     </section>
   );
@@ -206,7 +190,7 @@ function Questions({ questions, setQuestions }: { questions: Question[]; setQues
   };
   return (
     <div className="questions">
-      <p className="questions__regle"><Icon name="shield-check" size={16} /> Questions relues avant publication<span className="mobile-only"> · Une question par personne, sans attaquer qui que ce soit</span>.</p>
+      <p className="questions__regle"><Icon name="shield-check" size={16} /> Questions relues avant publication.<span className="mobile-only"> Une question par personne, sans attaquer qui que ce soit.</span></p>
       <ul className="questions__liste">
         {questions.map((q) => {
           const soutenu = utile.includes(q.id);
@@ -226,7 +210,7 @@ function Questions({ questions, setQuestions }: { questions: Question[]; setQues
                   aria-pressed={soutenu}
                   onClick={() => (compte ? basculer('utile', q.id) : router.push('/debats/direct/rejoindre'))}
                 >
-                  <Icon name="thumbs-up" size={15} /> <span className="question__soutenir">Soutenir · </span>{q.soutiens + (soutenu ? 1 : 0)}
+                  <Icon name="thumbs-up" size={15} /> <span className="question__soutenir">Soutenir</span>{q.soutiens + (soutenu ? 1 : 0)}
                 </button>
                 <button type="button" className="lien-discret" onClick={() => ouvrir({ type: 'signaler-message', auteur: q.pseudo, il: q.il, texte: q.texte })}>
                   <Icon name="flag" size={14} /> Signaler
@@ -247,28 +231,26 @@ function Questions({ questions, setQuestions }: { questions: Question[]; setQues
 
 function ComparerDirect() {
   const theme = THEMES_PAR_ID.emploi;
-  const ids = DIRECT.intervenants.map((i) => i.candidat);
   const [sujetId, setSujetId] = useState(DIRECT.comparaison.sujet);
   const sujet = trouverSujet('emploi', sujetId)!.sujet;
-  const { ordre, attente } = useTirage(ids, sujetId);
+  const { ordre, attente } = useTirage(CANDIDATS, sujetId);
   return (
     <div className="comparer-direct">
-      <h3>Que proposent les candidats pour {sujet.titre.toLowerCase() === 'rémunération des stages' ? 'les stages' : sujet.titre.toLowerCase()} ?</h3>
+      <h3>{sujet.question}</h3>
       <div className="puces puces--rail">
-        {theme.sujets.slice(0, 3).map((s) => (
-          <Puce key={s.id} actif={s.id === sujetId} onClick={() => setSujetId(s.id)}>{s.id === 'remuneration-des-stages' ? 'Stages' : s.titre}</Puce>
+        {theme.sujets.map((s) => (
+          <Puce key={s.id} actif={s.id === sujetId} onClick={() => setSujetId(s.id)}>{s.titre}</Puce>
         ))}
       </div>
-      <p className="note-tirage"><Icon name="shuffle" size={14} /> Ordre tiré au sort · candidats invités au débat</p>
+      <p className="note-tirage"><Icon name="shuffle" size={14} /> Quatre candidats tirés au sort</p>
       <ul key={String(attente)} className={cx('liste-props', attente)}>
-        {ordre.map((id) => (
-          <li key={id} className={cx(id === DIRECT.parle && 'prop--parle')}>
-            {id === DIRECT.parle && <span className="etiquette etiquette--moutarde">Parle en ce moment</span>}
-            <CarteProposition candidat={CANDIDATS_PAR_ID[id]} texte={sujet.propositions[id]} lien={`/candidats/${id}/${sujet.id}`} compacte />
+        {ordre.slice(0, 4).map((c) => (
+          <li key={c.id}>
+            <CarteProposition candidat={c} texte={sujet.propositions[c.id]} lien={`/candidats/${c.id}/${sujet.id}`} compacte />
           </li>
         ))}
       </ul>
-      <Bouton variante="tonal" pleine iconeFin="arrow-right" to={`/comparer/emploi/${sujet.id}`}>Voir les 12 candidats</Bouton>
+      <Bouton variante="tonal" pleine iconeFin="arrow-right" to={`/comparer/emploi/${sujet.id}`}>Voir les {CANDIDATS.length} candidats</Bouton>
     </div>
   );
 }
@@ -283,17 +265,17 @@ export function Direct() {
   const [questions, setQuestions] = useState<Question[]>(DIRECT.questions);
   const onTemps = useCallback((x: number) => setT(x), []);
   const onLecture = useCallback((on: boolean) => { if (on) setDirect(true); }, [setDirect]);
-  const parle = CANDIDATS_PAR_ID[DIRECT.parle];
+  const parle = nomInvite(DIRECT.parle);
   const verif = verification(DIRECT.verif.fiche);
 
   const lecteur = (
     <Lecteur
-      titre={`Débat · ${DIRECT.titre}`}
+      titre={`Débat : ${DIRECT.titre}`}
       image={DIRECT.image}
       duree={7200}
       sousTitres={DIRECT.sousTitre}
       direct={{ spectateurs: DIRECT.spectateurs, horloge: 2530 }}
-      parle={nomComplet(parle)}
+      parle={parle}
       onTemps={onTemps}
       onLecture={onLecture}
       className="lecteur--bord-mobile"
@@ -313,14 +295,15 @@ export function Direct() {
           </div>
           {prefs.audioSeul && (
             <div className="carte carte-pad audio-actif mobile-only">
-              <p><Icon name="headphones" size={18} /> <strong>Audio seul activé</strong> — La vidéo est coupée : le débat consomme beaucoup moins de données et de batterie.</p>
-              <p className="muet">En cours — {nomComplet(parle)} parle — {DIRECT.titre} · {horloge(t)}</p>
+              <p><Icon name="headphones" size={18} /> <strong>Audio seul activé.</strong> La vidéo est coupée : le débat consomme beaucoup moins de données et de batterie.</p>
+              <p className="muet">{parle} parle en ce moment, après {horloge(t)} de débat.</p>
               <Bouton variante="contour" taille="sm" icone="video" onClick={() => setPref('audioSeul', false)}>Revenir à la vidéo</Bouton>
             </div>
           )}
           <header className="direct__entete">
-            <h1 className="titre-page">Débat · {DIRECT.titre}</h1>
-            <p className="direct__meta"><BadgeDirect /> Depuis {Math.floor(t / 60)} min · {nombre(DIRECT.spectateurs)} personnes<span className="desktop-only"> · {DIRECT.absents} invités absents</span></p>
+            <h1 className="titre-page">Débat : {DIRECT.titre}</h1>
+            <p className="direct__meta"><BadgeDirect /> <span>Depuis {Math.floor(t / 60)} min, {nombre(DIRECT.spectateurs)} personnes</span></p>
+            <NoteExemple />
           </header>
 
           <section aria-labelledby="h-parole">
@@ -329,7 +312,7 @@ export function Direct() {
           </section>
 
           <div className="mobile-only direct__mobile-haut">
-            <BoutonPartager titre={`Débat en direct · ${DIRECT.titre}`} />
+            <BoutonPartager titre={`Débat en direct : ${DIRECT.titre}`} />
             <Segment
               label="Vue du direct"
               valeur={onglet}
@@ -415,7 +398,7 @@ export function Rejoindre() {
       <FilAriane miettes={[{ label: 'Débats', to: '/debats' }, { label: DIRECT.titre, to: '/debats/direct' }, { label: 'Rejoindre le direct' }]} />
       <div className="auth">
         <div className="auth__txt">
-          <span className="puce puce--sombre"><span className="badge-direct__point" /> En direct · {DIRECT.titre} · {nombre(DIRECT.inscrits)} personnes</span>
+          <span className="puce puce--sombre"><span className="badge-direct__point" /> En direct : {DIRECT.titre}, {nombre(DIRECT.inscrits)} personnes</span>
           <h1 className="titre-page">{mode === 'connexion' ? 'Connecte-toi pour rejoindre le direct' : 'Crée ton compte pour rejoindre le direct'}</h1>
           <p className="auth__intro">Le chat, les questions aux candidat·es et les votes en direct sont réservés aux comptes vérifiés. C’est ce qui garde les échanges sûrs et représentatifs.</p>
           <ul className="avantages">
@@ -448,7 +431,7 @@ export function SuiviSignalement() {
       <section className="carte carte-pad" aria-labelledby="h-suivi">
         <h2 className="sous-titre" id="h-suivi">Suivi</h2>
         <ol className="suivi__etapes">
-          <li className="fait"><span><Icon name="check" size={14} /></span><strong>Reçu</strong><span>Aujourd’hui{hydrate && ` · ${heure}`}</span></li>
+          <li className="fait"><span><Icon name="check" size={14} /></span><strong>Reçu</strong><span>Aujourd’hui{hydrate && ` à ${heure}`}</span></li>
           <li className="en-cours"><span>2</span><strong>Examiné par un modérateur</strong><span>En cours</span></li>
           <li><span>3</span><strong>Décision communiquée</strong><span>Tu seras prévenu·e ici</span></li>
         </ol>
@@ -456,7 +439,7 @@ export function SuiviSignalement() {
       <section className="carte carte-pad" aria-labelledby="h-ton">
         <h2 className="sous-titre" id="h-ton">Ton signalement</h2>
         <p>Motif : {motif.toLowerCase()}</p>
-        <p className="muet">Message du chat · Débat {DIRECT.titre}</p>
+        <p className="muet">Message du chat pendant le débat {DIRECT.titre}</p>
       </section>
       <div className="actions actions--colonne">
         <Bouton to="/debats/direct" icone="arrow-left" pleine>Revenir au direct</Bouton>
@@ -478,17 +461,16 @@ export function Replay() {
   const [transcription, setTranscription] = useState(false);
   const onTemps = useCallback((x: number) => setT(x), []);
   if (!r) return <Introuvable />;
-  const actif = [...r.chapitres].reverse().find((c) => c.secondes <= t) ?? r.chapitres[0];
   const theme = THEMES_PAR_ID[r.comparaison.theme as keyof typeof THEMES_PAR_ID];
   const aller = (s: number) => setSeek(s + Math.random() * 0.001);
 
   return (
     <Page className="replay">
-      <FilAriane miettes={[{ label: 'Débats', to: '/debats' }, { label: `Replay · ${r.titre}` }]} />
+      <FilAriane miettes={[{ label: 'Débats', to: '/debats' }, { label: `Replay : ${r.titre}` }]} />
       <div className="direct__grille">
         <div className="direct__principal">
           <Lecteur
-            titre={`Replay · ${r.titre}`}
+            titre={`Replay : ${r.titre}`}
             image={r.image}
             duree={r.dureeSecondes}
             sousTitres={r.sousTitre}
@@ -499,9 +481,10 @@ export function Replay() {
             className="lecteur--bord-mobile"
           />
           <header className="direct__entete">
-            <p className="surtitre">Débat · {r.titre}</p>
+            <p className="surtitre">Débat en replay</p>
             <h1 className="titre-page">{r.titre}</h1>
-            <p className="direct__meta">Replay du {r.date} · {r.duree}</p>
+            <p className="direct__meta">Diffusé le {r.date}, durée {r.duree}</p>
+            <NoteExemple />
             <div className="actions">
               <Bouton variante="contour" taille="sm" icone="file-text" onClick={() => setTranscription(true)}>Transcription</Bouton>
               <Bouton variante="contour" taille="sm" icone="download" onClick={() => toast('Replay disponible hors ligne (audio, 38 Mo)', 'download')}>Hors ligne</Bouton>
@@ -528,9 +511,9 @@ export function Replay() {
           </section>
 
           <Link href={`/comparer/${r.comparaison.theme}`} className="carte carte-pad encart-comparer">
-            <span className="pastille teinte-petrole"><Icon name={theme?.icone ?? 'scale'} size={20} /></span>
+            <span className="pastille">{theme ? <IconeTheme theme={theme} /> : <Icon name="scale" size={20} />}</span>
             <span>
-              <strong>Propositions citées pendant ce débat</strong>
+              <strong>Les propositions des candidats sur ce thème</strong>
               <span className="lien-fleche">Voir la comparaison {r.comparaison.label} <Icon name="arrow-right" size={16} /></span>
             </span>
           </Link>
@@ -538,33 +521,19 @@ export function Replay() {
 
         <aside className="carte direct__panneau chapitres" aria-labelledby="h-chapitres">
           <h2 className="sous-titre" id="h-chapitres">Chapitres par thème <span className="compteur">{r.chapitres.length}</span></h2>
-          <ol className="chapitres__liste">
-            {r.chapitres.map((c) => (
-              <li key={c.t}>
-                <button type="button" className={cx('chapitre', c === actif && 'chapitre--actif')} onClick={() => aller(c.secondes)} aria-current={c === actif ? 'true' : undefined}>
-                  <img src={c.image} alt="" loading="lazy" />
-                  <span>
-                    <span className="chapitre__t">{c.t}</span>
-                    <strong>{c.titre}</strong>
-                    {c === actif && <span className="etiquette etiquette--moutarde">En cours</span>}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <p className="note-tirage"><Icon name="timer" size={16} /> Chaque candidat a le même temps maximum par thème.</p>
+          <ListeChapitres chapitres={r.chapitres} t={t} aller={aller} etiquette="En cours" />
+          <p className="note-tirage"><Icon name="timer" size={16} /> Chaque invité·e a le même temps maximum par thème.</p>
           <section aria-label="Temps de parole du replay">
             <ul className="temps-replay">
               {r.intervenants.map((i) => {
-                const c = CANDIDATS_PAR_ID[i.candidat];
-                return <li key={i.candidat}><Portrait src={c.photo} taille={28} /><span>{nomComplet(c)}</span><strong>{i.minutes} min</strong></li>;
+                return <li key={i.lettre}><Initiale lettre={i.lettre} taille={28} /><span>{nomInvite(i.lettre)}</span><strong>{i.minutes} min</strong></li>;
               })}
             </ul>
           </section>
         </aside>
       </div>
 
-      <Feuille ouvert={transcription} onClose={() => setTranscription(false)} surTitre={`Replay · ${r.titre}`} surIcone="file-text" titre="Transcription" large>
+      <Feuille ouvert={transcription} onClose={() => setTranscription(false)} surTitre={`Replay : ${r.titre}`} surIcone="file-text" titre="Transcription" large>
         <ol className="transcription-replay">
           {r.chapitres.map((c) => (
             <li key={c.t}>
@@ -573,8 +542,8 @@ export function Replay() {
                 <strong>{c.titre}</strong>
               </button>
               <p>{c.secondes === 0
-                ? `Présentation des règles : ${r.intervenants.length} candidat·es, même temps de parole maximum par thème, questions du public relues avant publication.`
-                : `Chaque candidat·e présente sa proposition sur « ${c.titre.toLowerCase()} », puis répond aux questions des jeunes invité·es.`}</p>
+                ? `Présentation des règles : ${r.intervenants.length} invité·es, même temps de parole maximum par thème, questions du public relues avant publication.`
+                : `Chaque invité·e présente sa proposition sur « ${c.titre.toLowerCase()} », puis répond aux questions des jeunes invité·es.`}</p>
             </li>
           ))}
         </ol>

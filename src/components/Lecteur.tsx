@@ -1,4 +1,4 @@
-// UI/Lecteur vidéo. Nothing starts on its own (eco-design): playback begins on a tap.
+// UI/Lecteur vidéo. Nothing starts on its own here (eco-design): playback begins on a tap, on the player or on a chapter. Only the shorts do.
 // Audio only, subtitles and quality follow the reading settings.
 // With `source`, a real file is played (décryptages). Without it (debates), playback is simulated.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -51,9 +51,22 @@ export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [
     else reprise.current = { t: x, lecture: reprise.current?.lecture ?? false };
   }, []);
 
+  const lire = useCallback(() => {
+    const m = media.current;
+    if (!m) return;
+    setEntame(true);
+    setErreur(false);
+    if (m.error) m.load();
+    m.play().catch((e: DOMException) => { if (e.name !== 'AbortError') setErreur(true); });
+  }, []);
+
+  // A chapter was chosen next to the player: go there, play, and bring the player back into view
   useEffect(() => {
-    if (temps !== undefined) allerA(temps);
-  }, [temps, allerA]);
+    if (temps === undefined) return;
+    allerA(temps);
+    lire();
+    boite.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [temps, allerA, lire]);
 
   // Audio only or data saving turned on or off while watching: same position in the other file
   const precedent = useRef(fichier);
@@ -92,11 +105,8 @@ export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [
     const m = media.current;
     if (!m) return setLecture((l) => !l);
     if (!m.paused) return m.pause();
-    setEntame(true);
-    setErreur(false);
-    if (m.error) m.load();
     if (m.readyState && t >= duree) m.currentTime = 0;
-    m.play().catch((e: DOMException) => { if (e.name !== 'AbortError') setErreur(true); });
+    lire();
   };
 
   return (
@@ -166,9 +176,9 @@ export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [
       <div className="lecteur__bas">
         <div className="lecteur__ligne">
           <span className="lecteur__temps">
-            {direct ? `En direct · ${horloge(t)}` : `${horloge(t)} / ${horloge(duree)}`}
+            {direct ? `En direct depuis ${horloge(t)}` : `${horloge(t)} / ${horloge(duree)}`}
           </span>
-          {(source ? fichier?.endsWith('-480.mp4') : prefs.qualite === 'economie' && !prefs.audioSeul) && <span className="lecteur__qualite">480p<span> · économie de données</span></span>}
+          {(source ? fichier?.endsWith('-480.mp4') : prefs.qualite === 'economie' && !prefs.audioSeul) && <span className="lecteur__qualite">480p<span> (économie de données)</span></span>}
           <span className="lecteur__ctrl">
             {source && <Volume />}
             <button type="button" onClick={() => setPref('sousTitres', !prefs.sousTitres)} aria-pressed={prefs.sousTitres} aria-label="Sous-titres">

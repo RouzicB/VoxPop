@@ -38,7 +38,7 @@ export const VERIFICATIONS: Verification[] = [
     vrai: 'Les votes blancs sont comptés à part depuis 2014, mais ils ne font pas partie des suffrages exprimés. Ils ne peuvent donc pas annuler une élection.',
     origine: 'Une vidéo très partagée sur les réseaux sociaux début octobre affirme qu’au-delà de 50 % de votes blancs, l’élection serait annulée.',
     sources: [CODE_ELECTORAL, CONSEIL],
-    debat: { replay: 'logement-etudiant', heure: '31:02', label: 'Logement étudiant · replay du 14 octobre' },
+    debat: { replay: 'logement-etudiant', heure: '31:02', label: 'Logement étudiant, replay du 14 octobre' },
   },
   {
     id: '500-signatures',
@@ -55,7 +55,7 @@ export const VERIFICATIONS: Verification[] = [
     vrai: 'Les jeunes s’abstiennent plus que la moyenne, surtout aux élections intermédiaires. L’écart est plus faible à la présidentielle, où une majorité de jeunes inscrits votent au moins à un tour.',
     origine: 'Une affirmation entendue pendant le débat Études et bourses du 7 octobre.',
     sources: [INSEE, MINT, CONSEIL],
-    debat: { replay: 'etudes-et-bourses', heure: '18:40', label: 'Études et bourses · replay du 7 octobre' },
+    debat: { replay: 'etudes-et-bourses', heure: '18:40', label: 'Études et bourses, replay du 7 octobre' },
   },
   {
     id: 'chomage-jeunes',
@@ -72,7 +72,7 @@ export const VERIFICATIONS: Verification[] = [
     vrai: 'Les loyers des nouveaux baux ont légèrement baissé dans certains arrondissements sur un an, mais ils restent en hausse sur plusieurs années.',
     origine: 'Une phrase prononcée pendant le débat Logement étudiant du 14 octobre.',
     sources: [OLAP, INSEE],
-    debat: { replay: 'logement-etudiant', heure: '12:30', label: 'Logement étudiant · replay du 14 octobre' },
+    debat: { replay: 'logement-etudiant', heure: '12:30', label: 'Logement étudiant, replay du 14 octobre' },
   },
 ];
 

@@ -1,11 +1,12 @@
 'use client';
 // App shell: floating pill header (desktop), title/back bars and bottom tab bar (mobile), footer.
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useSyncExternalStore, ViewTransition, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Link } from '../Lien';
 import { Icon } from '../icons/Icon';
 import type { IconName } from '../icons/iconData';
 import { cx, partager } from '../../lib/utils';
+import { revenir, useRetour } from '../../lib/mouvement';
 import { handleDe, type Handle } from '../../lib/routes';
 import { useStore } from '../../state/store';
 import { useUI } from '../../state/ui';
@@ -67,10 +68,9 @@ function EnteteDesktop() {
             ))}
           </ul>
         </nav>
-        <button type="button" className="entete__recherche" onClick={() => setRecherche(true)} aria-label="Rechercher (Ctrl K)">
+        <button type="button" className="entete__recherche" onClick={() => setRecherche(true)} aria-label="Rechercher">
           <Icon name="search" size={18} />
           <span>Rechercher…</span>
-          <kbd>⌘ K</kbd>
         </button>
         <Link href="/mon-vote" className={cx('entete__monvote', pathname === '/mon-vote' && 'entete__monvote--actif')}>
           <Icon name="vote" size={18} color="currentColor" />
@@ -117,26 +117,31 @@ function BarreMobile({ handle }: { handle: Handle }) {
   const router = useRouter();
   const pathname = usePathname();
   const barre = handle.barre ?? 'retour';
+  const onglet = ONGLETS.find((o) => o.to === pathname);
   if (barre === 'aucune') return null;
 
   if (barre === 'accueil' || barre === 'racine') {
     return (
-      <header className={cx('barre-mobile', 'mobile-only', barre === 'accueil' && 'barre-mobile--accueil')}>
+      <header className="barre-mobile mobile-only">
         {barre === 'accueil' ? (
           <Link href="/" aria-label="VoxPop, accueil"><Logo taille={32} /></Link>
         ) : (
-          <h1 className="barre-mobile__titre-racine">{handle.titre}</h1>
+          <h1 className="barre-mobile__titre-racine" key={handle.titre}>
+            {onglet && <span className="barre-mobile__picto"><Icon name={onglet.icone} size={20} /></span>}
+            {handle.titre}
+          </h1>
         )}
         <div className="barre-mobile__actions">
-          <button type="button" className="barre-mobile__rond" onClick={() => setRecherche(true)} aria-label="Rechercher">
+          <button type="button" className="barre-mobile__rond barre-mobile__recherche" onClick={() => setRecherche(true)} aria-label="Rechercher">
             <Icon name="search" size={19} />
+            <span>Rechercher…</span>
           </button>
           {barre === 'accueil' && (
             <Link href="/compte" className="barre-mobile__rond" aria-label="Compte et préférences">
               <Icon name="user-round" size={19} />
             </Link>
           )}
-          <Link href="/mon-vote" className="barre-mobile__monvote barre-mobile__monvote--plein">
+          <Link href="/mon-vote" className="barre-mobile__monvote">
             <Icon name="vote" size={17} />
             Mon vote
           </Link>
@@ -148,7 +153,7 @@ function BarreMobile({ handle }: { handle: Handle }) {
   const garde = enregistres.includes(pathname);
   return (
     <header className="barre-mobile barre-mobile--retour mobile-only">
-      <BoutonIcone icone="chevron-left" label="Retour" iconeTaille={24} onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))} />
+      <BoutonIcone icone="chevron-left" label="Retour" iconeTaille={24} onClick={() => revenir(router)} />
       <p className="barre-mobile__titre">{titreDynamique ?? handle.titre}</p>
       <div className="barre-mobile__droite">
         {handle.actions?.includes('partager') && (
@@ -215,7 +220,7 @@ const PIED: { titre: string; liens: [string, string][] }[] = [
 function Pied() {
   return (
     <footer className="pied desktop-only">
-      <img src={frise.src} alt="" className="pied__frise" aria-hidden />
+      <div className="pied__fond" style={{ backgroundImage: `url("${frise.src}")` }} aria-hidden />
       <div className="pied__corps">
         <div className="pied__marque">
           <p className="pied__logo">voxpop</p>
@@ -235,7 +240,7 @@ function Pied() {
         </div>
       </div>
       <div className="pied__mentions">
-        <p>© 2026 VoxPop. Projet étudiant, module M5</p>
+        <p>© 2026 VoxPop</p>
         <p>Hébergé en Europe, site éco-conçu</p>
       </div>
     </footer>
@@ -272,7 +277,7 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className={cx('appli', handle.immersif && 'appli--immersif', handle.sansOnglets && 'appli--sans-onglets')}>
       <a href="#contenu" className="skip-link">Aller au contenu</a>
-      <div className="damier" aria-hidden />
+      <div className="fond-rubans" aria-hidden />
       <EnteteDesktop />
       <BarreMobile handle={handle} />
       <main id="contenu" className="principal" tabIndex={-1}>
@@ -286,7 +291,13 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
-/** Page container with the standard width and vertical rhythm. */
+/** Page container with the standard width and vertical rhythm. One page fades into the next (animations.css). */
 export function Page({ children, className, etroite }: { children: ReactNode; className?: string; etroite?: boolean }) {
-  return <div className={cx('page', 'container', etroite && 'page--etroite', className)}>{children}</div>;
+  const ref = useRef<HTMLDivElement>(null);
+  useRetour(ref);
+  return (
+    <ViewTransition enter="page-entre" exit="page-sort" default="none">
+      <div ref={ref} className={cx('page', 'container', etroite && 'page--etroite', className)}>{children}</div>
+    </ViewTransition>
+  );
 }

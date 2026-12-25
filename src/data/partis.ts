@@ -1,7 +1,7 @@
 // "Les partis politiques" (Comprendre): same layout and same length for every party,
 // alphabetical order. VoxPop never rates, ranks or recommends a party.
 import type { IconName } from '../components/icons/iconData';
-import type { CandidatId, PartiId } from './candidats';
+import { CANDIDATS_PAR_ID, libelleCandidat, type CandidatId, type PartiId } from './candidats';
 
 export type PresentationParti = {
   id: PartiId;
@@ -15,7 +15,10 @@ export type PresentationParti = {
   /** Three tags shown on the list card. */
   tags: [string, string, string];
   propositions: { theme: string; texte: string }[];
+  /** The person running for the party, or the one it supports when it runs nobody. */
   candidat: CandidatId;
+  /** Says so when the candidate comes from another party. */
+  soutien?: string;
 };
 
 export const ICONES_THEMES: Record<string, IconName> = {
@@ -32,12 +35,12 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
     creation: '2008', nomActuel: 'Depuis 2014 (ex-Debout la République)', site: 'debout-la-france.fr',
     tags: ['Europe', 'Démocratie', 'Économie'],
     propositions: [
-      { theme: 'Europe', texte: 'Remplacer l’Union européenne actuelle par une « Europe des nations », fondée sur la coopération entre États.' },
+      { theme: 'Europe', texte: 'Remplacer l’Union européenne actuelle par une « Europe des nations », fondée sur la coopération entre États.' },
       { theme: 'Démocratie', texte: 'Créer un référendum d’initiative citoyenne (RIC) pour que les citoyens puissent proposer des lois.' },
       { theme: 'Économie', texte: 'Favoriser les entreprises françaises dans les achats publics (patriotisme économique).' },
       { theme: 'Immigration', texte: 'Réduire fortement l’immigration et durcir l’accès à la nationalité.' },
     ],
-    candidat: 'laurent-pichon',
+    candidat: 'nicolas-dupont-aignan',
   },
   {
     id: 'horizons', slug: 'horizons', nom: 'Horizons',
@@ -50,7 +53,7 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
       { theme: 'Territoires', texte: 'Donner plus de pouvoirs et de moyens aux maires et aux collectivités.' },
       { theme: 'Justice', texte: 'Renforcer les moyens de la justice pour accélérer les décisions.' },
     ],
-    candidat: 'sophie-castel',
+    candidat: 'edouard-philippe',
   },
   {
     id: 'lfi', slug: 'la-france-insoumise', nom: 'La France insoumise',
@@ -58,12 +61,12 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
     creation: '2016', nomActuel: 'Depuis 2016', site: 'lafranceinsoumise.fr',
     tags: ['Salaires', 'Retraites', 'Institutions'],
     propositions: [
-      { theme: 'Salaires', texte: 'Porter le SMIC à 1 600 € net par mois et bloquer les prix des produits de première nécessité.' },
-      { theme: 'Retraites', texte: 'Rétablir le droit à la retraite à 60 ans.' },
+      { theme: 'Salaires', texte: 'Porter le SMIC à 1 700 € net par mois et bloquer les prix des produits de première nécessité.' },
+      { theme: 'Retraites', texte: 'Rétablir le droit à la retraite à 60 ans.' },
       { theme: 'Institutions', texte: 'Passer à une VIe République, rédigée par une assemblée constituante.' },
       { theme: 'Écologie', texte: 'Mettre en place une planification écologique pilotée par l’État.' },
     ],
-    candidat: 'claire-vasseur',
+    candidat: 'jean-luc-melenchon',
   },
   {
     id: 'ecologistes', slug: 'les-ecologistes', nom: 'Les Écologistes',
@@ -76,7 +79,8 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
       { theme: 'Énergie', texte: 'Sortir progressivement du nucléaire et des énergies fossiles au profit des renouvelables.' },
       { theme: 'Transports', texte: 'Développer le train et les transports publics, y compris les trains de nuit.' },
     ],
-    candidat: 'julien-morel',
+    candidat: 'jean-luc-melenchon',
+    soutien: 'Pas de candidature : Les Écologistes soutiennent Jean-Luc Mélenchon, après un vote de leurs adhérents en décembre 2026.',
   },
   {
     id: 'lr', slug: 'les-republicains', nom: 'Les Républicains',
@@ -89,7 +93,7 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
       { theme: 'Sécurité', texte: 'Rétablir des peines planchers pour les récidivistes.' },
       { theme: 'Travail', texte: 'Augmenter les salaires nets en baissant les cotisations.' },
     ],
-    candidat: 'thomas-lefevre',
+    candidat: 'bruno-retailleau',
   },
   {
     id: 'lo', slug: 'lutte-ouvriere', nom: 'Lutte ouvrière',
@@ -102,7 +106,7 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
       { theme: 'Entreprises', texte: 'Permettre aux travailleurs de contrôler les comptes des entreprises.' },
       { theme: 'Services publics', texte: 'Embaucher massivement dans les hôpitaux, les écoles et les transports.' },
     ],
-    candidat: 'melanie-ferrand',
+    candidat: 'nathalie-arthaud',
   },
   {
     id: 'npa', slug: 'nouveau-parti-anticapitaliste', nom: 'Nouveau Parti anticapitaliste',
@@ -113,9 +117,10 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
       { theme: 'Travail', texte: 'Réduire le temps de travail à 32 heures par semaine, sans perte de salaire.' },
       { theme: 'Logement', texte: 'Réquisitionner les logements vides pour loger les personnes qui en ont besoin.' },
       { theme: 'Transports', texte: 'Rendre les transports publics gratuits.' },
-      { theme: 'Salaires', texte: 'Porter le SMIC à 1 800 € net par mois.' },
+      { theme: 'Salaires', texte: 'Porter le SMIC à 1 800 € net par mois.' },
     ],
-    candidat: 'yann-le-goff',
+    candidat: 'jean-luc-melenchon',
+    soutien: 'Pas de candidature : le NPA-l’Anticapitaliste soutient Jean-Luc Mélenchon depuis juin 2026.',
   },
   {
     id: 'pcf', slug: 'parti-communiste-francais', nom: 'Parti communiste français',
@@ -124,11 +129,11 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
     tags: ['Énergie', 'Retraites', 'Emploi'],
     propositions: [
       { theme: 'Énergie', texte: 'Nationaliser les grands groupes de l’énergie et miser sur le nucléaire et les renouvelables.' },
-      { theme: 'Retraites', texte: 'Rétablir la retraite à 60 ans.' },
+      { theme: 'Retraites', texte: 'Rétablir la retraite à 60 ans.' },
       { theme: 'Emploi', texte: 'Instaurer une sécurité d’emploi et de formation pour en finir avec le chômage.' },
       { theme: 'Salaires', texte: 'Augmenter le SMIC et indexer les salaires sur les prix.' },
     ],
-    candidat: 'nathalie-giraud',
+    candidat: 'fabien-roussel',
   },
   {
     id: 'ps', slug: 'parti-socialiste', nom: 'Parti socialiste',
@@ -141,7 +146,8 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
       { theme: 'Services publics', texte: 'Investir dans l’école et l’hôpital publics.' },
       { theme: 'Europe', texte: 'Construire une Europe plus sociale et plus écologique.' },
     ],
-    candidat: 'ines-haddad',
+    candidat: 'raphael-glucksmann',
+    soutien: 'Raphaël Glucksmann vient de Place publique. Il a été désigné en octobre 2026 par une primaire organisée avec le Parti socialiste.',
   },
   {
     id: 'rn', slug: 'rassemblement-national', nom: 'Rassemblement national',
@@ -149,12 +155,12 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
     creation: '1972', nomActuel: 'Depuis 2018 (ex-Front national)', site: 'rassemblementnational.fr',
     tags: ['Immigration', 'Pouvoir d’achat', 'Jeunesse'],
     propositions: [
-      { theme: 'Immigration', texte: 'Organiser un référendum sur l’immigration et instaurer la « priorité nationale » pour le logement social et l’emploi.' },
-      { theme: 'Pouvoir d’achat', texte: 'Baisser la TVA sur l’énergie de 20 % à 5,5 %.' },
-      { theme: 'Jeunesse', texte: 'Exonérer d’impôt sur le revenu les moins de 30 ans.' },
+      { theme: 'Immigration', texte: 'Organiser un référendum sur l’immigration et instaurer la « priorité nationale » pour le logement social et l’emploi.' },
+      { theme: 'Pouvoir d’achat', texte: 'Baisser la TVA sur l’énergie de 20 % à 5,5 %.' },
+      { theme: 'Jeunesse', texte: 'Exonérer d’impôt sur le revenu les moins de 30 ans.' },
       { theme: 'Sécurité', texte: 'Instaurer des peines planchers et la perpétuité réelle pour les crimes les plus graves.' },
     ],
-    candidat: 'mathieu-garnier',
+    candidat: 'marine-le-pen',
   },
   {
     id: 'reconquete', slug: 'reconquete', nom: 'Reconquête',
@@ -167,7 +173,7 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
       { theme: 'École', texte: 'Rétablir l’autorité à l’école, avec le port de l’uniforme.' },
       { theme: 'Sécurité', texte: 'Expulser les étrangers condamnés pour des crimes ou des délits.' },
     ],
-    candidat: 'antoine-delmas',
+    candidat: 'eric-zemmour',
   },
   {
     id: 'renaissance', slug: 'renaissance', nom: 'Renaissance',
@@ -180,8 +186,12 @@ export const PRESENTATIONS_PARTIS: PresentationParti[] = [
       { theme: 'Énergie', texte: 'Construire de nouveaux réacteurs nucléaires et accélérer les énergies renouvelables.' },
       { theme: 'Innovation', texte: 'Investir dans l’industrie et les technologies d’avenir (plan France 2030).' },
     ],
-    candidat: 'helene-marchal',
+    candidat: 'gabriel-attal',
   },
 ];
+
+/** "Candidat 2027", or "Soutient en 2027" when the candidate is not a member of the party. */
+export const libelleCandidature = (p: PresentationParti) =>
+  CANDIDATS_PAR_ID[p.candidat].parti === p.id ? `${libelleCandidat(CANDIDATS_PAR_ID[p.candidat])} 2027` : 'Soutient en 2027';
 
 export const presentationParSlug = (slug: string) => PRESENTATIONS_PARTIS.find((p) => p.slug === slug);

@@ -59,9 +59,9 @@ const INITIAL: Etat = {
   rappels: [],
   enregistres: [],
   signalements: [
-    { id: 's1', titre: '« Le vote blanc annule l’élection »', detail: 'Demande de vérification · 14 oct.', statut: 'En cours' },
-    { id: 's2', titre: 'Le second tour, comment ça marche ?', detail: 'Source obsolète signalée · 9 oct.', statut: 'Corrigé' },
-    { id: 's3', titre: 'Message dans le débat Logement étudiant', detail: 'Propos insultant · 2 oct.', statut: 'Retiré' },
+    { id: 's1', titre: '« Le vote blanc annule l’élection »', detail: 'Demande de vérification, 14 oct.', statut: 'En cours' },
+    { id: 's2', titre: 'Le second tour, comment ça marche ?', detail: 'Source obsolète signalée, 9 oct.', statut: 'Corrigé' },
+    { id: 's3', titre: 'Message dans le débat Logement étudiant', detail: 'Propos insultant, 2 oct.', statut: 'Retiré' },
   ],
   recherches: ['procuration', 'second tour'],
   vues: { 'bases-du-scrutin': 'vue', 'qui-peut-se-presenter': 'vue', 'second-tour': 'en-cours' },
@@ -74,7 +74,9 @@ function charger(): Etat {
     const brut = localStorage.getItem(CLE);
     if (!brut) return INITIAL;
     const lu = JSON.parse(brut) as Partial<Etat>;
-    return { ...INITIAL, ...lu, prefs: { ...INITIAL.prefs, ...lu.prefs } };
+    // Reports saved by an older version still hold the " · " separator.
+    const signalements = (lu.signalements ?? INITIAL.signalements).map((s) => ({ ...s, detail: s.detail.replace(' · ', ', ') }));
+    return { ...INITIAL, ...lu, signalements, prefs: { ...INITIAL.prefs, ...lu.prefs } };
   } catch {
     return INITIAL;
   }
@@ -117,7 +119,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.dataset.theme = etat.prefs.theme;
     root.dataset.texte = etat.prefs.texteAgrandi ? 'agrandi' : 'standard';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', etat.prefs.theme === 'sombre' ? '#1e1613' : '#f7f1e6');
+    document.querySelectorAll('meta[name="theme-color"]:not([media*="max-width"])').forEach((m) => m.setAttribute('content', etat.prefs.theme === 'sombre' ? '#1e1613' : '#f7f1e6'));
   }, [charge, etat.prefs.theme, etat.prefs.texteAgrandi]);
 
   const setPref = useCallback(<K extends keyof Preferences>(k: K, v: Preferences[K]) => {

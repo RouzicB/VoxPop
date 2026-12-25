@@ -60,7 +60,7 @@ export async function partager(titre: string, url = window.location.href): Promi
   }
 }
 
-export const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+export const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[\u00a0\u202f]/g, ' ');
 
 export const nombre = (n: number) => n.toLocaleString('fr-FR').replace(/ /g, ' ');
 

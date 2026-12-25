@@ -1,5 +1,7 @@
 // Debates: the live show, the calendar and chaptered replays.
-import type { CandidatId } from './candidats';
+// They are samples that show how the site works. Speakers are letters: nobody is given words, a refusal
+// or a speaking time that never existed.
+import type { Chapitre } from './chapitres';
 import imgEmploi from '../assets/img/debat-emploi.webp';
 import imgLogementDebat from '../assets/img/debat-logement.webp';
 import imgLoyers from '../assets/img/chapitre-loyers.webp';
@@ -7,7 +9,10 @@ import imgApl from '../assets/img/chapitre-apl.webp';
 import imgSocial from '../assets/img/chapitre-logement-social.webp';
 import imgQuestions from '../assets/img/chapitre-questions.webp';
 
-export type Intervenant = { candidat: CandidatId; minutes: number };
+export const NOTE_EXEMPLE = 'Débat d’exemple, pour montrer comment VoxPop fonctionnera. Aucun vrai candidat n’y participe.';
+
+export type Intervenant = { lettre: string; minutes: number };
+export const nomInvite = (lettre: string) => `Invité·e ${lettre}`;
 
 export type Question = {
   id: string;
@@ -27,28 +32,25 @@ export const DIRECT = {
   horloge: '42:10',
   spectateurs: 2340,
   inscrits: 1240,
-  absents: 2,
-  invites: '5 candidat·es, 2 jeunes tirés au sort, 1 journaliste et 1 experte',
-  inviteCourt: '5 candidats invités · 2 jeunes citoyens tirés au sort',
-  refus: ['laurent-pichon', 'melanie-ferrand'] as CandidatId[],
+  invites: '5 invité·es, 2 jeunes tirés au sort, 1 journaliste et 1 experte',
   sousTitre: '… rémunérer les stages dès le premier mois.',
   intervenants: [
-    { candidat: 'ines-haddad', minutes: 6 },
-    { candidat: 'thomas-lefevre', minutes: 5 },
-    { candidat: 'claire-vasseur', minutes: 6 },
-    { candidat: 'antoine-delmas', minutes: 4 },
-    { candidat: 'helene-marchal', minutes: 5 },
+    { lettre: 'A', minutes: 6 },
+    { lettre: 'B', minutes: 5 },
+    { lettre: 'C', minutes: 6 },
+    { lettre: 'D', minutes: 4 },
+    { lettre: 'E', minutes: 5 },
   ] as Intervenant[],
-  parle: 'claire-vasseur' as CandidatId,
+  parle: 'C',
   verif: {
     heure: '41:52',
     verdict: 'imprecis' as const,
     citation: '« Le chômage des jeunes a doublé en 5 ans »',
-    auteur: 'thomas-lefevre' as CandidatId,
+    auteur: 'B',
     note: 'Les chiffres officiels varient selon la période choisie.',
     fiche: 'chomage-jeunes',
   },
-  comparaison: { theme: 'emploi', sujet: 'remuneration-des-stages' },
+  comparaison: { theme: 'emploi', sujet: 'jeunes-et-premier-emploi' },
   questions: [
     { id: 'q1', pseudo: 'Léa_22', il: 'il y a 2 min', texte: 'Quelles aides pour un premier logement quand on est en alternance ?', soutiens: 12 },
     { id: 'q2', pseudo: 'Anonyme', il: 'il y a 3 min', texte: 'Les stages de moins de 2 mois seront-ils payés ?', soutiens: 31, posee: true },
@@ -67,9 +69,9 @@ export type DebatAVenir = {
 };
 
 export const AGENDA: DebatAVenir[] = [
-  { id: 'climat-transports', jour: 'Jeu', num: '30', titre: 'Climat et transports', detail: '20 h · 6 candidats invités', date: 'jeudi 30 octobre à 20 h' },
-  { id: 'sante-mentale', jour: 'Nov', num: '6', titre: 'Santé mentale des jeunes', detail: '20 h · invitations en cours', date: 'jeudi 6 novembre à 20 h' },
-  { id: 'europe-mobilite', jour: 'Nov', num: '13', titre: 'Europe et mobilité', detail: '20 h · invitations en cours', date: 'jeudi 13 novembre à 20 h' },
+  { id: 'climat-transports', jour: 'Jeu', num: '30', titre: 'Climat et transports', detail: 'À 20 h, 6 invité·es', date: 'jeudi 30 octobre à 20 h' },
+  { id: 'sante-des-jeunes', jour: 'Nov', num: '6', titre: 'Santé mentale des jeunes', detail: 'À 20 h, invitations en cours', date: 'jeudi 6 novembre à 20 h' },
+  { id: 'europe-mobilite', jour: 'Nov', num: '13', titre: 'Europe et mobilité', detail: 'À 20 h, invitations en cours', date: 'jeudi 13 novembre à 20 h' },
 ];
 
 /** Next debate shown on the home page (before the live one starts). */
@@ -79,11 +81,9 @@ export const PROCHAIN = {
   num: '23',
   heure: '20 h',
   titre: 'Emploi des jeunes',
-  detail: '5 candidats invités · 2 jeunes citoyens',
-  invites: ['ines-haddad', 'thomas-lefevre', 'claire-vasseur', 'antoine-delmas', 'helene-marchal'] as CandidatId[],
+  detail: '5 invité·es et 2 jeunes citoyens',
+  invites: ['A', 'B', 'C', 'D', 'E'],
 };
-
-export type Chapitre = { t: string; titre: string; image: string; secondes: number };
 
 export type Replay = {
   id: string;
@@ -121,11 +121,11 @@ export const REPLAYS: Replay[] = [
     ],
     comparaison: { theme: 'logement', label: 'Logement' },
     intervenants: [
-      { candidat: 'julien-morel', minutes: 11 },
-      { candidat: 'sophie-castel', minutes: 11 },
-      { candidat: 'nathalie-giraud', minutes: 10 },
-      { candidat: 'mathieu-garnier', minutes: 11 },
-      { candidat: 'yann-le-goff', minutes: 10 },
+      { lettre: 'A', minutes: 11 },
+      { lettre: 'B', minutes: 11 },
+      { lettre: 'C', minutes: 10 },
+      { lettre: 'D', minutes: 11 },
+      { lettre: 'E', minutes: 10 },
     ],
   },
   {
@@ -144,37 +144,27 @@ export const REPLAYS: Replay[] = [
       { t: '55:00', secondes: 3300, titre: 'Questions du public', image: imgQuestions.src },
     ],
     verifs: [{ fiche: 'moins-de-25-ans', heure: '18:40' }],
-    comparaison: { theme: 'etudes', label: 'Études et bourses' },
+    comparaison: { theme: 'etudes', label: 'École et études' },
     intervenants: [
-      { candidat: 'ines-haddad', minutes: 10 },
-      { candidat: 'helene-marchal', minutes: 10 },
-      { candidat: 'laurent-pichon', minutes: 9 },
-      { candidat: 'melanie-ferrand', minutes: 10 },
-      { candidat: 'antoine-delmas', minutes: 10 },
+      { lettre: 'A', minutes: 10 },
+      { lettre: 'B', minutes: 10 },
+      { lettre: 'C', minutes: 9 },
+      { lettre: 'D', minutes: 10 },
+      { lettre: 'E', minutes: 10 },
     ],
   },
 ];
 
 export const replay = (id: string) => REPLAYS.find((r) => r.id === id);
 
-/** Fairness counter (Arcom readings), shown on the method page. All 12 candidates were invited
- * to the 4 debates; the method page shows them in a random order. */
-export type LigneEquite = { candidat: CandidatId; minutes: number; invitations: number; presences: number };
-export const EQUITE = {
-  debats: 4,
-  source: 'Source : relevés de l’Arcom, du 1er au 12 décembre 2026.',
-  temps: [
-    { candidat: 'ines-haddad', minutes: 42, invitations: 4, presences: 4 },
-    { candidat: 'thomas-lefevre', minutes: 40, invitations: 4, presences: 4 },
-    { candidat: 'claire-vasseur', minutes: 41, invitations: 4, presences: 4 },
-    { candidat: 'antoine-delmas', minutes: 38, invitations: 4, presences: 4 },
-    { candidat: 'helene-marchal', minutes: 39, invitations: 4, presences: 4 },
-    { candidat: 'julien-morel', minutes: 41, invitations: 4, presences: 4 },
-    { candidat: 'sophie-castel', minutes: 40, invitations: 4, presences: 4 },
-    { candidat: 'laurent-pichon', minutes: 31, invitations: 4, presences: 3 },
-    { candidat: 'mathieu-garnier', minutes: 41, invitations: 4, presences: 4 },
-    { candidat: 'nathalie-giraud', minutes: 39, invitations: 4, presences: 4 },
-    { candidat: 'melanie-ferrand', minutes: 30, invitations: 4, presences: 3 },
-    { candidat: 'yann-le-goff', minutes: 40, invitations: 4, presences: 4 },
-  ] as LigneEquite[],
+/** Official speaking time rules, shown on the method page. No dates: the Arcom calendar was written for a first round
+ * on 18 April 2027, before the vote was moved to 11 April. */
+export const REGLES_PAROLE = [
+  { periode: 'À partir de janvier 2027', nom: 'Équité', texte: 'Le temps de parole de chaque candidat dépend de son poids : résultats aux dernières élections, élus, sondages et campagne.' },
+  { periode: 'Une fois la liste officielle publiée', nom: 'Équité renforcée', texte: 'Mêmes critères, mais aussi à des heures d’écoute comparables.' },
+  { periode: 'Pendant la campagne officielle', nom: 'Égalité', texte: 'Tous les candidats ont exactement le même temps, aux mêmes heures.' },
+];
+export const SOURCE_PAROLE = {
+  texte: 'Arcom, règles pour l’élection présidentielle de 2027',
+  url: 'https://www.arcom.fr/sites/default/files/2026-11/Arcom-Dossier-de-presse-Presidentielle-2027-regles-et-preconisations-de-Arcom_2.pdf',
 };

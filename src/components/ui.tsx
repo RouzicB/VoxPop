@@ -1,17 +1,18 @@
 // Shared building blocks of the VoxPop design system (UI/Bouton, UI/Puce, UI/Segment, UI/Champ,
 // UI/Interrupteur, UI/Verdict, cards, section heads, sources…).
-import { Fragment, useEffect, useId, useRef, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { Link } from './Lien';
 import { Icon } from './icons/Icon';
 import type { IconName } from './icons/iconData';
+import { bloquerDefilement, revenir, useSortie } from '../lib/mouvement';
 import { cx, partager } from '../lib/utils';
 import { useStore } from '../state/store';
 import { VERDICTS, type Verdict } from '../data/verifications';
 import { TERMES } from '../data/glossaire';
 import { useUI } from '../state/ui';
-import type { Teinte } from '../data/themes';
+import { nbSujets, type Theme } from '../data/themes';
 import coin56 from '../assets/motifs/debats-coin-56.svg';
 import bandeauClimat from '../assets/motifs/bandeau-climat.svg';
 import bandeauDeuxSoleils from '../assets/motifs/bandeau-deux-soleils.svg';
@@ -233,7 +234,7 @@ export function EnteteSection({ titre, lien, lienLabel = 'Tout voir', niveau = 2
       <H className="titre-section" id={id}>{titre}</H>
       {lien && (
         <Link href={lien} className="tout-voir">
-          {lienLabel}
+          <span>{lienLabel}</span>
           <Icon name="chevron-right" size={16} />
         </Link>
       )}
@@ -248,7 +249,7 @@ export function FilAriane({ miettes, className }: { miettes: Miette[]; className
   const router = useRouter();
   return (
     <nav className={cx('fil', 'desktop-only', className)} aria-label="Fil d’Ariane">
-      <button type="button" className="fil__retour" onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}>
+      <button type="button" className="fil__retour" onClick={() => revenir(router)}>
         <Icon name="arrow-left" size={16} />
         Retour
       </button>
@@ -318,16 +319,40 @@ export function Bandeau({ titre, intro, motif = 'climat', children, etroit, clas
   );
 }
 
-export function CarteTheme({ to, titre, icone, teinte, sousTitre, compact }: {
-  to: string; titre: string; icone: IconName; teinte: Teinte; sousTitre: ReactNode; compact?: boolean;
-}) {
+/** Every theme has the same accent: a colour per theme means nothing and could suggest a party. */
+export const IconeTheme = ({ theme, size = 20 }: { theme: Theme; size?: number }) => (
+  <Icon name={theme.icone} size={size} fill="var(--moutarde)" />
+);
+
+export function CarteTheme({ theme }: { theme: Theme }) {
   return (
-    <Link href={to} className={cx('carte-theme', `teinte-${teinte}`, compact && 'carte-theme--compact')}>
+    <Link href={`/comparer/${theme.id}`} className="carte carte-theme">
       <img src={coin56.src} alt="" className="carte-theme__coin" aria-hidden />
-      <span className="carte-theme__picto"><Icon name={icone} size={20} /></span>
-      <span className="carte-theme__titre">{titre}</span>
-      <span className="carte-theme__sous">{sousTitre}</span>
+      <span className="carte-theme__picto"><IconeTheme theme={theme} /></span>
+      <span className="carte-theme__titre">{theme.titre}</span>
+      <span className="carte-theme__sous">{nbSujets(theme)} à comparer</span>
     </Link>
+  );
+}
+
+/** Themes of one family, in a single card: any number of themes fits. */
+export function CarteFamille({ titre, themes }: { titre: string; themes: Theme[] }) {
+  return (
+    <section className="carte famille">
+      <img src={coin56.src} alt="" className="carte-theme__coin" aria-hidden />
+      <h3 className="famille__titre">{titre}</h3>
+      <ul className="famille__themes">
+        {themes.map((t) => (
+          <li key={t.id}>
+            <Link href={`/comparer/${t.id}`} className="famille__theme">
+              <span className="famille__picto"><IconeTheme theme={t} /></span>
+              <span className="famille__nom"><strong>{t.titre}</strong><span>{nbSujets(t)}</span></span>
+              <Icon name="chevron-right" size={18} className="famille__fleche" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -350,11 +375,16 @@ export function TexteGlossaire({ children, max = 2 }: { children: string; max?: 
     if (!slug || deja.has(slug) || vus >= max) continue;
     deja.add(slug);
     vus++;
-    out.push(children.slice(last, start));
+    // "l’" or "d’" stays on the same line as the word that follows
+    const article = children.slice(last, start).match(/\S+’$/)?.[0] ?? '';
+    out.push(children.slice(last, start - article.length));
     out.push(
-      <button key={start} type="button" className="terme" onClick={() => ouvrirMot(slug)} aria-haspopup="dialog">
-        {terme}
-      </button>,
+      <span key={start} className="insecable">
+        {article}
+        <button type="button" className="terme" onClick={() => ouvrirMot(slug)} aria-haspopup="dialog">
+          {terme}
+        </button>
+      </span>,
     );
     last = start + terme.length;
   }
@@ -362,16 +392,34 @@ export function TexteGlossaire({ children, max = 2 }: { children: string; max?: 
   return <>{out}</>;
 }
 
+/** Folding panel: it takes the height of its content, which is only rendered once it has been opened. */
+export function Volet({ ouvert, children, ...rest }: { ouvert: boolean } & Omit<ComponentProps<'div'>, 'className'>) {
+  const [vu, setVu] = useState(ouvert);
+  if (ouvert && !vu) setVu(true);
+  return (
+    <div {...rest} className={cx('volet', ouvert && 'volet--ouvert')}>
+      <div>{vu && children}</div>
+    </div>
+  );
+}
+
 /* ---------- Dialog (bottom sheet on mobile, centered on desktop) ---------- */
 
-export function Feuille({ ouvert, onClose, titre, surTitre, surIcone, children, pied, large, className, labelFermer = 'Fermer' }: {
-  ouvert: boolean; onClose: () => void; titre?: ReactNode; surTitre?: string; surIcone?: IconName; children: ReactNode;
+type FeuilleProps = {
+  onClose: () => void; titre?: ReactNode; surTitre?: string; surIcone?: IconName; children: ReactNode;
   pied?: ReactNode; large?: boolean; className?: string; labelFermer?: string;
-}) {
+};
+
+export function Feuille({ ouvert, ...props }: { ouvert: boolean } & FeuilleProps) {
+  return ouvert ? <FeuilleOuverte {...props} /> : null;
+}
+
+function FeuilleOuverte({ onClose, titre, surTitre, surIcone, children, pied, large, className, labelFermer = 'Fermer' }: FeuilleProps) {
+  const fond = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLDivElement>(null);
   const titreId = useId();
+  useSortie(fond);
   useEffect(() => {
-    if (!ouvert) return;
     const avant = document.activeElement as HTMLElement | null;
     const el = ref.current;
     const focusables = () => el?.querySelectorAll<HTMLElement>('button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])');
@@ -387,16 +435,15 @@ export function Feuille({ ouvert, onClose, titre, surTitre, surIcone, children, 
       }
     };
     document.addEventListener('keydown', onKey);
-    document.body.classList.add('sans-defilement');
+    const debloquer = bloquerDefilement();
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.classList.remove('sans-defilement');
+      debloquer();
       avant?.focus?.();
     };
-  }, [ouvert, onClose]);
-  if (!ouvert) return null;
+  }, [onClose]);
   return createPortal(
-    <div className="feuille-fond" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={fond} className="feuille-fond" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} className={cx('feuille', large && 'feuille--large', className)} role="dialog" aria-modal="true" aria-labelledby={titre ? titreId : undefined}>
         <span className="feuille__poignee" aria-hidden />
         <div className="feuille__haut">

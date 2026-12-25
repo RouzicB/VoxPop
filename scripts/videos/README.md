@@ -9,9 +9,11 @@ Les 26 décryptages et les 9 shorts sont fabriqués par ces scripts : une voix d
 | `voix.py` | Étape 1 : la voix (trois prises par vidéo, la meilleure est gardée) et le minutage de chaque phrase. |
 | `scene.html` | Les animations, avec la palette, les icônes et les motifs du site. |
 | `rendu.mjs` | Étape 2 : les images, l'encodage et les données du site. |
+| `vignettes.mjs` | Étape 3 : la petite image de chaque chapitre des décryptages. |
 
 Pour chaque vidéo, `public/videos/` contient trois fichiers : `<id>.mp4` (720p), `<id>-480.mp4` (économie de données) et `<id>.m4a` (audio seul).
-`src/data/videos/` contient les durées, les sous-titres et les transcriptions. Ne pas les modifier à la main.
+`src/data/videos/` contient les durées et les sous-titres. Ne pas les modifier à la main.
+Chaque scène d'un décryptage est un chapitre sur le site : son titre s'écrit dans `src/data/chapitres.ts`, dans l'ordre des scènes, et son image est dans `public/videos/chapitres/`.
 
 ## Refaire une vidéo
 
@@ -35,6 +37,7 @@ Les modèles (environ 7 Go) se téléchargent au premier lancement. Puis, depuis
 node scripts/videos/rendu.mjs ../outils ../voix --images=../apercu --seulement=shorts/bourses   # une image par scène, pour vérifier
 node scripts/videos/rendu.mjs ../outils ../voix --seulement=shorts/bourses    # la vidéo
 node scripts/videos/rendu.mjs ../outils ../voix --manifeste               # durées et sous-titres
+node scripts/videos/vignettes.mjs ../outils procuration                  # images des chapitres (tous les décryptages sans la liste)
 ```
 
 Les deux voix alternent, une vidéo sur deux dans l'ordre du site. Les prises ne sont jamais coupées ni remontées : raccourcir une pause coupe la respiration, et ça s'entend.

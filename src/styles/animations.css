@@ -1,0 +1,318 @@
+/* Motion of the site: short, and only where something changes. Nothing plays by itself while reading.
+   People who ask their device for less motion get none (end of base.css and of this file). */
+
+:root {
+  --courbe: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+/* ---------- From one page to the next ----------
+   The old page fades, the new one rises a little. The bars stay in place, above both. */
+@keyframes page-entre {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes page-sort {
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-sort) {
+  animation: page-sort 0.1s ease-out both;
+}
+
+::view-transition-new(.page-entre) {
+  animation: page-entre 0.28s var(--courbe) 0.08s both;
+}
+
+.entete__pilule {
+  view-transition-name: entete;
+  view-transition-class: fixe;
+}
+
+.onglets {
+  view-transition-name: onglets;
+  view-transition-class: fixe;
+}
+
+.mini-lecteur {
+  view-transition-name: mini-lecteur;
+  view-transition-class: fixe;
+}
+
+.toasts {
+  view-transition-name: toasts;
+  view-transition-class: fixe;
+}
+
+.barre-mobile {
+  view-transition-name: barre-mobile;
+}
+
+::view-transition-group(.fixe),
+::view-transition-group(barre-mobile) {
+  z-index: 100;
+}
+
+::view-transition-group(.fixe),
+::view-transition-new(.fixe) {
+  animation: none;
+}
+
+::view-transition-old(.fixe) {
+  display: none;
+}
+
+/* The title and the buttons of the mobile bar change with the page */
+::view-transition-group(barre-mobile),
+::view-transition-old(barre-mobile),
+::view-transition-new(barre-mobile) {
+  animation-duration: 0.22s;
+}
+
+/* The portrait of a candidate moves from the list to the top of the sheet */
+::view-transition-group(.portrait) {
+  z-index: 50;
+  animation-duration: 0.38s;
+  animation-timing-function: var(--courbe);
+}
+
+/* "Retour" buttons (src/lib/mouvement.ts) */
+.page[data-retour] {
+  animation: fondu 0.22s ease-out;
+}
+
+/* ---------- The mark of the active tab slides to the next one ----------
+   Browsers without anchor positioning keep the plain background of the tab. */
+@supports (left: anchor(--a left)) {
+  .entete__onglets,
+  .onglets ul,
+  .segment {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .entete__onglets::before,
+  .onglets ul::before,
+  .segment::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: anchor(top, 50%) anchor(right, 50%) anchor(bottom, 50%) anchor(left, 50%);
+    border-radius: var(--r-pill);
+    background: var(--texte-principal);
+    transition: inset 0.32s var(--courbe), opacity 0.2s;
+  }
+
+  .entete__onglets::before {
+    position-anchor: --onglet;
+  }
+
+  .entete__onglet--actif {
+    anchor-name: --onglet;
+  }
+
+  .onglets ul::before {
+    position-anchor: --onglet-bas;
+    border-radius: 15px;
+    background: var(--teinte-moutarde);
+  }
+
+  .onglets__item--actif .onglets__icone {
+    anchor-name: --onglet-bas;
+  }
+
+  .segment::before {
+    position-anchor: --choix;
+    background: var(--fond-accentue);
+  }
+
+  .qui-a-vote__mode .segment::before {
+    background: var(--texte-principal);
+  }
+
+  .segment__item--actif {
+    anchor-name: --choix;
+  }
+
+  .entete__onglet--actif,
+  .entete__onglet--actif:hover,
+  .onglets__item--actif .onglets__icone,
+  .segment .segment__item--actif {
+    background: none;
+  }
+
+  /* Pages outside the five sections: no mark at all */
+  .entete__onglets:not(:has(.entete__onglet--actif))::before,
+  .onglets ul:not(:has(.onglets__item--actif))::before {
+    opacity: 0;
+  }
+
+  /* This one draws each choice as a button of its own (pages.css) */
+  .direct__panneau > .segment::before {
+    content: none;
+  }
+}
+
+.segment__item {
+  transition: color 0.2s;
+}
+
+/* ---------- Content replaced in place by a tab or a filter ---------- */
+.bascule {
+  animation: bascule 0.26s var(--courbe);
+}
+
+@keyframes bascule {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.siege {
+  transition: fill 0.25s;
+}
+
+/* ---------- Folding panels ---------- */
+.volet {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s var(--courbe), visibility 0.3s;
+}
+
+.volet--ouvert {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.volet > div {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.historique {
+  interpolate-size: allow-keywords;
+}
+
+.historique::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 0.3s var(--courbe), content-visibility 0.3s allow-discrete;
+}
+
+.historique[open]::details-content {
+  height: auto;
+}
+
+.historique summary svg {
+  transition: transform 0.25s;
+}
+
+/* ---------- Dialogs, search, messages ---------- */
+@media (max-width: 959px) {
+  .feuille {
+    animation: feuille-monte 0.32s var(--courbe);
+  }
+}
+
+@keyframes feuille-monte {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (min-width: 960px) {
+  .recherche {
+    animation: monte 0.22s var(--courbe);
+  }
+}
+
+.sortie {
+  pointer-events: none;
+  animation: page-sort 0.2s ease-in both;
+}
+
+.sortie .feuille,
+.sortie .recherche {
+  animation: panneau-sort 0.2s ease-in both;
+}
+
+@keyframes panneau-sort {
+  to {
+    transform: translateY(12px);
+  }
+}
+
+@media (max-width: 959px) {
+  .sortie .feuille {
+    animation-name: feuille-descend;
+  }
+}
+
+@keyframes feuille-descend {
+  to {
+    transform: translateY(60%);
+  }
+}
+
+/* A message stays 3.8 s (src/state/ui.tsx) */
+.toast {
+  animation: monte 0.25s var(--courbe), page-sort 0.2s ease-in 3.55s both;
+}
+
+.mini-lecteur {
+  animation: monte 0.3s var(--courbe);
+}
+
+/* ---------- Buttons and cards answer to the finger ---------- */
+.btn,
+.btn-icone,
+.puce,
+.lettre {
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, scale 0.15s;
+}
+
+.btn:active:not(:disabled),
+.btn-icone:active,
+.puce:active,
+.lettre:active:not(:disabled),
+.entete__monvote:active,
+.barre-mobile__monvote:active,
+.barre-mobile__rond:active,
+.onglets__item:active .onglets__icone {
+  scale: 0.95;
+}
+
+:is(.entete__monvote, .barre-mobile__monvote, .barre-mobile__rond) {
+  transition: background-color 0.15s, scale 0.15s;
+}
+
+.onglets__icone {
+  transition: background-color 0.2s, scale 0.15s;
+}
+
+:is(.carte-video, .carte-short, .video-une, .carte-candidat, .carte-prop--lien, .carte-replay, .carte-verif, .tuile-sujet, .une) {
+  transition: scale 0.2s var(--courbe), border-color 0.15s, box-shadow 0.15s;
+}
+
+:is(.carte-video, .carte-short, .video-une, .carte-candidat, .carte-prop--lien, .carte-replay, .carte-verif, .tuile-sujet, .une):active {
+  scale: 0.985;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

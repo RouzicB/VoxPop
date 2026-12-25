@@ -7,6 +7,7 @@ import { Icon } from '../components/icons/Icon';
 import { BadgeVerdict, Bandeau, Bouton, BoutonPartager, FilAriane, Puce, Vide } from '../components/ui';
 import { Page } from '../components/layout/Layout';
 import { useUI } from '../state/ui';
+import { useBascule } from '../lib/mouvement';
 import { cx, norm, useEcranLarge } from '../lib/utils';
 import { VERDICTS, VERIFICATIONS, verification, type Verdict, type Verification } from '../data/verifications';
 import { replay } from '../data/debats';
@@ -22,7 +23,7 @@ function CarteVerif({ v }: { v: Verification }) {
       </span>
       <strong>{v.citation}</strong>
       <span className="muet carte-verif__sources"><Icon name="library" size={14} /> {v.sources.length} sources officielles</span>
-      <span className="muet carte-verif__resume">Vérifiée le {v.date} · {v.sources.length} sources</span>
+      <span className="muet carte-verif__resume">Vérifiée le {v.date} avec {v.sources.length} sources</span>
     </Link>
   );
 }
@@ -47,6 +48,7 @@ export function Verifier() {
   const [resultat, setResultat] = useState<{ q: string; liste: Verification[] } | null>(null);
   const [filtre, setFiltre] = useState<'tout' | Verdict>('tout');
   const grand = useEcranLarge();
+  const bascule = useBascule(filtre);
   const recentes = VERIFICATIONS.filter((v) => filtre === 'tout' || v.verdict === filtre || (filtre === 'vrai' && v.verdict === 'plutot-vrai'));
 
   const soumettre = (e: FormEvent) => {
@@ -94,7 +96,7 @@ export function Verifier() {
           <Puce actif={filtre === 'imprecis'} onClick={() => setFiltre('imprecis')} icone="circle-alert">Imprécis</Puce>
           <Puce actif={filtre === 'vrai'} onClick={() => setFiltre('vrai')} icone="circle-check">Vrai</Puce>
         </div>
-        <ul className="grille-verifs grille-verifs--3 grille-verifs--groupe">
+        <ul key={filtre} className={cx('grille-verifs grille-verifs--3 grille-verifs--groupe', bascule)}>
           {recentes.slice(0, 3).map((v) => <li key={v.id}><CarteVerif v={v} /></li>)}
         </ul>
       </section>
@@ -147,7 +149,7 @@ export function FicheVerif() {
         <article className="col-principale">
           <BadgeVerdict verdict={v.verdict} taille="lg" />
           <h1 className="titre-page fiche-verif__citation">{v.citation}</h1>
-          <p className="fiche-verif__date mobile-only">Vérifiée le {v.dateLongue} · lecture 1 min</p>
+          <p className="fiche-verif__date mobile-only">Vérifiée le {v.dateLongue}, 1 min de lecture</p>
           <div className="echelle" role="img" aria-label={`Verdict : ${VERDICTS[v.verdict].label}, sur une échelle de Faux à Vrai`}>
             {ECHELLE.map((e) => (
               <span key={e} className={cx('echelle__cran', `echelle__cran--${e}`, e === v.verdict && 'echelle__cran--actif')}>{VERDICTS[e].label}</span>

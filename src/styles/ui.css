@@ -206,6 +206,17 @@
   font-weight: 600;
 }
 
+/* Small phones or enlarged text: nothing wider than the screen */
+@media (max-width: 479px) {
+  .btn {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .segment__item {
+    padding-inline: 10px;
+  }
+}
+
 /* ---------- Switch ---------- */
 .interrupteur {
   position: relative;
@@ -496,11 +507,13 @@
 }
 
 /* ---------- Portraits ---------- */
+/* The thin ring keeps the outline of photos taken on a white background */
 .portrait {
   flex-shrink: 0;
   object-fit: cover;
   border-radius: 50%;
   background: var(--fond-accentue);
+  box-shadow: 0 0 0 1px var(--bordure);
 }
 
 .portrait.arche,
@@ -538,6 +551,16 @@
 
 .avatars .portrait + .portrait {
   margin-left: -8px;
+}
+
+.avatars .initiale {
+  border: 2px solid var(--fond-carte);
+  border-radius: 999px 999px 6px 6px;
+}
+
+.avatars .initiale + .initiale,
+.avatars li + li {
+  margin-left: -4px;
 }
 
 .avatars__plus {
@@ -795,20 +818,7 @@ a.sources:hover {
   }
 }
 
-/* Theme card */
-.grille-themes {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-@media (min-width: 960px) {
-  .grille-themes {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
-  }
-}
-
+/* Theme cards. Every theme looks the same: a colour per theme means nothing and could suggest a party. */
 .carte-theme {
   position: relative;
   display: flex;
@@ -818,8 +828,7 @@ a.sources:hover {
   min-height: 126px;
   padding: 16px;
   overflow: hidden;
-  border-radius: var(--r-card-lg);
-  transition: transform 0.15s;
+  transition: transform 0.15s, border-color 0.15s;
 }
 
 @media (min-width: 960px) {
@@ -830,6 +839,7 @@ a.sources:hover {
 
 .carte-theme:hover {
   transform: translateY(-2px);
+  border-color: var(--texte-secondaire);
 }
 
 .carte-theme__coin {
@@ -840,14 +850,19 @@ a.sources:hover {
   height: 56px;
 }
 
-.carte-theme__picto {
+.carte-theme__picto,
+.famille__picto {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 36px;
   height: 36px;
-  margin-bottom: 8px;
   border-radius: 50%;
-  background: var(--fond-carte);
+  background: var(--fond-accentue);
+}
+
+.carte-theme__picto {
+  margin-bottom: 8px;
 }
 
 .carte-theme__titre {
@@ -861,7 +876,116 @@ a.sources:hover {
   color: var(--texte-secondaire);
 }
 
+/* Themes grouped by family: a new theme only adds one row to its card */
+.familles {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+
+.famille {
+  position: relative;
+  height: 100%;
+  padding: 16px 10px 10px;
+  overflow: hidden;
+}
+
+.famille__titre {
+  padding: 0 56px 10px 8px;
+  font-family: var(--famille-titrage);
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+
+.famille__themes {
+  display: grid;
+  gap: 2px;
+}
+
+.famille__theme {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  min-height: 56px;
+  padding: 8px;
+  border-radius: var(--r-field);
+}
+
+.famille__theme:hover {
+  background: var(--fond-accentue);
+}
+
+.famille__theme:hover .famille__picto {
+  background: var(--fond-carte);
+}
+
+.famille__nom {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--texte-secondaire);
+}
+
+.famille__nom strong {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--texte-principal);
+}
+
+.famille__fleche {
+  color: var(--texte-secondaire);
+}
+
+/* Phones: small tiles, about three per row */
+@media (max-width: 599px) {
+  .famille__themes {
+    grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
+  }
+  .famille__theme {
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 4px;
+    text-align: center;
+  }
+  .famille__nom {
+    flex: none;
+    max-width: 100%;
+  }
+  .famille__nom strong {
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  .famille__fleche {
+    display: none;
+  }
+}
+
+@media (min-width: 600px) {
+  .familles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1180px) {
+  .familles {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+}
+
 /* Glossary term */
+.insecable {
+  white-space: nowrap;
+}
+
+.insecable > * {
+  white-space: normal;
+}
+
 .terme {
   display: inline;
   padding: 0;
@@ -989,7 +1113,7 @@ a.sources:hover {
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--palette-terracotta);
+  color: color-mix(in srgb, var(--palette-terracotta) 60%, var(--texte-principal)); /* readable on the ribbons */
 }
 
 .carte-video--h {
@@ -1154,7 +1278,7 @@ a.sources:hover {
   font-size: 0.75rem;
   color: var(--texte-secondaire);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -1177,6 +1301,7 @@ a.sources:hover {
   background: #1e1613;
   color: #fffbf5;
   isolation: isolate;
+  scroll-margin-top: 104px; /* below the header when a chapter brings it back into view */
 }
 
 .lecteur--vertical {
@@ -1736,6 +1861,9 @@ a.sources:hover {
 }
 
 .etapes-parole li {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
   flex: 1;
   padding: 6px;
   border-radius: var(--r-pill);
@@ -1875,7 +2003,8 @@ a.sources:hover {
   border-bottom: 1px solid var(--bordure);
 }
 
-.liste-liens li:last-child .liste-liens__item {
+.liste-liens li:last-child .liste-liens__item,
+.liste-liens li.liste-liens__item:last-child {
   border-bottom: 0;
 }
 

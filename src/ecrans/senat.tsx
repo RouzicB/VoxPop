@@ -42,7 +42,7 @@ export function Lois() {
         <div>
           <header className="sujet-entete">
             <span className={`pastille pastille--grande teinte-${teinteSujet('senat')}`}><Icon name="vote" size={26} /></span>
-            <p className="surtitre">Sujet · Comprendre</p>
+            <p className="surtitre">Comprendre</p>
             <h1 className="titre-page">Lois votées au Sénat</h1>
             <p className="sujet-entete__desc">Les textes votés en séance publique, du plus récent au plus ancien. Ouvre une loi pour voir le vote de chaque groupe, siège par siège.</p>
             <ul className="meta-puces">
@@ -94,13 +94,8 @@ function LigneLoi({ l }: { l: Loi }) {
       <Link href={`/comprendre/senat/${l.id}`} className="carte ligne-loi">
         <span className="ligne-loi__date"><strong>{l.jour}</strong>{l.mois}</span>
         <span className="ligne-loi__corps">
-          <span className="ligne-loi__meta"><span className="etiquette">{l.theme}</span> {l.type} · Scrutin public n° {l.numero}</span>
+          <span className="ligne-loi__meta"><span className="etiquette">{l.theme}</span> {l.type}, scrutin public n° {l.numero}</span>
           <strong>{l.titre}</strong>
-          <span className="ligne-loi__bref">
-            {l.enBref.map((b, i) => (
-              <span key={b.titre}><span className={`ligne-loi__picto teinte-${TEINTES_BREF[i]}`}><Icon name={b.icone} size={18} /></span>{b.titre}</span>
-            ))}
-          </span>
         </span>
         <span className="ligne-loi__resultat">
           <span className="ligne-loi__verdict">
@@ -110,7 +105,7 @@ function LigneLoi({ l }: { l: Loi }) {
             <span>Majorité : {majorite(l.total)} voix</span>
           </span>
           <Barre r={l.total} total={tot} />
-          <span className="ligne-loi__chiffres">{l.total.pour} pour · {l.total.contre} contre · {l.total.abstention} abst.</span>
+          <span className="ligne-loi__chiffres">{l.total.pour} pour, {l.total.contre} contre, {l.total.abstention} abst.</span>
         </span>
         <Icon name="chevron-right" size={18} className="ligne-loi__chevron" />
       </Link>
@@ -150,21 +145,21 @@ function Hemicycle({ l, mode }: { l: Loi; mode: 'vote' | 'groupe' }) {
         <text x={cx0} y={cy0 - 122} textAnchor="middle" className="hemicycle__etiquette">{mode === 'vote' ? (adopte ? 'Adopté' : 'Rejeté') : 'Composition'}</text>
         <text x={cx0} y={cy0 - 30} textAnchor="middle" className="hemicycle__grand">{mode === 'vote' ? l.total.pour : TOTAL_SIEGES}</text>
         <text x={cx0} y={cy0 + 6} textAnchor="middle" className="hemicycle__petit">
-          {mode === 'vote' ? `voix pour, sur ${exprimes(l.total)} exprimées` : 'sièges · 9 groupes et 3 non-inscrits'}
+          {mode === 'vote' ? `voix pour, sur ${exprimes(l.total)} exprimées` : 'sièges, 9 groupes et 3 non-inscrits'}
         </text>
       </svg>
       {survol && (
         <div className="hemicycle__bulle" style={{ left: `${((cx0 + survol.x * R) / W) * 100}%`, top: `${((cy0 - survol.y * R) / H) * 100}%` }} role="status">
-          <strong>{libelleGroupe(survol.groupe).nom} · {survol.groupe}</strong>
+          <strong>{libelleGroupe(survol.groupe).nom} ({survol.groupe})</strong>
           <span>{survol.choix === 'sansVote' ? 'Ne prend pas part au vote' : survol.choix === 'abstention' ? 'S’est abstenu·e' : `A voté ${survol.choix}`}</span>
-          <span>Siège {survol.n} · rangée {survol.rangee}</span>
+          <span>Siège {survol.n}, rangée {survol.rangee}</span>
         </div>
       )}
       <div className="hemicycle__cotes" aria-hidden><span>← Gauche de l’hémicycle</span><span>Droite de l’hémicycle →</span></div>
       <ul className="legende">
         {mode === 'vote'
-          ? CHOIX.map((c) => <li key={c}><i style={{ background: COULEURS_VOTE[c] }} />{LIBELLES_VOTE[c]} · {l.total[c]}</li>)
-          : GROUPES.map((g) => <li key={g.id}><i style={{ background: g.couleur }} />{g.legende} · {g.sieges}</li>)}
+          ? CHOIX.map((c) => <li key={c}><i style={{ background: COULEURS_VOTE[c] }} />{LIBELLES_VOTE[c]} <strong>{l.total[c]}</strong></li>)
+          : GROUPES.map((g) => <li key={g.id}><i style={{ background: g.couleur }} />{g.legende} <strong>{g.sieges}</strong></li>)}
       </ul>
     </div>
   );
@@ -244,11 +239,11 @@ export function VoteLoi() {
           {GROUPES.map((g) => {
             const r = parGroupe[g.id];
             const pos = positionGroupe(r);
-            const detail = CHOIX.filter((c) => r[c]).map((c) => `${r[c]} ${libelle[c]}`).join(' · ');
+            const detail = CHOIX.filter((c) => r[c]).map((c) => `${r[c]} ${libelle[c]}`).join(', ');
             return (
               <li key={g.id} className="groupe">
                 <span className="groupe__pastille" style={{ background: g.couleur }} aria-hidden />
-                <span className="groupe__nom"><strong>{g.nom}</strong><span>{g.id} · {g.sieges} sénateur{g.sieges > 1 ? 's' : ''}</span></span>
+                <span className="groupe__nom"><strong>{g.nom}</strong><span>{g.id}, {g.sieges} sénateur{g.sieges > 1 ? 's' : ''}</span></span>
                 <Barre r={r} total={g.sieges} />
                 <span className="groupe__detail">{detail}</span>
                 <span className={cx('etiquette', pos === 'Pour' ? 'etiquette--pour' : pos === 'Contre' ? 'etiquette--contre' : 'etiquette--divise')}>{pos}</span>

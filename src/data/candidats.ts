@@ -1,18 +1,17 @@
-// Candidates (fictional people for the prototype) and the parties they belong to.
+// People running for president in 2027 for one of the parties shown on the site, and these parties.
 // Same photo, same format, same place for everyone: the order is shuffled on every visit.
+// Ages and roles as of 25 December 2026. Photo credits are in credits.ts.
 
-import inesHaddad from '../assets/candidats/ines-haddad.webp';
-import thomasLefevre from '../assets/candidats/thomas-lefevre.webp';
-import claireVasseur from '../assets/candidats/claire-vasseur.webp';
-import antoineDelmas from '../assets/candidats/antoine-delmas.webp';
-import heleneMarchal from '../assets/candidats/helene-marchal.webp';
-import julienMorel from '../assets/candidats/julien-morel.webp';
-import sophieCastel from '../assets/candidats/sophie-castel.webp';
-import laurentPichon from '../assets/candidats/laurent-pichon.webp';
-import mathieuGarnier from '../assets/candidats/mathieu-garnier.webp';
-import nathalieGiraud from '../assets/candidats/nathalie-giraud.webp';
-import melanieFerrand from '../assets/candidats/melanie-ferrand.webp';
-import yannLeGoff from '../assets/candidats/yann-le-goff.webp';
+import nathalieArthaud from '../assets/candidats/nathalie-arthaud.webp';
+import gabrielAttal from '../assets/candidats/gabriel-attal.webp';
+import nicolasDupontAignan from '../assets/candidats/nicolas-dupont-aignan.webp';
+import raphaelGlucksmann from '../assets/candidats/raphael-glucksmann.webp';
+import marineLePen from '../assets/candidats/marine-le-pen.webp';
+import jeanLucMelenchon from '../assets/candidats/jean-luc-melenchon.webp';
+import edouardPhilippe from '../assets/candidats/edouard-philippe.webp';
+import brunoRetailleau from '../assets/candidats/bruno-retailleau.webp';
+import fabienRoussel from '../assets/candidats/fabien-roussel.webp';
+import ericZemmour from '../assets/candidats/eric-zemmour.webp';
 
 import psMark from '../assets/partis/ps-mark.webp';
 import lrMark from '../assets/partis/lr-mark.webp';
@@ -26,6 +25,7 @@ import rnMark from '../assets/partis/rn-mark.webp';
 import pcfMark from '../assets/partis/pcf-mark.webp';
 import loMark from '../assets/partis/lo-mark.webp';
 import npaMark from '../assets/partis/npa-mark.webp';
+import ppMark from '../assets/partis/pp-mark.webp';
 
 import psLogo from '../assets/partis/ps.webp';
 import lrLogo from '../assets/partis/lr.webp';
@@ -39,6 +39,7 @@ import rnLogo from '../assets/partis/rn.webp';
 import pcfLogo from '../assets/partis/pcf.webp';
 import loLogo from '../assets/partis/lo.webp';
 import npaLogo from '../assets/partis/npa.webp';
+import ppLogo from '../assets/partis/pp.webp';
 
 export type PartiId =
   | 'ps'
@@ -52,7 +53,8 @@ export type PartiId =
   | 'rn'
   | 'pcf'
   | 'lo'
-  | 'npa';
+  | 'npa'
+  | 'pp';
 
 export type Parti = {
   id: PartiId;
@@ -79,21 +81,20 @@ export const PARTIS: Record<PartiId, Parti> = {
   pcf: { id: 'pcf', nom: 'Parti communiste français', sigle: 'PCF', embleme: pcfMark.src, logo: pcfLogo.src },
   lo: { id: 'lo', nom: 'Lutte ouvrière', sigle: 'LO', embleme: loMark.src, logo: loLogo.src },
   npa: { id: 'npa', nom: 'Nouveau Parti anticapitaliste', sigle: 'NPA', embleme: npaMark.src, logo: npaLogo.src },
+  pp: { id: 'pp', nom: 'Place publique', sigle: 'PP', embleme: ppMark.src, logo: ppLogo.src },
 };
 
 export type CandidatId =
-  | 'ines-haddad'
-  | 'thomas-lefevre'
-  | 'claire-vasseur'
-  | 'antoine-delmas'
-  | 'helene-marchal'
-  | 'julien-morel'
-  | 'sophie-castel'
-  | 'laurent-pichon'
-  | 'mathieu-garnier'
-  | 'nathalie-giraud'
-  | 'melanie-ferrand'
-  | 'yann-le-goff';
+  | 'nathalie-arthaud'
+  | 'gabriel-attal'
+  | 'nicolas-dupont-aignan'
+  | 'raphael-glucksmann'
+  | 'marine-le-pen'
+  | 'jean-luc-melenchon'
+  | 'edouard-philippe'
+  | 'bruno-retailleau'
+  | 'fabien-roussel'
+  | 'eric-zemmour';
 
 export type Candidat = {
   id: CandidatId;
@@ -103,33 +104,28 @@ export type Candidat = {
   age: number;
   fonction: string;
   photo: string;
-  /** Initial used on letter avatars (A, B, C… in debate mock-ups). */
-  initiale: string;
-  /** Cumulated speaking time on VoxPop debates, in seconds. */
-  tempsDeParole: number;
-  debats: number;
 };
 
 export const CANDIDATS: Candidat[] = [
-  { id: 'ines-haddad', prenom: 'Inès', nom: 'Haddad', parti: 'ps', age: 41, fonction: 'Conseillère régionale d’Occitanie', photo: inesHaddad.src, initiale: 'A', tempsDeParole: 1452, debats: 3 },
-  { id: 'thomas-lefevre', prenom: 'Thomas', nom: 'Lefèvre', parti: 'lr', age: 52, fonction: 'Député européen', photo: thomasLefevre.src, initiale: 'B', tempsDeParole: 1438, debats: 3 },
-  { id: 'claire-vasseur', prenom: 'Claire', nom: 'Vasseur', parti: 'lfi', age: 39, fonction: 'Députée', photo: claireVasseur.src, initiale: 'C', tempsDeParole: 1461, debats: 3 },
-  { id: 'antoine-delmas', prenom: 'Antoine', nom: 'Delmas', parti: 'reconquete', age: 35, fonction: 'Conseiller régional d’Île-de-France', photo: antoineDelmas.src, initiale: 'D', tempsDeParole: 1420, debats: 3 },
-  { id: 'helene-marchal', prenom: 'Hélène', nom: 'Marchal', parti: 'renaissance', age: 54, fonction: 'Députée, ancienne cheffe d’entreprise', photo: heleneMarchal.src, initiale: 'E', tempsDeParole: 1447, debats: 3 },
-  { id: 'julien-morel', prenom: 'Julien', nom: 'Morel', parti: 'ecologistes', age: 41, fonction: 'Adjoint au maire de Rennes', photo: julienMorel.src, initiale: 'F', tempsDeParole: 1433, debats: 3 },
-  { id: 'sophie-castel', prenom: 'Sophie', nom: 'Castel', parti: 'horizons', age: 59, fonction: 'Présidente d’une communauté de communes', photo: sophieCastel.src, initiale: 'G', tempsDeParole: 1415, debats: 2 },
-  { id: 'laurent-pichon', prenom: 'Laurent', nom: 'Pichon', parti: 'dlf', age: 58, fonction: 'Conseiller régional des Hauts-de-France', photo: laurentPichon.src, initiale: 'H', tempsDeParole: 1409, debats: 2 },
-  { id: 'mathieu-garnier', prenom: 'Mathieu', nom: 'Garnier', parti: 'rn', age: 40, fonction: 'Député européen', photo: mathieuGarnier.src, initiale: 'I', tempsDeParole: 1455, debats: 3 },
-  { id: 'nathalie-giraud', prenom: 'Nathalie', nom: 'Giraud', parti: 'pcf', age: 45, fonction: 'Conseillère départementale du Nord', photo: nathalieGiraud.src, initiale: 'J', tempsDeParole: 1428, debats: 2 },
-  { id: 'melanie-ferrand', prenom: 'Mélanie', nom: 'Ferrand', parti: 'lo', age: 46, fonction: 'Professeure de lettres, porte-parole', photo: melanieFerrand.src, initiale: 'K', tempsDeParole: 1412, debats: 2 },
-  { id: 'yann-le-goff', prenom: 'Yann', nom: 'Le Goff', parti: 'npa', age: 49, fonction: 'Ouvrier dans l’automobile, syndicaliste', photo: yannLeGoff.src, initiale: 'L', tempsDeParole: 1404, debats: 2 },
+  { id: 'nathalie-arthaud', prenom: 'Nathalie', nom: 'Arthaud', parti: 'lo', age: 56, fonction: 'Porte-parole de Lutte ouvrière', photo: nathalieArthaud.src },
+  { id: 'gabriel-attal', prenom: 'Gabriel', nom: 'Attal', parti: 'renaissance', age: 37, fonction: 'Secrétaire général de Renaissance, ancien Premier ministre', photo: gabrielAttal.src },
+  { id: 'nicolas-dupont-aignan', prenom: 'Nicolas', nom: 'Dupont-Aignan', parti: 'dlf', age: 65, fonction: 'Président de Debout la France', photo: nicolasDupontAignan.src },
+  { id: 'raphael-glucksmann', prenom: 'Raphaël', nom: 'Glucksmann', parti: 'pp', age: 47, fonction: 'Député européen, candidat du PS et de Place publique', photo: raphaelGlucksmann.src },
+  { id: 'marine-le-pen', prenom: 'Marine', nom: 'Le Pen', parti: 'rn', age: 58, fonction: 'Présidente du groupe RN à l’Assemblée nationale', photo: marineLePen.src },
+  { id: 'jean-luc-melenchon', prenom: 'Jean-Luc', nom: 'Mélenchon', parti: 'lfi', age: 75, fonction: 'Fondateur de La France insoumise', photo: jeanLucMelenchon.src },
+  { id: 'edouard-philippe', prenom: 'Édouard', nom: 'Philippe', parti: 'horizons', age: 56, fonction: 'Maire du Havre, ancien Premier ministre', photo: edouardPhilippe.src },
+  { id: 'bruno-retailleau', prenom: 'Bruno', nom: 'Retailleau', parti: 'lr', age: 66, fonction: 'Président des Républicains, ancien ministre de l’Intérieur', photo: brunoRetailleau.src },
+  { id: 'fabien-roussel', prenom: 'Fabien', nom: 'Roussel', parti: 'pcf', age: 57, fonction: 'Secrétaire national du PCF, maire de Saint-Amand-les-Eaux', photo: fabienRoussel.src },
+  { id: 'eric-zemmour', prenom: 'Éric', nom: 'Zemmour', parti: 'reconquete', age: 68, fonction: 'Président de Reconquête', photo: ericZemmour.src },
 ];
 
 export const CANDIDATS_PAR_ID = Object.fromEntries(CANDIDATS.map((c) => [c.id, c])) as Record<CandidatId, Candidat>;
 
+/** "42 ans, députée": the job follows a comma, so it loses its capital letter. */
+export const ageEtFonction = (c: Candidat) => `${c.age} ans, ${c.fonction[0].toLowerCase()}${c.fonction.slice(1)}`;
 export const nomComplet = (c: Candidat) => `${c.prenom} ${c.nom}`;
 export const partiDe = (c: Candidat) => PARTIS[c.parti];
 
-const CANDIDATES = new Set<CandidatId>(['ines-haddad', 'claire-vasseur', 'helene-marchal', 'sophie-castel', 'nathalie-giraud', 'melanie-ferrand']);
+const CANDIDATES = new Set<CandidatId>(['nathalie-arthaud', 'marine-le-pen']);
 /** "Candidate" or "Candidat", as written on the party pages. */
 export const libelleCandidat = (c: Candidat) => (CANDIDATES.has(c.id) ? 'Candidate' : 'Candidat');

@@ -142,11 +142,21 @@ function libelleEnregistre(chemin: string): { titre: string; type: string } {
   return { titre: chemin, type: 'Page' };
 }
 
+/** Pages saved before the real candidates replaced the sample ones may be gone. */
+function existeEncore(chemin: string): boolean {
+  const [section, a, b] = chemin.split('/').filter(Boolean);
+  const sujets = THEMES.flatMap((t) => t.sujets);
+  if (section === 'candidats') return b ? sujets.some((s) => s.id === b && s.propositions[a as CandidatId]) : a in CANDIDATS_PAR_ID;
+  if (section === 'comparer' && b) return sujets.some((s) => s.id === b && s.theme === a);
+  return true;
+}
+
 export function MonVote() {
   const { etapes, rappels, basculer, enregistres } = useStore();
   const { toast } = useUI();
   const faites = etapes.filter(Boolean).length;
-  const dates = ['Date limite d’inscription', 'Premier tour', 'Second tour'];
+  const dates = [['Date limite d’inscription', '5 mars'], ['Premier tour', '11 avril'], ['Second tour', '25 avril']];
+  const gardes = enregistres.filter(existeEncore);
   return (
     <Page className="mon-vote">
       <Bandeau titre="Prêt·e à voter ?" intro="4 étapes pour être sûr·e de pouvoir voter. Aucune ne demande pour qui tu votes." motif="soleil-levant">
@@ -165,7 +175,7 @@ export function MonVote() {
             <div>
               <p className="lien-officiel__site"><Icon name="globe" size={14} /> service-public.fr</p>
               <strong>Vérifier ton inscription électorale</strong>
-              <p>Et retrouver ton bureau de vote · site officiel, gratuit</p>
+              <p>Et retrouver ton bureau de vote, sur le site officiel et gratuit.</p>
               <Bouton taille="sm" iconeFin="external-link" href="https://www.service-public.fr/particuliers/vosdroits/services-en-ligne-et-formulaires/ISE">Vérifier mon inscription</Bouton>
             </div>
           </div>
@@ -173,13 +183,13 @@ export function MonVote() {
 
         <Etape n={2} titre="Les dates clés" icone="calendar" sous="">
           <ul className="dates-cles">
-            {dates.map((d, i) => {
+            {dates.map(([d, jour], i) => {
               const id = `date:${i}`;
               const actif = rappels.includes(id);
               return (
                 <li key={d}>
                   <span>{d}</span>
-                  <span className="etiquette etiquette--moutarde">à confirmer</span>
+                  <span className="etiquette etiquette--moutarde">{jour}</span>
                   <button
                     type="button"
                     className={cx('btn-icone', actif && 'btn-icone--actif')}
@@ -194,7 +204,7 @@ export function MonVote() {
               );
             })}
           </ul>
-          <p className="info-encart"><Icon name="info" size={16} /> Les dates sont fixées par décret. Active les rappels : on te prévient dès qu’elles sont publiées.</p>
+          <p className="info-encart"><Icon name="info" size={16} /> Dates de 2027, annoncées par l’Élysée et le ministère de l’Intérieur le 23 décembre 2026. Active les rappels pour ne rien rater.</p>
         </Etape>
 
         <Etape n={3} titre="Je ne peux pas me déplacer" icone="file-check" sous="Fais ta procuration en ligne, en 3 étapes.">
@@ -215,7 +225,7 @@ export function MonVote() {
             <img src={imgEcole.src} alt="" loading="lazy" width={36} height={36} />
             <div>
               <strong>École Jules Ferry</strong>
-              <p>8 rue des Lilas · ouvert de 8 h à 19 h</p>
+              <p>8 rue des Lilas, ouvert de 8 h à 19 h</p>
             </div>
             <Bouton taille="sm" variante="contour" iconeFin="external-link" href="https://www.service-public.fr/particuliers/vosdroits/services-en-ligne-et-formulaires/ISE">Trouver mon bureau</Bouton>
           </div>
@@ -224,11 +234,11 @@ export function MonVote() {
 
       <p className="note-tirage"><Icon name="lock" size={16} /> VoxPop ne te demande jamais pour qui tu votes.</p>
 
-      {enregistres.length > 0 && (
+      {gardes.length > 0 && (
         <section aria-labelledby="h-gardes">
           <EnteteSection titre="Gardé pour plus tard" id="h-gardes" />
           <ul className="carte liste-liens">
-            {enregistres.map((ch) => {
+            {gardes.map((ch) => {
               const l = libelleEnregistre(ch);
               return (
                 <li key={ch} className="liste-gardee">

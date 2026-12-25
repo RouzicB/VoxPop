@@ -21,11 +21,13 @@
   --verdict-texte: #3a2620;
   --verdict-texte-faux: #fffcf7;
 
-  /* Tints (theme cards, chips) */
+  /* Tints (chips, icon circles) */
   --teinte-moutarde: #f5dfae;
   --teinte-rose: #f2d3c6;
   --teinte-petrole: #d3e0e4;
   --teinte-sauge: #d8dfcf;
+  /* "What you have opened": same colour for every theme, strong enough to stand out from the background ribbon */
+  --teinte-forte-moutarde: #ecc25c;
 
   /* Visual palette — illustrations only, never to encode information */
   --terracotta: #c65a3a;
@@ -84,6 +86,7 @@
   --teinte-rose: #4a3029;
   --teinte-petrole: #23353c;
   --teinte-sauge: #2f3628;
+  --teinte-forte-moutarde: #74591f;
   --ombre-carte: 0 10px 28px -6px rgb(0 0 0 / 30%), 0 1px 2px 0 rgb(0 0 0 / 25%);
   --ombre-nav: 0 8px 24px 0 rgb(0 0 0 / 30%);
   color-scheme: dark;

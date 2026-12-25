@@ -3,13 +3,13 @@
 import { Link } from '../components/Lien';
 import { useHydrate } from '../lib/utils';
 import { Icon } from '../components/icons/Icon';
-import { BadgeVerdict, CarteTheme, EnteteSection, Portrait } from '../components/ui';
+import { BadgeVerdict, CarteTheme, EnteteSection, Initiale } from '../components/ui';
 import { CarteVideo, CarteShort } from '../components/cartes';
 import { Page } from '../components/layout/Layout';
 import { useStore } from '../state/store';
 import { useUI } from '../state/ui';
-import { CANDIDATS_PAR_ID } from '../data/candidats';
-import { THEMES } from '../data/themes';
+import { CANDIDATS } from '../data/candidats';
+import { FAMILLES, THEMES_PAR_ID } from '../data/themes';
 import { DECRYPTAGES_ACCUEIL, SHORTS, SHORTS_ACCUEIL, VIDEOS_PAR_ID } from '../data/comprendre';
 import { VERIFICATIONS, VERIFS_RECENTES } from '../data/verifications';
 import { PROCHAIN } from '../data/debats';
@@ -55,18 +55,18 @@ function ProchainDebat() {
       <Link href="/debats" className="prochain__lien">
         <span className="badge-date"><span>{PROCHAIN.jour}</span><strong>{PROCHAIN.num}</strong></span>
         <span className="prochain__txt">
-          <span className="surtitre">Prochain débat · {PROCHAIN.heure}</span>
+          <span className="surtitre">Débat d’exemple à {PROCHAIN.heure}</span>
           <strong className="prochain__titre">{PROCHAIN.titre}</strong>
           <span className="prochain__detail">
             <span className="desktop-only">{PROCHAIN.detail}</span>
-            <span className="mobile-only">5 candidats invités · 2 jeunes citoyens</span>
+            <span className="mobile-only">{PROCHAIN.detail}</span>
           </span>
         </span>
       </Link>
       <div className="prochain__bas">
         <span className="avatars">
-          {PROCHAIN.invites.map((id) => (
-            <Portrait key={id} src={CANDIDATS_PAR_ID[id].photo} taille={30} bord />
+          {PROCHAIN.invites.map((lettre) => (
+            <Initiale key={lettre} lettre={lettre} taille={30} />
           ))}
           <span className="avatars__plus mobile-only">+ 2 citoyens</span>
         </span>
@@ -112,7 +112,7 @@ function VerifieSemaine() {
 
 export function Accueil() {
   const hydrate = useHydrate();
-  const theme = THEMES[0];
+  const theme = THEMES_PAR_ID.logement;
   return (
     <Page className="accueil">
       <div className="accueil__haut">
@@ -130,8 +130,8 @@ export function Accueil() {
           <span className="une__puce"><span aria-hidden />Thème du jour</span>
           <span className="une__bas">
             <strong className="une__titre">Logement</strong>
-            <span className="une__sous">Qui propose quoi ?<span className="desktop-only"> Les 12 programmes côte à côte.</span></span>
-            <span className="une__meta">12 candidats comparés · lecture 3 min</span>
+            <span className="une__sous">Qui propose quoi ?<span className="desktop-only"> Les programmes côte à côte.</span></span>
+            <span className="une__meta">{CANDIDATS.length} candidats comparés en 3 min de lecture</span>
             <span className="une__btn">
               Voir le comparatif
               <Icon name="arrow-right" size={18} />
@@ -165,10 +165,8 @@ export function Accueil() {
       <section className="accueil__section" aria-labelledby="h-themes">
         <EnteteSection titre="Explorer par thème" lien="/comparer" lienLabel={<>Tous<span className="desktop-only"> les thèmes</span></>} id="h-themes" />
         <ul className="grille-themes grille-themes--accueil">
-          {THEMES.slice(0, 4).map((t) => (
-            <li key={t.id}>
-              <CarteTheme to={`/comparer/${t.id}`} titre={t.titre} icone={t.icone} teinte={t.teinte} sousTitre="4 sujets à comparer" />
-            </li>
+          {FAMILLES.map(({ id, themes }) => (
+            <li key={id}><CarteTheme theme={themes[0]} /></li>
           ))}
         </ul>
       </section>
