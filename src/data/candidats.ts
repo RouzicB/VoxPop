@@ -62,6 +62,8 @@ export type Parti = {
   embleme: string;
   /** Official wide logo. */
   logo: string;
+  /** Background of the logo file when it is not white, so that the frame blends with it. */
+  logoFond?: string;
 };
 
 export const PARTIS: Record<PartiId, Parti> = {
@@ -71,7 +73,7 @@ export const PARTIS: Record<PartiId, Parti> = {
   reconquete: { id: 'reconquete', nom: 'Reconquête', sigle: 'REC', embleme: reconqueteMark.src, logo: reconqueteLogo.src },
   renaissance: { id: 'renaissance', nom: 'Renaissance', sigle: 'RE', embleme: renaissanceMark.src, logo: renaissanceLogo.src },
   ecologistes: { id: 'ecologistes', nom: 'Les Écologistes', sigle: 'LE', embleme: ecologistesMark.src, logo: ecologistesLogo.src },
-  horizons: { id: 'horizons', nom: 'Horizons', sigle: 'HOR', embleme: horizonsMark.src, logo: horizonsLogo.src },
+  horizons: { id: 'horizons', nom: 'Horizons', sigle: 'HOR', embleme: horizonsMark.src, logo: horizonsLogo.src, logoFond: '#27348b' },
   dlf: { id: 'dlf', nom: 'Debout la France', sigle: 'DLF', embleme: dlfMark.src, logo: dlfLogo.src },
   rn: { id: 'rn', nom: 'Rassemblement national', sigle: 'RN', embleme: rnMark.src, logo: rnLogo.src },
   pcf: { id: 'pcf', nom: 'Parti communiste français', sigle: 'PCF', embleme: pcfMark.src, logo: pcfLogo.src },

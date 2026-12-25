@@ -165,6 +165,7 @@
 
 .entete__recherche kbd,
 .recherche kbd {
+  white-space: nowrap;
   padding: 2px 6px;
   border-radius: 6px;
   background: var(--fond-accentue);

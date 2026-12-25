@@ -15,11 +15,13 @@ import { useUI } from '../state/ui';
 import { cx, horloge, partager, useAncre, useHydrate } from '../lib/utils';
 import { pdf } from '../lib/pdf';
 import {
-  SHORTS, SUJETS_COMPRENDRE, VIDEOS_PAR_ID, duree, dureeLongue, sujetComprendre, sujetDeVideo,
+  SHORTS, SUJETS_COMPRENDRE, VIDEOS_PAR_ID, duree, dureeLongue, sujetComprendre, sujetDeVideo, type Short,
 } from '../data/comprendre';
+import { sousTitres, transcription as transcrire } from '../data/sousTitres';
+import { useFichierVideo } from '../lib/videos';
 import coin56 from '../assets/motifs/debats-coin-56.svg';
 import { GLOSSAIRE, GLOSSAIRE_PAR_SLUG, chercherMots, motDuJour } from '../data/glossaire';
-import { PRESENTATIONS_PARTIS, presentationParSlug } from '../data/partis';
+import { ICONES_THEMES, PRESENTATIONS_PARTIS, presentationParSlug } from '../data/partis';
 import { CANDIDATS_PAR_ID, PARTIS, libelleCandidat, nomComplet } from '../data/candidats';
 import { Introuvable } from './divers';
 
@@ -284,6 +286,9 @@ export function Decryptage() {
   const onTemps = useCallback((x: number) => setT(x), []);
   const onLecture = useCallback((enCours: boolean) => enCours && marquerVue(id, 'en-cours'), [id, marquerVue]);
 
+  const lignes = useMemo(() => transcrire('decryptages', id), [id]);
+  const textes = useMemo(() => sousTitres('decryptages', id), [id]);
+
   useEffect(() => {
     if (v && t >= v.duree) marquerVue(v.id, 'vue');
   }, [t, v, marquerVue]);
@@ -293,7 +298,7 @@ export function Decryptage() {
   const suite = (sujet?.videos ?? []).map((x) => x.id).filter((x) => x !== v.id);
   const idx = sujet?.videos?.findIndex((x) => x.id === v.id) ?? 0;
   const aSuivre = [...suite.slice(idx), ...suite.slice(0, idx)].slice(0, 3).map((x) => VIDEOS_PAR_ID[x]);
-  const active = [...v.transcription].reverse().find((l) => l.t <= t) ?? v.transcription[0];
+  const active = [...lignes].reverse().find((l) => l.t <= t) ?? lignes[0];
 
   return (
     <Page className="decryptage">
@@ -301,11 +306,13 @@ export function Decryptage() {
       <div className="mise-en-page-2col">
         <div className="col-principale">
           <Lecteur
+            key={v.id}
             titre={v.titre}
+            source={`/videos/decryptages/${v.id}`}
             image={v.image}
             duree={v.duree}
-            sousTitres={v.id === 'second-tour' ? [{ t: 0, texte: v.sousTitre }] : v.transcription}
-            chapitres={v.transcription.map((l) => l.t)}
+            sousTitres={textes}
+            chapitres={lignes.slice(1).map((l) => l.t)}
             onTemps={onTemps}
             onLecture={onLecture}
             temps={seek}
@@ -349,7 +356,7 @@ export function Decryptage() {
                 </button>
               </div>
               <ol>
-                {v.transcription.map((l) => (
+                {lignes.map((l) => (
                   <li key={l.t}>
                     <button type="button" className={cx('transcription__ligne', l === active && 'transcription__ligne--active')} onClick={() => setSeek(l.t + Math.random() * 0.001)}>
                       <span>{horloge(l.t)}</span>
@@ -568,54 +575,102 @@ export function Shorts() {
   const s = SHORTS[index];
   const [t, setT] = useState(0);
   const [lecture, setLecture] = useState(false);
+  const [entame, setEntame] = useState(false);
+  const [erreur, setErreur] = useState(false);
   const [son, setSon] = useState(true);
   const [sources, setSources] = useState(false);
-  const verrou = useRef(0);
+  const boite = useRef<HTMLDivElement>(null);
+  const media = useRef<HTMLVideoElement>(null);
+  const fichier = useFichierVideo(`/videos/shorts/${s.id}`, prefs);
+  const textes = useMemo(() => sousTitres('shorts', s.id), [s.id]);
+  const st = [...textes].reverse().find((l) => l.t <= t)?.texte ?? textes[0]?.texte;
+  const geste = useRef({ dernier: 0, change: 0 });
   const toucher = useRef<number | null>(null);
+
+  // Another short: the one on screen stays for the time of the slide, still showing its last picture
+  const [courant, setCourant] = useState({ id: s.id, fichier });
+  const [sortant, setSortant] = useState<{ short: Short; fichier?: string; film: boolean; sens: 'suivant' | 'precedent' } | null>(null);
+  if (courant.id !== s.id || courant.fichier !== fichier) {
+    if (courant.id !== s.id) {
+      const avant = SHORTS.findIndex((x) => x.id === courant.id);
+      const pas = (index - avant + SHORTS.length) % SHORTS.length;
+      setSortant({ short: SHORTS[avant], fichier: courant.fichier, film: entame && !prefs.audioSeul, sens: pas <= SHORTS.length / 2 ? 'suivant' : 'precedent' });
+    }
+    setCourant({ id: s.id, fichier });
+    setT(0);
+    setLecture(false);
+    setEntame(false);
+    setErreur(false);
+  }
+
+  useEffect(() => {
+    if (!sortant) return;
+    boite.current?.querySelectorAll('video').forEach((v) => v !== media.current && v.pause());
+    const i = window.setTimeout(() => setSortant(null), 600);
+    return () => window.clearTimeout(i);
+  }, [sortant]);
+
+  // The pictures of the two neighbours are ready before the slide
+  useEffect(() => {
+    for (const d of [1, -1]) new Image().src = SHORTS[(index + d + SHORTS.length) % SHORTS.length].image;
+  }, [index]);
 
   const aller = useCallback((delta: number) => {
     const n = (index + delta + SHORTS.length) % SHORTS.length;
     router.replace(`/shorts/${SHORTS[n].id}`);
   }, [index, router]);
 
-  useEffect(() => { setT(0); setLecture(false); }, [index]);
+  const lire = useCallback(() => {
+    const m = media.current;
+    if (!m) return;
+    if (!m.paused) return m.pause();
+    setEntame(true);
+    setErreur(false);
+    if (m.error) m.load();
+    m.play().catch((e: DOMException) => { if (e.name !== 'AbortError') setErreur(true); });
+  }, []);
 
+  // The page itself never scrolls: wheel, arrows and swipes only change the short
   useEffect(() => {
-    if (!lecture) return;
-    const i = window.setInterval(() => setT((x) => (x + 1 >= s.duree ? (setLecture(false), s.duree) : x + 1)), 1000);
-    return () => window.clearInterval(i);
-  }, [lecture, s.duree]);
-
-  useEffect(() => {
+    const dialogue = () => document.querySelector('[role="dialog"]');
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector('.feuille')) return;
-      if (e.key === 'ArrowDown') { e.preventDefault(); aller(1); }
-      if (e.key === 'ArrowUp') { e.preventDefault(); aller(-1); }
-      if (e.key === ' ') { e.preventDefault(); setLecture((l) => !l); }
+      if (dialogue()) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); aller(1); }
+      if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); aller(-1); }
+      if (e.key === ' ' && !(e.target as Element).closest?.('button, a')) { e.preventDefault(); lire(); }
       if (e.key === 'Escape') router.back();
     };
+    const onWheel = (e: WheelEvent) => {
+      if (dialogue() || Math.abs(e.deltaY) < 8) return;
+      // One gesture (trackpad momentum included) moves by one short
+      const now = Date.now();
+      const nouveau = now - geste.current.dernier > 160;
+      geste.current.dernier = now;
+      if (!nouveau || now - geste.current.change < 500) return;
+      geste.current.change = now;
+      aller(e.deltaY > 0 ? 1 : -1);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [aller, router]);
-
-  const roue = (e: React.WheelEvent) => {
-    const now = Date.now();
-    if (Math.abs(e.deltaY) < 30 || now - verrou.current < 700) return;
-    verrou.current = now;
-    aller(e.deltaY > 0 ? 1 : -1);
-  };
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('wheel', onWheel); };
+  }, [aller, lire, router]);
 
   const suivants = [1, 2, 3, 4].map((k) => SHORTS[(index + k) % SHORTS.length]);
+  const diapos = [
+    ...(sortant && sortant.short.id !== s.id ? [{ short: sortant.short, fichier: sortant.fichier, film: sortant.film, actif: false }] : []),
+    { short: s, fichier, film: entame && !prefs.audioSeul, actif: true },
+  ];
   const estUtile = utile.includes(s.id);
   const garde = enregistres.includes(`/shorts/${s.id}`);
 
   return (
-    <div className="shorts" onWheel={roue}>
+    <div className="shorts">
       <button type="button" className="shorts__fermer" onClick={() => (window.history.length > 1 ? router.back() : router.push('/comprendre'))} aria-label="Fermer les shorts">
         <Icon name="x" size={22} color="#fffbf5" />
       </button>
       <div className="shorts__scene">
         <div
+          ref={boite}
           className="shorts__lecteur"
           onTouchStart={(e) => (toucher.current = e.touches[0].clientY)}
           onTouchEnd={(e) => {
@@ -625,30 +680,60 @@ export function Shorts() {
             toucher.current = null;
           }}
         >
-          <img src={s.image} alt="" />
-          <span className="shorts__voile" aria-hidden />
-          <div className="shorts__progres" aria-hidden><span style={{ width: `${(t / s.duree) * 100}%` }} /></div>
+          {diapos.map((d) => (
+            <div
+              key={d.short.id}
+              className={cx('shorts__diapo', sortant && `shorts__diapo--${d.actif ? 'entre' : 'sort'}-${sortant.sens}`)}
+              aria-hidden={!d.actif || undefined}
+              inert={!d.actif}
+            >
+              <img src={d.short.image} alt="" />
+              <video
+                key={d.fichier}
+                ref={d.actif ? media : undefined}
+                className={cx(!d.film && 'shorts__video--cachee')}
+                src={d.fichier}
+                preload="none"
+                playsInline
+                muted={!son}
+                aria-hidden
+                tabIndex={-1}
+                {...(d.actif && {
+                  onClick: lire,
+                  onPlay: () => setLecture(true),
+                  onPause: () => setLecture(false),
+                  onEnded: () => { setLecture(false); setT(s.duree); },
+                  onError: () => { setLecture(false); setErreur(true); },
+                  onTimeUpdate: (e: React.SyntheticEvent<HTMLVideoElement>) => setT(e.currentTarget.currentTime),
+                })}
+              />
+              <span className="shorts__voile" aria-hidden />
+              <div className="shorts__infos">
+                <p className="shorts__auteur">
+                  <span className="auteur__vp" aria-hidden>VP</span>
+                  VoxPop Décryptage <Icon name="badge-check" size={14} color="#fffbf5" fill="var(--palette-petrole)" />
+                  <span className="shorts__tag">{d.short.tag}</span>
+                </p>
+                {d.actif ? <h1>{d.short.titre}</h1> : <p className="shorts__titre">{d.short.titre}</p>}
+                <p className="shorts__desc">{d.short.description}</p>
+                {d.short.decryptage && (
+                  <Link href={`/decryptages/${d.short.decryptage}`} className="shorts__lien">Voir le décryptage complet <Icon name="arrow-right" size={16} /></Link>
+                )}
+              </div>
+            </div>
+          ))}
+          <div className="shorts__progres" aria-hidden><span style={{ width: `${Math.min(1, t / s.duree) * 100}%` }} /></div>
           <div className="shorts__ctrl">
-            <button type="button" onClick={() => setLecture(!lecture)} aria-label={lecture ? 'Pause' : 'Lecture'}><Icon name={lecture ? 'pause' : 'play'} size={20} color="#fffbf5" fill={lecture ? 'none' : '#fffbf5'} /></button>
+            <button type="button" onClick={lire} aria-label={lecture ? 'Pause' : 'Lecture'}><Icon name={lecture ? 'pause' : 'play'} size={20} color="#fffbf5" fill={lecture ? 'none' : '#fffbf5'} /></button>
             <button type="button" onClick={() => setSon(!son)} aria-label={son ? 'Couper le son' : 'Remettre le son'} aria-pressed={!son}><Icon name="volume-2" size={20} color="#fffbf5" fill="none" /></button>
             <button type="button" onClick={() => setPref('sousTitres', !prefs.sousTitres)} aria-label="Sous-titres" aria-pressed={prefs.sousTitres}><Icon name="captions" size={20} color="#fffbf5" fill={prefs.sousTitres ? 'var(--palette-moutarde)' : 'none'} /></button>
           </div>
-          <button type="button" className={cx('shorts__centre', lecture && 'shorts__centre--lecture')} onClick={() => setLecture(!lecture)} aria-label={lecture ? 'Pause' : 'Lecture'}>
+          <button type="button" className={cx('shorts__centre', lecture && 'shorts__centre--lecture')} onClick={lire} aria-label={lecture ? 'Pause' : 'Lecture'}>
             <Icon name={lecture ? 'pause' : 'play'} size={30} color="#fffbf5" fill={lecture ? 'none' : '#fffbf5'} />
           </button>
-          {prefs.sousTitres && <p className="shorts__st">{s.sousTitre}</p>}
-          <div className="shorts__infos">
-            <p className="shorts__auteur">
-              <span className="auteur__vp" aria-hidden>VP</span>
-              VoxPop Décryptage <Icon name="badge-check" size={14} color="#fffbf5" fill="var(--palette-petrole)" />
-              <span className="shorts__tag">{s.tag}</span>
-            </p>
-            <h1>{s.titre}</h1>
-            <p>{s.description}</p>
-            {s.decryptage && (
-              <Link href={`/decryptages/${s.decryptage}`} className="shorts__lien">Voir le décryptage complet <Icon name="arrow-right" size={16} /></Link>
-            )}
-          </div>
+          {erreur ? (
+            <p className="shorts__st" role="alert">La vidéo n’a pas pu être chargée. Vérifie ta connexion, puis réessaie.</p>
+          ) : prefs.sousTitres && st && <p className="shorts__st">{st}</p>}
         </div>
         <ul className="shorts__actions">
           <li>
@@ -722,16 +807,18 @@ export function Partis() {
               return (
                 <li key={p.id}>
                   <Link href={`/comprendre/partis/${p.slug}`} className="carte carte-parti">
-                    <span className="carte-parti__logo"><img src={PARTIS[p.id].logo} alt="" loading="lazy" /></span>
-                    <strong>{p.nom}</strong>
-                    <span className="carte-parti__creation">Création : {p.creation}</span>
-                    <span className="carte-parti__pos">{p.positionnement}</span>
-                    <span className="carte-parti__tags">{p.tags.map((t) => <span key={t} className="etiquette">{t}</span>)}</span>
-                    <span className="carte-parti__cand">
-                      <Portrait src={c.photo} taille={32} />
-                      <span><span>{libelleCandidat(c)} 2027</span><strong>{nomComplet(c)}</strong></span>
+                    <span className="carte-parti__logo" style={{ background: PARTIS[p.id].logoFond }}><img src={PARTIS[p.id].logo} alt="" loading="lazy" /></span>
+                    <span className="carte-parti__corps">
+                      <strong className="carte-parti__nom">{p.nom}</strong>
+                      <span className="carte-parti__creation">Création : {p.creation}</span>
+                      <span className="carte-parti__pos">{p.positionnement}</span>
+                      <span className="carte-parti__tags">{p.tags.map((t) => <span key={t} className="etiquette">{t}</span>)}</span>
+                      <span className="carte-parti__cand">
+                        <Portrait src={c.photo} taille={36} />
+                        <span><span>{libelleCandidat(c)} 2027</span><strong>{nomComplet(c)}</strong></span>
+                      </span>
+                      <span className="carte-parti__voir"><span>Voir la présentation</span> <Icon name="chevron-right" size={16} /></span>
                     </span>
-                    <span className="carte-parti__voir">Voir la présentation <Icon name="chevron-right" size={14} /></span>
                   </Link>
                 </li>
               );
@@ -755,17 +842,17 @@ export function Parti() {
       <div className="mise-en-page-laterale">
         <BarreComprendre actif="partis" />
         <div className="parti__principal">
-          <header className="carte carte-pad parti__entete">
-            <span className="carte-parti__logo carte-parti__logo--grand"><img src={PARTIS[p.id].logo} alt={`Logo ${p.nom}`} /></span>
-            <div>
-              <p className="surtitre">Parti politique · Présentation</p>
-              <h1 className="titre-page">{p.nom}</h1>
+          <header className="carte parti__entete">
+            <div className="parti__logo" style={{ background: PARTIS[p.id].logoFond }}><img src={PARTIS[p.id].logo} alt={`Logo ${p.nom}`} /></div>
+            <div className="parti__identite">
+              <p className="parti__type">Parti politique · Présentation</p>
+              <h1>{p.nom}</h1>
               <p>{p.positionnement}</p>
             </div>
             <dl className="parti__faits">
               <div><dt>Création</dt><dd>{p.creation}</dd></div>
               <div><dt>Nom actuel</dt><dd>{p.nomActuel}</dd></div>
-              <div><dt>Site officiel</dt><dd><a href={`https://${p.site}`} target="_blank" rel="noopener noreferrer">{p.site} <Icon name="external-link" size={14} /></a></dd></div>
+              <div><dt>Site officiel</dt><dd><a href={`https://${p.site}`} target="_blank" rel="noopener noreferrer"><span>{p.site}</span> <Icon name="external-link" size={16} /></a></dd></div>
             </dl>
           </header>
           <section aria-labelledby="h-propose">
@@ -773,8 +860,8 @@ export function Parti() {
             <p className="section-intro">Quatre propositions phares, présentées sans commentaire.</p>
             <ul className="grille-phares">
               {p.propositions.map((x) => (
-                <li key={x.theme} className="carte carte-pad">
-                  <p className="surtitre">{x.theme}</p>
+                <li key={x.theme} className="carte">
+                  <p className="grille-phares__theme"><span><Icon name={ICONES_THEMES[x.theme] ?? 'file-text'} size={20} /></span>{x.theme}</p>
                   <p>{x.texte}</p>
                 </li>
               ))}
@@ -782,14 +869,14 @@ export function Parti() {
           </section>
           <section aria-labelledby="h-candidature">
             <h2 className="titre-section" id="h-candidature">Sa candidature pour 2027</h2>
-            <div className="carte carte-pad parti__candidat">
-              <Portrait src={c.photo} taille={72} className="arche" />
+            <div className="carte parti__candidat">
+              <img src={c.photo} alt="" width={132} height={146} loading="lazy" className="parti__photo" />
               <div>
-                <p className="surtitre">{libelleCandidat(c)} 2027</p>
+                <p>{libelleCandidat(c)} 2027</p>
                 <strong>{nomComplet(c)}</strong>
                 <p>{c.age} ans · {c.fonction}</p>
               </div>
-              <Bouton variante="tonal" icone="scale" to={`/candidats/${c.id}`}>Comparer ses propositions</Bouton>
+              <Bouton variante="clair" iconeFin="chevron-right" to={`/candidats/${c.id}`}>Comparer ses propositions</Bouton>
             </div>
           </section>
           <p className="note-tirage"><Icon name="scale" size={16} /> Même structure et même longueur pour chaque parti. VoxPop ne note pas, ne classe pas et ne recommande aucun parti : à toi de te faire ton avis.</p>

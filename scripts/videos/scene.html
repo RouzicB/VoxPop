@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>VoxPop, rendu des vidéos</title>
+<style>
+  @font-face { font-family: Jost; font-weight: 500; src: url(../../node_modules/@fontsource/jost/files/jost-latin-500-normal.woff2); }
+  @font-face { font-family: Jost; font-weight: 700; src: url(../../node_modules/@fontsource/jost/files/jost-latin-700-normal.woff2); }
+  @font-face { font-family: Modak; src: url(../../node_modules/@fontsource/modak/files/modak-latin-400-normal.woff2); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #1e1613; overflow: hidden; font-family: Jost, sans-serif; font-weight: 700; }
+  #film { position: relative; overflow: hidden; }
+  .scene { position: absolute; inset: 0; overflow: hidden; }
+  .deco { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* The site draws its subtitles and controls over the lower part: nothing is written there. */
+  .zone { position: absolute; display: flex; align-items: center; justify-content: center; }
+  .paysage .zone { left: 80px; right: 80px; top: 48px; height: 470px; gap: 56px; }
+  /* Phones are taller than 9:16: the site crops up to 65px on each side */
+  .portrait .zone { left: 72px; right: 72px; top: 140px; height: 590px; gap: 40px; flex-direction: column; }
+  .texte { font-size: 62px; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+  .portrait .texte { font-size: 58px; text-align: center; }
+  .disque { position: relative; flex: none; display: grid; place-items: center; width: 340px; height: 340px; border-radius: 50%; }
+  .portrait .disque { width: 320px; height: 320px; }
+  .paysage .disque + .texte { max-width: 640px; }
+  .colonne { flex-direction: column; }
+  .paysage .zone.colonne { gap: 12px; }
+  .portrait .zone.colonne { gap: 16px; }
+  .nombre { font-size: 250px; line-height: 0.95; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .portrait .nombre { font-size: 210px; }
+  .nombre + .texte { font-size: 52px; text-align: center; }
+  .liste { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .liste li { display: flex; align-items: center; gap: 24px; padding: 16px 40px 16px 16px; border-radius: 60px; font-size: 48px; line-height: 1.1; list-style: none; }
+  .portrait .liste li { font-size: 44px; }
+  .liste ul { padding: 0; }
+  .puce { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 50%; }
+  .duel { display: flex; flex: 1; gap: 40px; align-self: stretch; }
+  .portrait .duel { flex-direction: column; gap: 24px; }
+  .volet { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 28px; border-radius: 40px; font-size: 44px; line-height: 1.12; text-align: center; text-wrap: balance; }
+  .portrait .volet { flex-direction: row; justify-content: flex-start; text-align: left; font-size: 42px; padding: 28px 32px; }
+  .volet .rond { display: grid; place-items: center; flex: none; width: 170px; height: 170px; border-radius: 50%; }
+  .portrait .volet .rond { width: 150px; height: 150px; }
+  .numero { position: absolute; left: -22px; top: -22px; display: grid; place-items: center; width: 128px; height: 128px; border-radius: 50%; font-size: 84px; line-height: 1; }
+  .barres { align-self: center; width: 100%; display: flex; flex-direction: column; gap: 30px; }
+  .barre { display: grid; grid-template-columns: 240px 1fr; align-items: center; gap: 24px; font-size: 44px; }
+  .portrait .barre { grid-template-columns: 1fr; gap: 6px; }
+  .piste { position: relative; height: 84px; }
+  .remplie { height: 100%; border-radius: 0 42px 42px 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 28px; white-space: nowrap; }
+  .cadre { position: relative; flex: none; overflow: hidden; }
+  .paysage .cadre { width: 520px; height: 430px; border-radius: 260px 260px 32px 32px; }
+  .portrait .cadre { width: 420px; height: 330px; border-radius: 210px 210px 28px 28px; }
+  .cadre img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .titre { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; flex: 1; }
+  .portrait .titre { flex: none; align-items: center; }
+  .titre h1 { font-size: 74px; line-height: 1.05; letter-spacing: -0.015em; text-wrap: balance; }
+  .portrait .titre h1 { font-size: 66px; text-align: center; }
+  .etiquette { padding: 8px 24px; border-radius: 40px; font-size: 28px; }
+  .marque { font-family: Modak; font-weight: 400; font-size: 150px; line-height: 0.9; }
+  .portrait .marque { font-size: 130px; }
+  .sources { font-weight: 500; font-size: 34px; line-height: 1.3; text-align: center; max-width: 900px; text-wrap: balance; }
+</style>
+<div id="film"></div>
+<script type="module">
+  import { ICONS } from './icones.js';
+
+  const C = { fond: '#f7f1e6', lin: '#f3ebdd', choco: '#3a2620', terra: '#c65a3a', orange: '#e2793a', mout: '#e0a630', rose: '#e9b7a2', sauge: '#9ba88a', petrole: '#2f5f73', creme: '#fffbf5' };
+  // fond, texte, disque, second shape, third shape
+  const JEUX = [
+    { f: C.fond, t: C.choco, a: C.mout, b: C.petrole, c: C.terra },
+    { f: C.petrole, t: C.creme, a: C.rose, b: C.mout, c: C.orange },
+    { f: C.mout, t: C.choco, a: C.fond, b: C.terra, c: C.petrole },
+    { f: C.choco, t: C.creme, a: C.mout, b: C.terra, c: C.petrole },
+    { f: C.rose, t: C.choco, a: C.fond, b: C.petrole, c: C.terra },
+    { f: C.sauge, t: C.choco, a: C.fond, b: C.petrole, c: C.mout },
+  ];
+  const clair = (c) => ![C.choco, C.petrole, C.terra].includes(c);
+  const surCouleur = (c) => (clair(c) ? C.choco : C.creme);
+
+  const borne = (x) => Math.max(0, Math.min(1, x));
+  const sortie = (p) => 1 - (1 - p) ** 3;
+  const rebond = (p) => 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2;
+  const el = (balise, classe, style, contenu) => {
+    const e = document.createElement(balise);
+    if (classe) e.className = classe;
+    if (style) Object.assign(e.style, style);
+    if (Array.isArray(contenu)) e.append(...contenu.filter(Boolean));
+    else if (contenu !== undefined) e.textContent = contenu;
+    return e;
+  };
+
+  /** Same drawing rules as src/components/icons/Icon.tsx. */
+  function icone(nom, taille, trait, remplissage) {
+    const [defaut, d, spec] = ICONS[nom];
+    const parts = d.split(/(?=M)/);
+    const f = (spec ?? []).map((s) => (typeof s === 'number' ? parts[s] : s)).join('');
+    const boite = el('span', '', { display: 'grid' });
+    boite.innerHTML = `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">${f ? `<path d="${f}" fill="${remplissage ?? defaut}"/>` : ''}<path d="${d}" stroke="${trait}" stroke-width="1.5"/></svg>`;
+    return boite;
+  }
+
+  let film, W, H, portrait, scenes, anims, duree;
+
+  const anime = (e, t0, d, f) => { anims.push({ t0, d, f: (p, t) => f(e, p, t) }); return e; };
+  const pop = (e, t0) => anime(e, t0, 0.55, (x, p) => { x.style.transform = `scale(${p ? rebond(p) : 0})`; });
+  const monte = (e, t0) => anime(e, t0, 0.5, (x, p) => { x.style.opacity = p; x.style.transform = `translateY(${(1 - sortie(p)) * 36}px)`; });
+  const flotte = (e, t0) => anime(e, t0, 1, (x, _, t) => { x.style.transform = `translateY(${Math.sin((t - t0) * 1.6) * 6}px)`; });
+
+  /* ---- Backgrounds taken from the VoxPop patterns: waves and sun, concentric arcs, row of discs ---- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const forme = (svg, nom, attrs) => { const e = document.createElementNS(NS, nom); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.append(e); return e; };
+
+  function decor(genre, j, t0) {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'deco');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const bas = portrait ? 800 : 545; // top of the free area under the text
+    if (genre === 0) {
+      const r = portrait ? 160 : 150;
+      const x = portrait ? W * 0.68 : W * 0.8;
+      const soleil = forme(svg, 'circle', { cx: x, r, fill: j.b });
+      anime(soleil, t0, 1.2, (e, p) => e.setAttribute('cy', bas + (portrait ? 150 : 90) + (1 - sortie(p)) * 260));
+      const n = portrait ? 11 : 6, pas = portrait ? 44 : 32;
+      for (let i = 0; i < n; i++) {
+        const onde = forme(svg, 'path', { fill: 'none', stroke: j.t, 'stroke-width': portrait ? 15 : 12 });
+        const amp = Math.max(4, 20 - i * 2.4);
+        anime(onde, t0, 1, (e, _, t) => {
+          let d = '';
+          for (let k = 0; k <= 32; k++) d += `${k ? 'L' : 'M'}${(k * W) / 32} ${(bas + 24 + i * pas + Math.sin((k / 32) * Math.PI * (portrait ? 4 : 6) + t * 0.7 + i * 0.12) * amp).toFixed(1)}`;
+          e.setAttribute('d', d);
+        });
+      }
+    } else if (genre === 1) {
+      for (const [x, y, c, s] of [[0, H, j.b, 1], [W, portrait ? 60 : 0, j.c, 0.72]]) {
+        for (let i = 1; i <= 7; i++) {
+          const a = forme(svg, 'circle', { cx: x, cy: y, fill: 'none', stroke: c, 'stroke-width': 12 });
+          anime(a, t0 + i * 0.05, 0.8, (e, p, t) => e.setAttribute('r', Math.max(0, i * 34 * s * sortie(p) + Math.sin(t * 1.1 + i * 0.5) * 3)));
+        }
+      }
+    } else {
+      const r = portrait ? 60 : 53;
+      const n = Math.ceil(W / (r * 2)) + 1;
+      const couleurs = [j.b, j.a, j.c, j.t];
+      for (let rang = 0; rang < (portrait ? 3 : 1); rang++) {
+        for (let i = 0; i < n; i++) {
+          const c = couleurs[(i + rang * 2) % 4], c2 = couleurs[(i + rang * 2 + 1) % 4];
+          const g = forme(svg, 'g', {});
+          const cx = i * r * 2 + r / 2, cy = H - r - (portrait ? 90 : 34) - rang * r * 2;
+          forme(g, 'path', { d: `M${-r} 0a${r} ${r} 0 0 1 ${2 * r} 0Z`, fill: c });
+          forme(g, 'path', { d: `M${-r} 0a${r} ${r} 0 0 0 ${2 * r} 0Z`, fill: i % 3 ? c : c2 });
+          const depart = t0 + 0.1 + (i + rang) * 0.04;
+          anime(g, depart, 0.5, (e, p, t) => e.setAttribute('transform', `translate(${cx} ${cy}) scale(${p ? rebond(p).toFixed(3) : 0}) rotate(${(Math.max(0, t - depart) * (i % 2 ? 14 : -14)).toFixed(1)})`));
+        }
+      }
+    }
+    return svg;
+  }
+
+  /* ---- One function per kind of visual ---- */
+  const grandDisque = (nom, j, t0) => {
+    const d = el('div', 'disque', { background: j.a }, [flotte(icone(nom, 200, surCouleur(j.a), j.a === C.mout ? C.terra : undefined), t0)]);
+    return d;
+  };
+
+  const VISUELS = {
+    titre(s, j, t0, film) {
+      const im = el('img'); im.src = film.photo;
+      anime(im, t0, 6, (e, p) => { e.style.transform = `scale(${1.14 - 0.14 * p})`; });
+      const cadre = pop(el('div', 'cadre', { background: j.a }, [im]), t0 + 0.05);
+      const etiquette = monte(el('span', 'etiquette', { background: j.b, color: surCouleur(j.b) }, film.tag), t0 + 0.15);
+      const h1 = monte(el('h1', '', null, film.titre), t0 + 0.25);
+      if (film.titre.length > 34) h1.style.fontSize = portrait ? '56px' : '62px';
+      const bloc = el('div', 'titre', null, [etiquette, h1]);
+      return el('div', 'zone', null, portrait ? [cadre, bloc] : [bloc, cadre]);
+    },
+    ico: (s, j, t0) => el('div', 'zone', null, [pop(grandDisque(s.i, j, t0), t0 + 0.15), monte(el('p', 'texte', null, s.t), t0 + 0.4)]),
+    etape(s, j, t0) {
+      const d = grandDisque(s.i, j, t0);
+      d.append(pop(el('span', 'numero', { background: j.b, color: surCouleur(j.b) }, String(s.n)), t0 + 0.4));
+      return el('div', 'zone', null, [pop(d, t0 + 0.15), monte(el('p', 'texte', null, s.t), t0 + 0.4)]);
+    },
+    num(s, j, t0) {
+      const n = pop(el('p', 'nombre', null, s.n), t0 + 0.15);
+      const max = portrait ? 5 : 8;
+      if (s.n.length > max - 1) n.style.fontSize = portrait ? '150px' : '210px';
+      return el('div', 'zone colonne', null, [n, monte(el('p', 'texte', null, s.t), t0 + 0.45)]);
+    },
+    liste(s, j, t0, _, d) {
+      const pas = Math.min(1.6, (d * 0.62) / s.l.length);
+      const fonds = [j.a, j.b, j.c, j.a];
+      return el('div', 'zone', null, [el('ul', 'liste', { padding: 0 }, s.l.map((x, i) => {
+        const c = fonds[i % 4];
+        const puce = el('span', 'puce', { background: surCouleur(c), color: c }, [icone('check', 40, c)]);
+        return anime(el('li', '', { background: c, color: surCouleur(c) }, [puce, x]), t0 + 0.35 + i * pas, 0.5, (e, p) => { e.style.opacity = Math.min(1, p * 2); e.style.transform = `translateX(${(1 - sortie(p)) * -90}px)`; });
+      }))]);
+    },
+    duel(s, j, t0, _, d) {
+      const volet = ([nom, texte], c, quand) => pop(el('div', 'volet', { background: c, color: surCouleur(c) }, [
+        el('span', 'rond', { background: surCouleur(c) }, [icone(nom, 104, clair(c) ? C.creme : C.choco, clair(c) ? C.terra : undefined)]), el('span', '', null, texte)]), quand);
+      return el('div', 'zone', null, [el('div', 'duel', null, [volet(s.a, j.a, t0 + 0.25), volet(s.b, j.b, t0 + Math.max(0.7, d * 0.4))])]);
+    },
+    barres(s, j, t0) {
+      const cs = [j.b, j.c, j.a];
+      return el('div', 'zone', null, [el('div', 'barres', null, s.l.map(([nom, pct, valeur], i) => {
+        const r = el('div', 'remplie', { background: cs[i % 3], color: surCouleur(cs[i % 3]) }, [el('span', '', null, valeur)]);
+        anime(r, t0 + 0.4 + i * 0.5, 0.9, (e, p) => { e.style.width = `${Math.max(p ? 14 : 0, pct * sortie(p))}%`; e.style.opacity = p ? 1 : 0; });
+        return el('div', 'barre', null, [monte(el('span', '', null, nom), t0 + 0.3 + i * 0.5), el('div', 'piste', null, [r])]);
+      }))]);
+    },
+    photo(s, j, t0) {
+      const im = el('img'); im.src = s.src;
+      anime(im, t0, 9, (e, p) => { e.style.transform = `scale(${1 + 0.12 * p})`; });
+      return el('div', 'zone', null, [pop(el('div', 'cadre', { background: j.a }, [im]), t0 + 0.15), monte(el('p', 'texte', null, s.t), t0 + 0.4)]);
+    },
+    fin: (s, j, t0, film) => el('div', 'zone colonne', { gap: '28px' }, [
+      pop(el('p', 'marque', { color: j.a }, 'voxpop'), t0 + 0.1),
+      monte(el('p', 'sources', null, `Sources : ${film.sources}`), t0 + 0.35),
+    ]),
+  };
+
+  window.preparer = async (donnees) => {
+    film = donnees;
+    portrait = film.format === 'portrait';
+    [W, H] = portrait ? [720, 1280] : [1280, 720];
+    anims = [];
+    duree = film.duree;
+    const racine = document.getElementById('film');
+    racine.className = film.format;
+    Object.assign(racine.style, { width: `${W}px`, height: `${H}px` });
+    racine.replaceChildren();
+    scenes = film.scenes.map((s, i) => {
+      const fin = film.scenes[i + 1]?.debut ?? duree;
+      // Never the same background twice in a row; the last scene is always the dark one.
+      const libres = s.v === 'fin' ? 3 : [0, 1, 2, 4, 5][(film.graine + i) % 5];
+      const j = JEUX[libres];
+      const boite = el('div', 'scene', { background: j.f, color: j.t });
+      const genre = s.v === 'titre' ? 0 : s.v === 'fin' ? 2 : (film.graine + i * 2) % 3;
+      boite.append(decor(genre, j, s.debut), VISUELS[s.v](s, j, s.debut, film, fin - s.debut));
+      racine.append(boite);
+      return { boite, debut: s.debut, fin, coin: [[0, 100], [100, 0], [100, 100], [0, 0]][i % 4] };
+    });
+    await document.fonts.load('700 40px Jost'); await document.fonts.load('500 40px Jost'); await document.fonts.load('40px Modak');
+    await Promise.all([...document.images].map((i) => i.decode()));
+    // Text that leaves its area would be cut or hidden by the subtitles: reported by rendu.mjs
+    window.dessiner(1e6, true);
+    return scenes.flatMap(({ boite }, i) => {
+      const z = boite.querySelector('.zone'), rz = z.getBoundingClientRect();
+      return [...z.querySelectorAll('*')].filter((e) => !e.closest('svg, .cadre, .numero')).filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width && (r.left < rz.left - 14 || r.right > rz.right + 14 || r.top < rz.top - 14 || r.bottom > rz.bottom + 14);
+      }).slice(0, 1).map((e) => `scène ${i} : ${e.className || e.tagName} « ${e.textContent.slice(0, 40)} »`);
+    });
+  };
+
+  window.dessiner = (t, tout = false) => {
+    for (const s of scenes) {
+      const visible = tout || (t >= s.debut && t < s.fin + 0.6);
+      s.boite.style.display = visible ? '' : 'none';
+      const p = sortie(borne((t - s.debut) / 0.6));
+      s.boite.style.clipPath = s.debut > 0 && p < 1 ? `circle(${p * 150}% at ${s.coin[0]}% ${s.coin[1]}%)` : '';
+    }
+    for (const a of anims) a.f(borne((t - a.t0) / a.d), t);
+  };
+  window.pret = true;
+</script>
+</html>

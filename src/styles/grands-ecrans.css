@@ -1,0 +1,98 @@
+/* Large screens (beyond 1440 px). Loaded last: it only widens what the other files define.
+   - 1441 px and up: the content grows slowly with the window, up to 1600 px, and leaves air on the sides;
+   - 1700 px and up: grids that have enough items get more columns, side columns get a little wider;
+   - 2400 px and up: text and controls sized in rem grow slightly. */
+
+@media (min-width: 1441px) {
+  :root {
+    /* 1200 px at 1440, 1368 at 1920, 1592 at 2560 */
+    --contenu-max: min(1200px + (100vw - 1440px) * 0.35, 1600px);
+  }
+
+  .bandeau {
+    grid-template-columns: 1fr 37%;
+  }
+  .bandeau--etroit {
+    grid-template-columns: 1fr 32%;
+  }
+
+  .direct-une {
+    grid-template-columns: 64% 1fr;
+  }
+
+  .auth {
+    grid-template-columns: 1fr minmax(480px, 40%);
+  }
+
+  /* Player kept fully visible under the header, whatever the width of the column */
+  .lecteur {
+    max-height: min(calc(100vh - 240px), 720px);
+    min-height: 420px;
+    width: 100%;
+  }
+}
+
+@media (min-width: 1700px) {
+  .mise-en-page-laterale {
+    grid-template-columns: 300px 1fr;
+    gap: 36px;
+  }
+  .mise-en-page-2col,
+  .decryptage .mise-en-page-2col,
+  .direct__grille,
+  .verifier__bas,
+  .vote-loi__haut {
+    grid-template-columns: 1fr 400px;
+    gap: 36px;
+  }
+  .accueil__colonnes {
+    grid-template-columns: 1fr 420px;
+  }
+  .verifie-semaine {
+    flex: 1;
+  }
+  .glossaire__grille {
+    grid-template-columns: 36px 1fr 340px;
+  }
+  .grille-partis,
+  .grille-videos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .compte .mise-en-page-laterale {
+    grid-template-columns: 300px minmax(0, 760px);
+  }
+  .page--etroite {
+    max-width: calc(880px + 48px);
+  }
+  .hemicycle {
+    max-width: 920px;
+  }
+  .comparatif__entete .titre-page {
+    max-width: 960px;
+  }
+}
+
+@media (min-width: 2400px) {
+  :root {
+    font-size: 106.25%;
+  }
+  :root[data-texte='agrandi'] {
+    font-size: 131.25%;
+  }
+  .mise-en-page-laterale {
+    grid-template-columns: 320px 1fr;
+  }
+  .mise-en-page-2col,
+  .decryptage .mise-en-page-2col,
+  .direct__grille,
+  .verifier__bas,
+  .vote-loi__haut {
+    grid-template-columns: 1fr 440px;
+  }
+  .accueil__colonnes {
+    grid-template-columns: 1fr 480px;
+  }
+  .page--etroite {
+    max-width: calc(920px + 48px);
+  }
+}

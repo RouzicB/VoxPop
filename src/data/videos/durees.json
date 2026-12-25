@@ -1,0 +1,41 @@
+{
+  "decryptages": {
+    "bases-du-scrutin": 36,
+    "qui-peut-se-presenter": 38,
+    "second-tour": 35,
+    "vote-blanc": 30,
+    "procuration": 43,
+    "conseil-constitutionnel": 26,
+    "lire-les-resultats": 38,
+    "apres-election": 33,
+    "qui-fait-quoi": 35,
+    "naissance-loi": 35,
+    "role-senat": 37,
+    "president-premier-ministre": 31,
+    "cohabitation": 33,
+    "union-europeenne": 31,
+    "inscription-listes": 34,
+    "jour-du-vote": 31,
+    "voter-etudiant": 36,
+    "lire-programme": 29,
+    "chiffre-ou-pas": 32,
+    "promesse-mesure": 30,
+    "comparer-sans-piege": 31,
+    "fausse-info": 31,
+    "verifier-image": 32,
+    "sondages": 31,
+    "financement-medias": 36,
+    "pourquoi-sources": 22
+  },
+  "shorts": {
+    "vote-blanc": 26,
+    "procuration": 26,
+    "depute-ou-senateur": 28,
+    "encadrement-loyers": 28,
+    "qui-peut-voter": 25,
+    "climat-programmes": 26,
+    "bourses": 30,
+    "parrainages": 25,
+    "qui-compte-les-voix": 32
+  }
+}

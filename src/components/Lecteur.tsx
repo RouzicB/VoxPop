@@ -1,14 +1,18 @@
 // UI/Lecteur vidéo. Nothing starts on its own (eco-design): playback begins on a tap.
 // Audio only, subtitles and quality follow the reading settings.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+// With `source`, a real file is played (décryptages). Without it (debates), playback is simulated.
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icons/Icon';
 import { useStore } from '../state/store';
 import { useUI } from '../state/ui';
 import { cx, horloge, nombre } from '../lib/utils';
+import { useFichierVideo } from '../lib/videos';
 import fondAudio from '../assets/motifs/lecteur-audio.svg';
 
 type Props = {
   titre: string;
+  /** Path of the files without extension, e.g. /videos/decryptages/second-tour */
+  source?: string;
   image?: string;
   duree: number;
   sousTitres: { t: number; texte: string }[] | string;
@@ -24,19 +28,46 @@ type Props = {
   vertical?: boolean;
 };
 
-export function Lecteur({ titre, image, duree, sousTitres, chapitres = [], debut = 0, direct, parle, onTemps, onLecture, temps, className, enTete, vertical }: Props) {
+export function Lecteur({ titre, source, image, duree, sousTitres, chapitres = [], debut = 0, direct, parle, onTemps, onLecture, temps, className, enTete, vertical }: Props) {
   const { prefs, setPref } = useStore();
   const { ouvrir } = useUI();
   const [t, setT] = useState(direct ? direct.horloge : debut);
   const [lecture, setLecture] = useState(false);
+  const [entame, setEntame] = useState(false); // the poster stays until the first tap
+  const [erreur, setErreur] = useState(false);
   const boite = useRef<HTMLDivElement>(null);
+  const media = useRef<HTMLVideoElement>(null);
+  const reprise = useRef<{ t: number; lecture: boolean } | null>(null);
+  const fichier = useFichierVideo(source, prefs);
+
+  const allerA = useCallback((x: number) => {
+    setT(x);
+    const m = media.current;
+    if (!m) return;
+    // Nothing is loaded before the first tap: keep the position for later
+    if (m.readyState) m.currentTime = x;
+    else reprise.current = { t: x, lecture: reprise.current?.lecture ?? false };
+  }, []);
 
   useEffect(() => {
-    if (temps !== undefined) setT(temps);
-  }, [temps]);
+    if (temps !== undefined) allerA(temps);
+  }, [temps, allerA]);
+
+  // Audio only or data saving turned on or off while watching: same position in the other file
+  const precedent = useRef(fichier);
+  useEffect(() => {
+    const m = media.current;
+    if (!m || precedent.current === fichier) return;
+    precedent.current = fichier;
+    if (!entame) return;
+    reprise.current = { t, lecture };
+    setErreur(false);
+    m.load();
+    if (lecture) m.play().catch(() => setLecture(false));
+  }, [fichier]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!lecture) return;
+    if (source || !lecture) return;
     const id = window.setInterval(() => {
       setT((x) => {
         if (!direct && x + 1 >= duree) {
@@ -47,15 +78,24 @@ export function Lecteur({ titre, image, duree, sousTitres, chapitres = [], debut
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [lecture, duree, direct]);
+  }, [source, lecture, duree, direct]);
 
   useEffect(() => { onTemps?.(t); }, [t, onTemps]);
   useEffect(() => { onLecture?.(lecture); }, [lecture, onLecture]);
 
   const st = typeof sousTitres === 'string' ? sousTitres : [...sousTitres].reverse().find((s) => s.t <= t)?.texte ?? sousTitres[0]?.texte;
-  const progres = direct ? 1 : t / duree;
+  const progres = direct ? 1 : Math.min(1, t / duree);
 
-  const basculer = () => setLecture((l) => !l);
+  const basculer = () => {
+    const m = media.current;
+    if (!m) return setLecture((l) => !l);
+    if (!m.paused) return m.pause();
+    setEntame(true);
+    setErreur(false);
+    if (m.error) m.load();
+    if (m.readyState && t >= duree) m.currentTime = 0;
+    m.play().catch((e: DOMException) => { if (e.name !== 'AbortError') setErreur(true); });
+  };
 
   return (
     <div
@@ -67,7 +107,28 @@ export function Lecteur({ titre, image, duree, sousTitres, chapitres = [], debut
       tabIndex={0}
       aria-label={`Lecteur : ${titre}`}
     >
-      {prefs.audioSeul ? (
+      {source && (
+        <video
+          ref={media}
+          className={cx('lecteur__video', (!entame || prefs.audioSeul) && 'lecteur__video--cachee')}
+          src={fichier}
+          preload={entame ? 'metadata' : 'none'}
+          playsInline
+          aria-hidden
+          tabIndex={-1}
+          onClick={basculer}
+          onPlay={() => setLecture(true)}
+          onPause={() => setLecture(false)}
+          onEnded={() => { setLecture(false); setT(duree); }}
+          onError={() => { setLecture(false); setErreur(true); }}
+          onLoadedMetadata={(e) => {
+            if (reprise.current) e.currentTarget.currentTime = reprise.current.t;
+            reprise.current = null;
+          }}
+          onTimeUpdate={(e) => { if (!reprise.current) setT(e.currentTarget.currentTime); }}
+        />
+      )}
+      {source && entame && !prefs.audioSeul ? null : prefs.audioSeul ? (
         <div className="lecteur__audio">
           <img src={fondAudio.src} alt="" aria-hidden />
           <div className="lecteur__audio-txt">
@@ -80,7 +141,7 @@ export function Lecteur({ titre, image, duree, sousTitres, chapitres = [], debut
       ) : (
         <div className="lecteur__image lecteur__image--damier" />
       )}
-      <div className="lecteur__voile" aria-hidden />
+      <div className={cx('lecteur__voile', source && entame && !prefs.audioSeul && 'lecteur__voile--film')} aria-hidden />
 
       {enTete && <div className="lecteur__entete">{enTete}</div>}
       {direct && !enTete && (
@@ -94,7 +155,9 @@ export function Lecteur({ titre, image, duree, sousTitres, chapitres = [], debut
         <Icon name={lecture ? 'pause' : 'play'} size={vertical ? 26 : 22} color="#fffbf5" fill={lecture ? 'none' : '#fffbf5'} />
       </button>
 
-      {prefs.sousTitres && st && (
+      {erreur ? (
+        <p className="lecteur__st" role="alert">La vidéo n’a pas pu être chargée. Vérifie ta connexion, puis réessaie.</p>
+      ) : prefs.sousTitres && st && (!source || entame) && (
         <p className="lecteur__st" aria-live="off">{st}</p>
       )}
 
@@ -103,7 +166,7 @@ export function Lecteur({ titre, image, duree, sousTitres, chapitres = [], debut
           <span className="lecteur__temps">
             {direct ? `En direct · ${horloge(t)}` : `${horloge(t)} / ${horloge(duree)}`}
           </span>
-          {prefs.qualite === 'economie' && !prefs.audioSeul && <span className="lecteur__qualite">480p · économie de données</span>}
+          {(source ? fichier?.endsWith('-480.mp4') : prefs.qualite === 'economie' && !prefs.audioSeul) && <span className="lecteur__qualite">480p · économie de données</span>}
           <span className="lecteur__ctrl">
             <button type="button" onClick={() => setPref('sousTitres', !prefs.sousTitres)} aria-pressed={prefs.sousTitres} aria-label="Sous-titres">
               <Icon name="captions" size={20} color="#fffbf5" fill={prefs.sousTitres ? 'var(--palette-moutarde)' : 'none'} />
@@ -128,12 +191,12 @@ export function Lecteur({ titre, image, duree, sousTitres, chapitres = [], debut
           onClick={(e) => {
             if (direct) return;
             const r = e.currentTarget.getBoundingClientRect();
-            setT(Math.round(((e.clientX - r.left) / r.width) * duree));
+            allerA(Math.round(((e.clientX - r.left) / r.width) * duree));
           }}
           onKeyDown={(e) => {
             if (direct) return;
-            if (e.key === 'ArrowRight') setT((x) => Math.min(duree, x + 5));
-            if (e.key === 'ArrowLeft') setT((x) => Math.max(0, x - 5));
+            if (e.key === 'ArrowRight') allerA(Math.min(duree, t + 5));
+            if (e.key === 'ArrowLeft') allerA(Math.max(0, t - 5));
           }}
         >
           <span className="lecteur__rempli" style={{ width: `${progres * 100}%` }} />

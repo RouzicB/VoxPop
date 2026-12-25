@@ -84,6 +84,8 @@ export function Lois() {
   );
 }
 
+const TEINTES_BREF = ['moutarde', 'petrole', 'sauge'] as const;
+
 function LigneLoi({ l }: { l: Loi }) {
   const adopte = estAdopte(l.total);
   const tot = TOTAL_SIEGES;
@@ -94,7 +96,11 @@ function LigneLoi({ l }: { l: Loi }) {
         <span className="ligne-loi__corps">
           <span className="ligne-loi__meta"><span className="etiquette">{l.theme}</span> {l.type} · Scrutin public n° {l.numero}</span>
           <strong>{l.titre}</strong>
-          <span className="ligne-loi__resume">{l.resume}</span>
+          <span className="ligne-loi__bref">
+            {l.enBref.map((b, i) => (
+              <span key={b.titre}><span className={`ligne-loi__picto teinte-${TEINTES_BREF[i]}`}><Icon name={b.icone} size={18} /></span>{b.titre}</span>
+            ))}
+          </span>
         </span>
         <span className="ligne-loi__resultat">
           <span className="ligne-loi__verdict">
@@ -185,24 +191,35 @@ export function VoteLoi() {
           </div>
           <h1 className="titre-page">{l.titre}</h1>
           <p className="vote-loi__date">Vote du {l.date}, {TOTAL_SIEGES} sénateurs et sénatrices</p>
-          <p className="vote-loi__resume">{l.resume} Voici le vote de chaque groupe, siège par siège.</p>
+          <p className="vote-loi__resume">{l.resume}</p>
+          <ul className="en-bref" aria-label={adopte ? 'Ce que le texte prévoit' : 'Ce que le texte prévoyait'}>
+            {l.enBref.map((b, i) => (
+              <li key={b.titre} className="carte">
+                <span className={`en-bref__picto teinte-${TEINTES_BREF[i]}`}><Icon name={b.icone} size={34} /></span>
+                <span className="en-bref__txt">
+                  <span className="en-bref__label">{i === 2 ? 'Pour qui ?' : adopte ? 'Ce qui est prévu' : 'Ce qui était prévu'}</span>
+                  <strong>{b.titre}</strong>
+                  <span>{b.texte}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
         <section className="resultat" aria-label="Résultat du vote">
           <p className="surtitre">Résultat du vote</p>
-          <p className="resultat__verdict">{adopte ? 'Adopté' : 'Rejeté'}</p>
-          <dl className="resultat__chiffres">
-            {CHOIX.map((c) => (
-              <div key={c}>
-                <dt><i style={{ background: COULEURS_VOTE[c] }} />{c === 'pour' ? 'Pour' : c === 'contre' ? 'Contre' : c === 'abstention' ? 'Abstentions' : 'Sans vote'}</dt>
-                <dd>{l.total[c]}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="resultat__barre">
-            <Barre r={l.total} total={TOTAL_SIEGES} />
-            <span className="resultat__seuil" style={{ left: `${(majorite(l.total) / TOTAL_SIEGES) * 100}%` }} />
+          <p className="resultat__verdict"><Icon name={adopte ? 'circle-check' : 'circle-x'} size={40} color="#fffcf7" fill={adopte ? 'var(--palette-petrole)' : 'var(--palette-terracotta)'} /> {adopte ? 'Adopté' : 'Rejeté'}</p>
+          <div className="duel-vote">
+            <p className="duel-vote__noms" aria-hidden><span>Pour</span><span>Contre</span></p>
+            <p className="duel-vote__barre">
+              <span style={{ width: `${(l.total.pour / exprimes(l.total)) * 100}%` }}><span className="sr-only">Pour : </span>{l.total.pour}</span>
+              <span><span className="sr-only">Contre : </span>{l.total.contre}</span>
+            </p>
+            <p className="duel-vote__seuil"><span aria-hidden />Il fallait {majorite(l.total)} voix pour</p>
           </div>
-          <p className="resultat__note">Majorité absolue : {majorite(l.total)} voix sur {exprimes(l.total)} suffrages exprimés</p>
+          <ul className="resultat__autres">
+            <li><i style={{ background: COULEURS_VOTE.abstention }} /><strong>{l.total.abstention}</strong> abstentions</li>
+            <li><i style={{ background: '#e4d8c5' }} /><strong>{l.total.sansVote}</strong> sans vote</li>
+          </ul>
         </section>
       </div>
 

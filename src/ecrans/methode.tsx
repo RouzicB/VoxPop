@@ -90,6 +90,14 @@ export function Methode() {
               </ul>
             </section>
           </div>
+          <section className="carte carte-pad encart-qui" id="voix">
+            <h2><Icon name="headphones" size={20} /> Les voix des vidéos</h2>
+            <p>
+              Ce sont des voix de synthèse, créées avec Qwen3-TTS. La voix d’homme est adaptée d’un enregistrement du corpus{' '}
+              <a href="https://openslr.org/146/" target="_blank" rel="noopener noreferrer">CML-TTS</a>, sous licence{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+            </p>
+          </section>
           <ul className="carte liste-liens liste-liens--pastilles">
             <li><Link href="/methode/charte"><span className="pastille teinte-petrole"><Icon name="scroll-text" size={20} /></span> Charte de modération <Icon name="chevron-right" size={18} /></Link></li>
             <li><Link href="/methode/accessibilite"><span className="pastille teinte-sauge"><Icon name="leaf" size={20} /></span> Accessibilité et éco-conception <Icon name="chevron-right" size={18} /></Link></li>

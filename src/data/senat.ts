@@ -1,4 +1,6 @@
 // Laws voted in the Senate (public ballots), group by group and seat by seat.
+import type { IconName } from '../components/icons/iconData';
+
 export type GroupeId = 'CRCE-K' | 'GEST' | 'SER' | 'RDSE' | 'RDPI' | 'UCI' | 'LIRT' | 'LR' | 'UNT' | 'NI';
 
 export type Groupe = {
@@ -44,6 +46,8 @@ export const LIBELLES_VOTE: Record<Choix, string> = {
 
 export type Repartition = Record<Choix, number>;
 
+export type Bref = { icone: IconName; titre: string; texte: string };
+
 export type Loi = {
   id: string;
   numero: number;
@@ -56,6 +60,8 @@ export type Loi = {
   date: string; // "mardi 8 décembre 2026"
   seance: string; // "Séance du 8 décembre"
   resume: string;
+  /** The same summary in pictures: two measures, then the people concerned. */
+  enBref: [Bref, Bref, Bref];
   total: Repartition;
   /** Vote of each group. When missing it is derived from the totals (see repartitionParGroupe). */
   groupes?: Partial<Record<GroupeId, Repartition>>;
@@ -68,6 +74,11 @@ export const LOIS: Loi[] = [
     id: 'logement-etudiant', numero: 112, type: 'Projet de loi', titre: 'Projet de loi pour le logement étudiant', theme: 'Logement',
     jour: '08', mois: 'déc', moisLong: 'Décembre 2026', date: 'mardi 8 décembre 2026', seance: 'Séance du 8 décembre',
     resume: 'Le texte plafonne les loyers des logements étudiants près des campus et crée un guichet unique pour les aides.',
+    enBref: [
+      { icone: 'logement', titre: 'Loyers plafonnés', texte: 'pour les logements étudiants près des campus' },
+      { icone: 'user-round', titre: 'Guichet unique', texte: 'un seul endroit pour toutes les aides' },
+      { icone: 'graduation-cap', titre: 'Étudiant·es', texte: 'surtout près des campus' },
+    ],
     total: { pour: 198, contre: 112, abstention: 24, sansVote: 14 }, penchant: 0.75,
     groupes: {
       'CRCE-K': { pour: 0, contre: 18, abstention: 0, sansVote: 0 },
@@ -86,30 +97,55 @@ export const LOIS: Loi[] = [
     id: 'centres-de-sante', numero: 108, type: 'Proposition de loi', titre: 'Proposition de loi sur les centres de santé de proximité', theme: 'Santé',
     jour: '03', mois: 'déc', moisLong: 'Décembre 2026', date: 'jeudi 3 décembre 2026', seance: 'Séance du 3 décembre',
     resume: 'Finance l’ouverture de centres de santé dans les communes sans médecin à moins de 30 minutes.',
+    enBref: [
+      { icone: 'heart-pulse', titre: 'Centres de santé', texte: 'le texte finance leur ouverture' },
+      { icone: 'clock', titre: '30 minutes', texte: 'sans médecin plus proche, une commune est concernée' },
+      { icone: 'map-pin', titre: 'Communes sans médecin', texte: 'et leurs habitant·es' },
+    ],
     total: { pour: 241, contre: 86, abstention: 11, sansVote: 10 }, penchant: 0.5,
   },
   {
     id: 'stages-alternance', numero: 104, type: 'Projet de loi', titre: 'Projet de loi sur les stages et l’alternance', theme: 'Emploi',
     jour: '26', mois: 'nov', moisLong: 'Novembre 2026', date: 'jeudi 26 novembre 2026', seance: 'Séance du 26 novembre',
     resume: 'Fixe une gratification dès le premier mois de stage et limite la durée des stages hors cursus.',
+    enBref: [
+      { icone: 'hand-coins', titre: 'Dès le 1er mois', texte: 'une gratification pour chaque stage' },
+      { icone: 'timer', titre: 'Durée limitée', texte: 'pour les stages hors cursus' },
+      { icone: 'graduation-cap', titre: 'Stagiaires', texte: 'et alternant·es' },
+    ],
     total: { pour: 141, contre: 172, abstention: 25, sansVote: 10 }, penchant: 0.25,
   },
   {
     id: 'renovation-energetique', numero: 99, type: 'Proposition de loi', titre: 'Proposition de loi sur la rénovation énergétique des logements', theme: 'Environnement',
     jour: '19', mois: 'nov', moisLong: 'Novembre 2026', date: 'jeudi 19 novembre 2026', seance: 'Séance du 19 novembre',
     resume: 'Avance le calendrier d’interdiction de location des logements les plus mal isolés.',
+    enBref: [
+      { icone: 'calendar', titre: 'Plus tôt', texte: 'le calendrier d’interdiction de location avance' },
+      { icone: 'logement', titre: 'Logements mal isolés', texte: 'les plus énergivores d’abord' },
+      { icone: 'users', titre: 'Locataires', texte: 'et propriétaires qui louent' },
+    ],
     total: { pour: 205, contre: 118, abstention: 16, sansVote: 9 }, penchant: 0.35,
   },
   {
     id: 'mineurs-en-ligne', numero: 95, type: 'Proposition de loi', titre: 'Proposition de loi sur la protection des mineurs en ligne', theme: 'Numérique',
     jour: '12', mois: 'nov', moisLong: 'Novembre 2026', date: 'jeudi 12 novembre 2026', seance: 'Séance du 12 novembre',
     resume: 'Impose une vérification de l’âge sur les réseaux sociaux et un contrôle parental activé par défaut.',
+    enBref: [
+      { icone: 'shield-check', titre: 'Âge vérifié', texte: 'pour accéder aux réseaux sociaux' },
+      { icone: 'lock', titre: 'Contrôle parental', texte: 'activé par défaut' },
+      { icone: 'smartphone', titre: 'Moins de 18 ans', texte: 'et leurs parents' },
+    ],
     total: { pour: 312, contre: 8, abstention: 20, sansVote: 8 }, penchant: 0.5,
   },
   {
     id: 'mobilites-rurales', numero: 91, type: 'Projet de loi', titre: 'Projet de loi sur les mobilités en zone rurale', theme: 'Transports',
     jour: '05', mois: 'nov', moisLong: 'Novembre 2026', date: 'jeudi 5 novembre 2026', seance: 'Séance du 5 novembre',
     resume: 'Crée un forfait transport régional pour les moins de 26 ans et finance des lignes de car à la demande.',
+    enBref: [
+      { icone: 'wallet', titre: 'Forfait régional', texte: 'de transport pour les moins de 26 ans' },
+      { icone: 'map', titre: 'Cars à la demande', texte: 'de nouvelles lignes financées' },
+      { icone: 'map-pin', titre: 'Zones rurales', texte: 'et leurs habitant·es' },
+    ],
     total: { pour: 120, contre: 190, abstention: 30, sansVote: 8 }, penchant: 0.15,
   },
 ];

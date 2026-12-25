@@ -150,7 +150,7 @@ function ReglagesLecture() {
         options={[
           { v: 'auto', label: 'Automatique · s’adapte à ta connexion' },
           { v: 'economie', label: 'Économie de données · 480p maximum' },
-          { v: 'haute', label: 'Haute · 1080p, consomme plus' },
+          { v: 'haute', label: 'Haute · 720p, consomme plus' },
         ]}
       />
       <p className="feuille__note">Ces choix s’appliquent à toutes les vidéos. Tu les retrouves dans Compte et préférences.</p>

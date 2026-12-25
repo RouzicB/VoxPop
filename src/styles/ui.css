@@ -1192,6 +1192,19 @@ a.sources:hover {
   object-fit: cover;
 }
 
+.lecteur__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.lecteur__video--cachee {
+  visibility: hidden;
+}
+
 .lecteur__image--damier {
   background: repeating-conic-gradient(var(--palette-sauge) 0 25%, var(--palette-chocolat) 0 50%) 0 0 / 64px 64px;
 }
@@ -1205,6 +1218,11 @@ a.sources:hover {
   justify-content: center;
   gap: 8px;
   font-family: var(--famille-titrage);
+}
+
+/* Above the play button */
+.lecteur__audio-badge:only-child {
+  margin-bottom: 120px;
 }
 
 .lecteur__audio-badge {
@@ -1227,6 +1245,11 @@ a.sources:hover {
   inset: 0;
   background: linear-gradient(180deg, rgb(30 22 19 / 30%) 0%, transparent 25%, transparent 55%, rgb(30 22 19 / 75%) 100%);
   pointer-events: none;
+}
+
+/* Over a film, only the controls need a darker background */
+.lecteur__voile--film {
+  background: linear-gradient(180deg, transparent 78%, rgb(30 22 19 / 80%) 100%);
 }
 
 .lecteur__entete {
@@ -1263,32 +1286,55 @@ a.sources:hover {
   transition: opacity 0.2s;
 }
 
+/* While playing, the button shows for a moment, then leaves the picture clear */
 .lecteur__centre--lecture {
   opacity: 0;
+  animation: bouton-lecture 1.4s;
 }
 
-.lecteur:hover .lecteur__centre--lecture,
-.lecteur__centre--lecture:focus-visible {
+@media (hover: hover) {
+  .lecteur:hover .lecteur__centre--lecture {
+    animation: bouton-lecture-survol 1.8s;
+  }
+}
+
+.lecteur .lecteur__centre--lecture:focus-visible {
   opacity: 1;
+  animation: none;
+}
+
+@keyframes bouton-lecture {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes bouton-lecture-survol {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 .lecteur__st {
   position: absolute;
   left: 50%;
-  bottom: 72px;
-  max-width: calc(100% - 32px);
-  padding: 6px 12px;
+  bottom: 62px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 4px 10px;
   border-radius: 8px;
   background: rgb(30 22 19 / 80%);
   font-weight: 600;
-  font-size: 0.9375rem;
-  line-height: 1.4;
+  font-size: 0.875rem;
+  line-height: 1.35;
   text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
   transform: translateX(-50%);
 }
 
 @media (min-width: 960px) {
   .lecteur__st {
+    max-width: calc(100% - 64px);
+    padding: 6px 12px;
     font-size: 1.125rem;
     bottom: 80px;
   }

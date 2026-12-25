@@ -1,6 +1,7 @@
 // "Comprendre": subjects, 90-second explainer videos ("décryptages") and shorts.
 // Subjects explain the rules, never the candidates' positions. Every video cites its sources.
 import type { IconName } from '../components/icons/iconData';
+import durees from './videos/durees.json';
 import imgSecondTour from '../assets/img/second-tour.webp';
 import imgDepute from '../assets/img/depute-senateur.webp';
 import imgVoteBlanc from '../assets/img/vote-blanc.webp';
@@ -13,22 +14,17 @@ import imgLogement from '../assets/img/logement.webp';
 import imgMairie from '../assets/img/mairie.webp';
 import imgProcEnLigne from '../assets/img/procuration-en-ligne.webp';
 
-export type Ligne = { t: number; texte: string };
-
 export type Video = {
   id: string;
   titre: string;
-  duree: number; // seconds
+  duree: number; // seconds, read from the video files
   /** Small uppercase tag shown on mobile cards (LES BASES, INSTITUTIONS…). */
   tag: string;
   image?: string;
   resume: string;
   points: [string, string, string];
-  transcription: Ligne[];
   sources: string;
   misAJour: string;
-  /** Subtitle shown over the player at the current moment. */
-  sousTitre: string;
 };
 
 export type SujetComprendre = {
@@ -46,133 +42,120 @@ export type SujetComprendre = {
   lien?: string;
 };
 
-const ligne = (duree: number, textes: string[]): Ligne[] =>
-  textes.map((texte, i) => ({ t: Math.round((duree * i) / textes.length / 5) * 5, texte }));
+const DUREES: Record<'decryptages' | 'shorts', Record<string, number>> = durees;
 
 function v(
-  id: string, titre: string, duree: number, tag: string, image: string | undefined,
-  resume: string, points: [string, string, string], sources: string, extra?: Partial<Video>,
+  id: string, titre: string, tag: string, image: string | undefined,
+  resume: string, points: [string, string, string], sources: string,
 ): Video {
   return {
-    id, titre, duree, tag, image, resume, points, sources,
+    id, titre, duree: DUREES.decryptages[id], tag, image, resume, points, sources,
     misAJour: '12 oct.',
-    sousTitre: points[0],
-    transcription: ligne(duree, [resume, ...points.map((p) => `${p}.`)]),
-    ...extra,
   };
 }
 
 export const VIDEOS: Video[] = [
-  v('bases-du-scrutin', 'Les bases du scrutin en une minute', 80, 'Les bases', imgQuiPeutVoter.src,
+  v('bases-du-scrutin', 'Les bases du scrutin en une minute', 'Les bases', imgQuiPeutVoter.src,
     'L’élection présidentielle désigne le ou la président·e pour cinq ans, au suffrage universel direct.',
     ['On vote pour une personne, pas pour une liste', 'Deux tours au maximum, à deux semaines d’écart', 'Tous les électeurs inscrits peuvent voter'],
     'Conseil constitutionnel, service-public.fr'),
-  v('qui-peut-se-presenter', 'Qui peut se présenter ?', 105, 'Les bases', imgDepute.src,
+  v('qui-peut-se-presenter', 'Qui peut se présenter ?', 'Les bases', imgDepute.src,
     'Pour être candidat·e, il faut remplir quatre conditions, vérifiées par le Conseil constitutionnel.',
     ['Être de nationalité française et avoir au moins 18 ans', 'Réunir 500 parrainages d’élus dans 30 départements', 'Déposer une déclaration de patrimoine'],
     'Conseil constitutionnel, Code électoral'),
-  v('second-tour', 'Le second tour, comment ça marche ?', 80, 'Les bases', imgSecondTour.src,
+  v('second-tour', 'Le second tour, comment ça marche ?', 'Les bases', imgSecondTour.src,
     'Si aucun candidat n’obtient plus de 50 % des voix exprimées au premier tour, les deux premiers s’affrontent deux semaines plus tard.',
     ['Plus de 50 % des voix exprimées pour gagner', 'Seuls les deux premiers restent', 'Le vote blanc n’entre pas dans les exprimés'],
-    'Conseil constitutionnel, service-public.fr',
-    {
-      sousTitre: 'Au second tour, seuls deux candidats restent en lice.',
-      transcription: [
-        { t: 0, texte: 'Le premier tour départage tous les candidats…' },
-        { t: 20, texte: 'Pour gagner dès le premier tour, il faut plus de la moitié des voix exprimées…' },
-        { t: 45, texte: 'Sinon, les deux premiers se qualifient pour le second tour…' },
-        { t: 65, texte: 'Les votes blancs sont comptés, mais pas dans les exprimés.' },
-      ],
-    }),
-  v('vote-blanc', 'Le vote blanc, ça compte ?', 58, 'Le jour du vote', imgVoteBlanc.src,
+    'Conseil constitutionnel, service-public.fr'),
+  v('vote-blanc', 'Le vote blanc, ça compte ?', 'Le jour du vote', imgVoteBlanc.src,
     'Les bulletins blancs sont comptés à part depuis 2014, mais ils ne servent pas à désigner le gagnant.',
     ['Un bulletin blanc est compté, mais pas dans les exprimés', 'Il ne peut pas annuler une élection', 'Le bulletin nul est encore autre chose'],
-    'Code électoral, service-public.fr', { sousTitre: 'Il est compté à part, mais pas dans les suffrages exprimés.' }),
-  v('procuration', 'Procuration : mode d’emploi', 70, 'Le jour du vote', imgProcuration.src,
+    'Code électoral, service-public.fr'),
+  v('procuration', 'Procuration : mode d’emploi', 'Le jour du vote', imgProcuration.src,
     'Tu ne peux pas aller voter ? Tu peux confier ton vote à une personne de confiance.',
     ['Fais ta demande sur maprocuration.gouv.fr', 'Valide-la au commissariat ou à la gendarmerie', 'La personne vote à ta place, dans ton bureau'],
     'service-public.fr, maprocuration.gouv.fr'),
-  v('conseil-constitutionnel', 'Le rôle du Conseil constitutionnel', 90, 'Après l’élection', imgSenat.src,
+  v('conseil-constitutionnel', 'Le rôle du Conseil constitutionnel', 'Après l’élection', imgSenat.src,
     'Le Conseil constitutionnel veille au bon déroulement de l’élection, du dépôt des candidatures aux résultats.',
     ['Il vérifie les parrainages et publie la liste des candidats', 'Il examine les réclamations', 'Il proclame les résultats officiels'],
     'Conseil constitutionnel'),
-  v('lire-les-resultats', 'Comment lire les résultats ?', 75, 'Le jour du vote', undefined,
+  v('lire-les-resultats', 'Comment lire les résultats ?', 'Le jour du vote', undefined,
     'Inscrits, votants, exprimés : les résultats se lisent en trois chiffres.',
     ['Les pourcentages se calculent sur les exprimés', 'L’abstention se calcule sur les inscrits', 'Les blancs et nuls sont publiés à part'],
     'ministère de l’Intérieur, Conseil constitutionnel'),
-  v('apres-election', 'Et après l’élection ?', 100, 'Après l’élection', imgMairie.src,
+  v('apres-election', 'Et après l’élection ?', 'Après l’élection', imgMairie.src,
     'Une fois élu·e, le ou la président·e prend ses fonctions, nomme un Premier ministre, puis viennent les législatives.',
     ['La passation de pouvoir a lieu dans les dix jours', 'Le Premier ministre forme le gouvernement', 'Les législatives donnent une majorité à l’Assemblée'],
     'vie-publique.fr, Constitution'),
-  v('qui-fait-quoi', 'Député, sénateur, ministre : qui fait quoi ?', 85, 'Institutions', imgDepute.src,
+  v('qui-fait-quoi', 'Député, sénateur, ministre : qui fait quoi ?', 'Institutions', imgDepute.src,
     'Le Parlement vote les lois, le gouvernement les applique : chacun son rôle.',
     ['Les député·es et sénateur·rices votent les lois', 'Les ministres dirigent chacun un domaine', 'Le Premier ministre coordonne le gouvernement'],
     'vie-publique.fr, assemblee-nationale.fr, senat.fr'),
-  v('naissance-loi', 'Comment naît une loi ?', 90, 'Institutions', imgSenat.src,
+  v('naissance-loi', 'Comment naît une loi ?', 'Institutions', imgSenat.src,
     'Une loi fait des allers-retours entre l’Assemblée nationale et le Sénat avant d’être adoptée.',
     ['Un projet vient du gouvernement, une proposition des parlementaires', 'Les deux chambres doivent voter le même texte', 'Le Président promulgue la loi'],
     'vie-publique.fr'),
-  v('role-senat', 'Le rôle du Sénat', 70, 'Institutions', imgSenat.src,
+  v('role-senat', 'Le rôle du Sénat', 'Institutions', imgSenat.src,
     'Le Sénat vote les lois avec l’Assemblée et représente les collectivités locales.',
     ['348 sénateur·rices élu·es pour six ans', 'Élu·es par des grands électeurs', 'L’Assemblée a le dernier mot en cas de désaccord'],
     'senat.fr'),
-  v('president-premier-ministre', 'Le Président et le Premier ministre', 80, 'Institutions', imgMairie.src,
+  v('president-premier-ministre', 'Le Président et le Premier ministre', 'Institutions', imgMairie.src,
     'Le ou la président·e fixe les grandes orientations, le Premier ministre dirige l’action du gouvernement.',
     ['Le Président nomme le Premier ministre', 'Le gouvernement répond devant l’Assemblée', 'Le Président peut dissoudre l’Assemblée'],
     'Constitution, vie-publique.fr'),
-  v('cohabitation', 'La cohabitation, c’est quoi ?', 55, 'Institutions', imgDepute.src,
+  v('cohabitation', 'La cohabitation, c’est quoi ?', 'Institutions', imgDepute.src,
     'Quand la majorité de l’Assemblée s’oppose au Président, le Premier ministre vient de cette majorité.',
     ['Trois cohabitations depuis 1958', 'Le Premier ministre gouverne avec sa majorité', 'Le Président garde ses pouvoirs propres'],
     'vie-publique.fr'),
-  v('union-europeenne', 'L’Union européenne et la France', 95, 'Institutions', imgClimat.src,
+  v('union-europeenne', 'L’Union européenne et la France', 'Institutions', imgClimat.src,
     'Une partie des règles qui s’appliquent en France est décidée au niveau européen.',
     ['Le Parlement européen est élu tous les cinq ans', 'Les États décident ensemble au Conseil', 'La Commission propose les textes'],
     'europa.eu, vie-publique.fr'),
-  v('inscription-listes', 'S’inscrire sur les listes électorales', 65, 'Voter en pratique', imgQuiPeutVoter.src,
+  v('inscription-listes', 'S’inscrire sur les listes électorales', 'Voter en pratique', imgQuiPeutVoter.src,
     'Pour voter, il faut être inscrit·e sur les listes électorales de ta commune.',
     ['Inscription automatique à 18 ans après le recensement', 'Sinon, en ligne sur service-public.fr', 'Jusqu’au sixième vendredi avant le scrutin'],
     'service-public.fr'),
-  v('jour-du-vote', 'Le jour du vote, étape par étape', 75, 'Voter en pratique', imgMairie.src,
+  v('jour-du-vote', 'Le jour du vote, étape par étape', 'Voter en pratique', imgMairie.src,
     'Pièce d’identité, bulletins, isoloir, urne : voici comment se passe le vote.',
     ['Présente une pièce d’identité', 'Passe obligatoirement par l’isoloir', 'Signe la liste d’émargement'],
     'service-public.fr'),
-  v('voter-etudiant', 'Voter quand on étudie loin de chez soi', 70, 'Voter en pratique', imgProcEnLigne.src,
+  v('voter-etudiant', 'Voter quand on étudie loin de chez soi', 'Voter en pratique', imgProcEnLigne.src,
     'Tu peux t’inscrire dans ta ville d’études ou voter par procuration.',
     ['Inscription possible là où tu vis', 'Procuration à une personne de confiance', 'Vérifie ton bureau de vote avant le jour J'],
     'service-public.fr'),
-  v('lire-programme', 'Lire un programme en 5 minutes', 80, 'Lire un programme', imgBourses.src,
+  v('lire-programme', 'Lire un programme en 5 minutes', 'Lire un programme', imgBourses.src,
     'Un programme se lit comme un plan : objectifs, mesures, financement.',
     ['Repère les mesures concrètes', 'Cherche comment elles sont financées', 'Compare sur un même sujet'],
     'programmes officiels des candidats'),
-  v('chiffre-ou-pas', 'Chiffré ou pas chiffré ?', 65, 'Lire un programme', imgLogement.src,
+  v('chiffre-ou-pas', 'Chiffré ou pas chiffré ?', 'Lire un programme', imgLogement.src,
     'Une mesure chiffrée indique son coût et la façon de la payer.',
     ['Le coût est souvent estimé par le candidat', 'Des organismes publics publient leurs propres estimations', '« Non chiffré » ne veut pas dire « faux »'],
     'Cour des comptes, vie-publique.fr'),
-  v('promesse-mesure', 'Promesse, proposition, mesure : quelle différence ?', 55, 'Lire un programme', imgDepute.src,
+  v('promesse-mesure', 'Promesse, proposition, mesure : quelle différence ?', 'Lire un programme', imgDepute.src,
     'Les mots d’un programme n’engagent pas tous de la même façon.',
     ['Une proposition est une idée détaillée', 'Une mesure se traduit par un texte', 'Une loi doit être votée par le Parlement'],
     'vie-publique.fr'),
-  v('comparer-sans-piege', 'Comparer sans se faire piéger', 75, 'Lire un programme', imgClimat.src,
+  v('comparer-sans-piege', 'Comparer sans se faire piéger', 'Lire un programme', imgClimat.src,
     'Pour comparer deux propositions, il faut regarder la même chose au même endroit.',
     ['Compare sujet par sujet', 'Méfie-toi des chiffres sans source', 'Regarde qui paie et quand'],
     'méthode VoxPop'),
-  v('fausse-info', 'Repérer une fausse info', 70, 'S’informer', imgVoteBlanc.src,
+  v('fausse-info', 'Repérer une fausse info', 'S’informer', imgVoteBlanc.src,
     'Une info choquante, sans source et très partagée mérite une vérification.',
     ['Cherche la source d’origine', 'Vérifie la date', 'Croise avec deux sources fiables'],
     'CLEMI, méthode VoxPop'),
-  v('verifier-image', 'Vérifier une image', 60, 'S’informer', imgQuiPeutVoter.src,
+  v('verifier-image', 'Vérifier une image', 'S’informer', imgQuiPeutVoter.src,
     'Une photo peut être vraie mais sortie de son contexte.',
     ['Fais une recherche d’image inversée', 'Regarde la date de première publication', 'Méfie-toi des recadrages'],
     'CLEMI'),
-  v('sondages', 'Les sondages, comment ça marche ?', 85, 'S’informer', imgLogement.src,
+  v('sondages', 'Les sondages, comment ça marche ?', 'S’informer', imgLogement.src,
     'Un sondage interroge un échantillon pour estimer l’opinion à un moment donné.',
     ['Un sondage a une marge d’erreur', 'Il donne une photographie, pas une prédiction', 'La Commission des sondages contrôle leur publication'],
     'Commission des sondages'),
-  v('financement-medias', 'Qui finance les médias ?', 75, 'S’informer', imgDepute.src,
+  v('financement-medias', 'Qui finance les médias ?', 'S’informer', imgDepute.src,
     'Savoir qui finance un média aide à comprendre d’où il parle.',
     ['Publicité, abonnements, aides publiques', 'Certains médias appartiennent à des groupes privés', 'Le service public est financé par l’État'],
     'Arcom, vie-publique.fr'),
-  v('pourquoi-sources', 'Pourquoi VoxPop cite ses sources', 50, 'S’informer', imgBourses.src,
+  v('pourquoi-sources', 'Pourquoi VoxPop cite ses sources', 'S’informer', imgBourses.src,
     'Chaque contenu VoxPop renvoie vers les documents officiels qui l’appuient.',
     ['Une source en un geste, à la fin de chaque contenu', 'Deux sources officielles minimum pour une vérification', 'Une erreur ? Tu peux la signaler'],
     'méthode VoxPop'),
@@ -276,41 +259,42 @@ export type Short = {
   tag: string;
   image: string;
   description: string;
-  sousTitre: string;
   decryptage?: string;
   sources: string;
   sujet?: string;
 };
 
-export const SHORTS: Short[] = [
-  { id: 'vote-blanc', titre: 'Le vote blanc, ça compte ?', duree: 45, tag: 'Élections', image: imgVoteBlanc.src, sujet: 'election-presidentielle',
-    description: 'Les bulletins blancs sont comptés, mais ils ne servent pas à désigner le gagnant. On t’explique en 45 secondes.',
-    sousTitre: 'Il est compté à part, mais pas dans les suffrages exprimés.', decryptage: 'vote-blanc', sources: 'Code électoral, service-public.fr' },
-  { id: 'procuration', titre: 'Procuration : 3 étapes', duree: 52, tag: 'Élections', image: imgProcuration.src, sujet: 'election-presidentielle',
+const FICHES_SHORTS: Omit<Short, 'duree'>[] = [
+  { id: 'vote-blanc', titre: 'Le vote blanc, ça compte ?', tag: 'Élections', image: imgVoteBlanc.src, sujet: 'election-presidentielle',
+    description: 'Les bulletins blancs sont comptés, mais ils ne servent pas à désigner le gagnant. On t’explique en moins d’une minute.',
+    decryptage: 'vote-blanc', sources: 'Code électoral, service-public.fr' },
+  { id: 'procuration', titre: 'Procuration : 3 étapes', tag: 'Élections', image: imgProcuration.src, sujet: 'election-presidentielle',
     description: 'Une demande en ligne, une validation, et la personne de ton choix vote à ta place.',
-    sousTitre: 'Étape 1 : fais ta demande sur maprocuration.gouv.fr.', decryptage: 'procuration', sources: 'service-public.fr' },
-  { id: 'depute-ou-senateur', titre: 'Député ou sénateur ?', duree: 38, tag: 'Institutions', image: imgSenat.src,
+    decryptage: 'procuration', sources: 'service-public.fr' },
+  { id: 'depute-ou-senateur', titre: 'Député ou sénateur ?', tag: 'Institutions', image: imgSenat.src,
     description: 'Deux chambres, deux façons d’être élu·e, un même rôle : voter la loi.',
-    sousTitre: 'Les sénateurs sont élus par des grands électeurs.', decryptage: 'qui-fait-quoi', sources: 'assemblee-nationale.fr, senat.fr' },
-  { id: 'encadrement-loyers', titre: 'Encadrement des loyers', duree: 57, tag: 'Logement', image: imgLogement.src,
+    decryptage: 'qui-fait-quoi', sources: 'assemblee-nationale.fr, senat.fr' },
+  { id: 'encadrement-loyers', titre: 'Encadrement des loyers', tag: 'Logement', image: imgLogement.src,
     description: 'Un loyer maximum fixé par quartier : comment ça marche et où ça s’applique.',
-    sousTitre: 'Le propriétaire ne peut pas dépasser le plafond.', sources: 'service-public.fr' },
-  { id: 'qui-peut-voter', titre: 'Qui peut voter ?', duree: 41, tag: 'Élections', image: imgQuiPeutVoter.src, sujet: 'election-presidentielle',
+    sources: 'service-public.fr' },
+  { id: 'qui-peut-voter', titre: 'Qui peut voter ?', tag: 'Élections', image: imgQuiPeutVoter.src, sujet: 'election-presidentielle',
     description: 'Être français·e, majeur·e et inscrit·e : les trois conditions pour voter.',
-    sousTitre: 'L’inscription est automatique à 18 ans.', decryptage: 'inscription-listes', sources: 'service-public.fr' },
-  { id: 'climat-programmes', titre: 'Le climat dans les programmes', duree: 49, tag: 'Climat', image: imgClimat.src,
+    decryptage: 'inscription-listes', sources: 'service-public.fr' },
+  { id: 'climat-programmes', titre: 'Le climat dans les programmes', tag: 'Climat', image: imgClimat.src,
     description: 'Énergie, transports, rénovation : où trouver les propositions sur le climat.',
-    sousTitre: 'Quatre sujets à comparer, douze candidats.', sources: 'programmes officiels' },
-  { id: 'bourses', titre: 'Bourses : qui y a droit ?', duree: 55, tag: 'Études', image: imgBourses.src,
+    sources: 'programmes officiels' },
+  { id: 'bourses', titre: 'Bourses : qui y a droit ?', tag: 'Études', image: imgBourses.src,
     description: 'Les bourses sur critères sociaux dépendent des revenus de tes parents et de la distance.',
-    sousTitre: 'La demande se fait sur messervices.etudiant.gouv.fr.', sources: 'etudiant.gouv.fr' },
-  { id: 'parrainages', titre: '500 parrainages ?', duree: 45, tag: 'Élections', image: imgDepute.src, sujet: 'election-presidentielle',
+    sources: 'etudiant.gouv.fr' },
+  { id: 'parrainages', titre: '500 parrainages ?', tag: 'Élections', image: imgDepute.src, sujet: 'election-presidentielle',
     description: 'Pourquoi il faut 500 signatures d’élus pour se présenter, et qui peut les donner.',
-    sousTitre: 'Au moins 30 départements différents.', decryptage: 'qui-peut-se-presenter', sources: 'Conseil constitutionnel' },
-  { id: 'qui-compte-les-voix', titre: 'Qui compte les voix ?', duree: 52, tag: 'Élections', image: imgMairie.src, sujet: 'election-presidentielle',
+    decryptage: 'qui-peut-se-presenter', sources: 'Conseil constitutionnel' },
+  { id: 'qui-compte-les-voix', titre: 'Qui compte les voix ?', tag: 'Élections', image: imgMairie.src, sujet: 'election-presidentielle',
     description: 'Le dépouillement est public : n’importe quel électeur peut y participer.',
-    sousTitre: 'Le dépouillement commence dès la fermeture du bureau.', decryptage: 'lire-les-resultats', sources: 'service-public.fr' },
+    decryptage: 'lire-les-resultats', sources: 'service-public.fr' },
 ];
+
+export const SHORTS: Short[] = FICHES_SHORTS.map((s) => ({ ...s, duree: DUREES.shorts[s.id] }));
 
 export const SHORTS_ACCUEIL = ['vote-blanc', 'procuration', 'depute-ou-senateur', 'encadrement-loyers', 'qui-peut-voter', 'climat-programmes', 'bourses'];
 

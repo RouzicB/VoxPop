@@ -10,6 +10,7 @@ import '../styles/base.css';
 import '../styles/layout.css';
 import '../styles/ui.css';
 import '../styles/pages.css';
+import '../styles/grands-ecrans.css';
 import { Fournisseurs } from '../components/Fournisseurs';
 import { Layout } from '../components/layout/Layout';
 import { SCRIPT_DEMARRAGE } from '../lib/demarrage';

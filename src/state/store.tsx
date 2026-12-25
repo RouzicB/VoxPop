@@ -145,7 +145,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setEtat((e) => ({ ...e, recherches: [q, ...e.recherches.filter((x) => x !== q)].slice(0, 5) })),
       effacerRecherches: () => setEtat((e) => ({ ...e, recherches: [] })),
       marquerVue: (id, v) =>
-        setEtat((e) => (e.vues[id] === 'vue' && v === 'en-cours' ? e : { ...e, vues: { ...e.vues, [id]: v } })),
+        setEtat((e) => (e.vues[id] === v || (e.vues[id] === 'vue' && v === 'en-cours') ? e : { ...e, vues: { ...e.vues, [id]: v } })),
       terminerOnboarding: () => setEtat((e) => ({ ...e, onboarding: true })),
     }),
     [etat, setPref, basculer],

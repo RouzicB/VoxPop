@@ -1,5 +1,6 @@
 // "Les partis politiques" (Comprendre): same layout and same length for every party,
 // alphabetical order. VoxPop never rates, ranks or recommends a party.
+import type { IconName } from '../components/icons/iconData';
 import type { CandidatId, PartiId } from './candidats';
 
 export type PresentationParti = {
@@ -15,6 +16,13 @@ export type PresentationParti = {
   tags: [string, string, string];
   propositions: { theme: string; texte: string }[];
   candidat: CandidatId;
+};
+
+export const ICONES_THEMES: Record<string, IconName> = {
+  Démocratie: 'vote', Emploi: 'briefcase', Entreprises: 'trending-up', Europe: 'globe', 'Finances publiques': 'chart-no-axes-column',
+  Fiscalité: 'hand-coins', Immigration: 'map', Innovation: 'lightbulb', Institutions: 'landmark', Jeunesse: 'users', Justice: 'scale',
+  Logement: 'logement', 'Pouvoir d’achat': 'wallet', Retraites: 'timer', Salaires: 'wallet', 'Services publics': 'library', Sécurité: 'shield',
+  Territoires: 'map-pin', Transports: 'repeat', Travail: 'briefcase', École: 'graduation-cap', Écologie: 'leaf', Économie: 'trending-up', Énergie: 'gauge',
 };
 
 export const PRESENTATIONS_PARTIS: PresentationParti[] = [
