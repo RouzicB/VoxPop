@@ -947,8 +947,12 @@
   background: rgb(255 255 255 / 10%);
 }
 
+/* On <html>, which holds the scrollbar (base.css): on <body>, the page would still scroll and the top bar would no longer stick */
+html:has(> body.sans-defilement) {
+  overflow-y: hidden;
+}
+
 body.sans-defilement {
-  overflow: hidden;
   padding-right: var(--barre, 0); /* width of the scrollbar that has just gone */
 }
 

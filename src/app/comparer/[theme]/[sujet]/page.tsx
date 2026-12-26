@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { CANDIDATS } from '../../../../data/candidats';
+import { pagesOfficielles } from '../../../../data/documents';
 import { THEMES, trouverSujet } from '../../../../data/themes';
 import { Comparatif } from '../../../../ecrans/comparer';
 
@@ -14,6 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${trouve.theme.titre} : ${trouve.sujet.titre}`, description: trouve.sujet.question };
 }
 
-export default function Page() {
-  return <Comparatif />;
+export default async function Page({ params }: Props) {
+  const { sujet } = await params;
+  return <Comparatif officiels={CANDIDATS.flatMap((c) => pagesOfficielles(c.id, sujet))} />;
 }

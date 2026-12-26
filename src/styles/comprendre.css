@@ -18,6 +18,10 @@
   box-shadow: none;
 }
 
+.panneau > .bandeau .bandeau__cadre {
+  padding-inline: 6px;
+}
+
 @media (min-width: 960px) {
   .panneau > .bandeau .bandeau__cadre {
     padding-inline: 18px; /* in line with the sections below */
@@ -192,6 +196,69 @@
   margin-bottom: 24px;
 }
 
+/* A title on the left, filters or a short note on the right */
+.panneau__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.panneau__entete > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--texte-secondaire);
+}
+
+.panneau__entete > p svg {
+  flex-shrink: 0;
+}
+
+/* A sheet: what it is about, the answer, then short blocks (a check, a proposal) */
+.panneau--fiche h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: var(--famille-titrage);
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.panneau--fiche section > p {
+  max-width: 68ch;
+  text-wrap: pretty;
+  line-height: 1.6;
+  color: var(--texte-secondaire);
+}
+
+.panneau--fiche .panneau__reponse > p {
+  font-size: 1.125rem;
+  color: var(--texte-principal);
+}
+
+@media (max-width: 959px) {
+  .panneau--fiche .titre-page {
+    font-size: 1.5rem;
+  }
+}
+
+/* The side column is below: the sheet has the whole width */
+@media (min-width: 700px) and (max-width: 1179px) {
+  .panneau--fiche .panneau__duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+}
+
 .panneau__vide {
   color: var(--texte-secondaire);
 }
@@ -290,6 +357,9 @@
   .panneau__section {
     padding: 32px;
   }
+  .panneau__entete {
+    padding: 26px 32px 24px;
+  }
   .panneau__section > .filtres {
     margin-bottom: 28px;
   }
@@ -322,6 +392,9 @@
   }
   .panneau__section {
     padding: 32px 40px 36px;
+  }
+  .panneau__entete {
+    padding-inline: 40px;
   }
   .panneau__note {
     padding-inline: 40px;

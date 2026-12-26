@@ -9,6 +9,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Short pages keep the place of the scrollbar: the bars, the background and the content never move sideways */
+  overflow-y: scroll;
 }
 
 body {

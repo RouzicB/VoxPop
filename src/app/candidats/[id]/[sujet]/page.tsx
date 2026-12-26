@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CANDIDATS, nomComplet } from '../../../../data/candidats';
 import { analyse } from '../../../../data/analyses';
+import { pagesOfficielles } from '../../../../data/documents';
 import { THEMES } from '../../../../data/themes';
 import { Proposition } from '../../../../ecrans/comparer';
 
@@ -23,5 +24,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { id, sujet } = await params;
   const p = PROPOSITIONS.find(({ c, s }) => c.id === id && s.id === sujet);
-  return <Proposition analyse={p ? analyse(p.s.theme, p.s.id, p.c.id) : null} />;
+  return <Proposition analyse={p ? analyse(p.s.theme, p.s.id, p.c.id) : null} officiels={p ? pagesOfficielles(p.c.id, p.s.id) : []} />;
 }

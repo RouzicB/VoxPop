@@ -4,6 +4,8 @@ export type Handle = {
   /** Mobile top bar: "accueil" (logo), "racine" (big title) or "retour" (back + centered title). */
   barre?: 'accueil' | 'racine' | 'retour' | 'aucune';
   titre?: string;
+  /** Where "Retour" goes, instead of the page before: from one theme to another, the way out stays the same. */
+  retour?: string;
   actions?: ('partager' | 'garder')[];
   /** Full-screen pages (welcome) hide header, footer and tab bar. */
   plein?: boolean;
@@ -19,8 +21,8 @@ const ROUTES: [string, Handle][] = [
   ['/bienvenue', { plein: true }],
 
   ['/comparer', { barre: 'racine', titre: 'Comparer' }],
-  ['/comparer/:theme', { titre: 'Thème', actions: ['partager'] }],
-  ['/comparer/:theme/:sujet', { titre: 'Comparer', actions: ['partager', 'garder'] }],
+  ['/comparer/:theme', { titre: 'Thème', retour: '/comparer', actions: ['partager'] }],
+  ['/comparer/:theme/:sujet', { titre: 'Comparer', retour: '/comparer', actions: ['partager', 'garder'] }],
   ['/candidats/:id', { titre: 'Fiche candidat', actions: ['partager'] }],
   ['/candidats/:id/:sujet', { titre: 'Proposition', actions: ['partager', 'garder'] }],
 

@@ -1,13 +1,25 @@
 // Motion helpers. The animations themselves are in src/styles/animations.css.
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-type Routeur = { back: () => void; push: (to: string) => void };
+type Routeur = { back: () => void; push: (to: string) => void; replace: (to: string) => void };
+type Historique = { entries: () => { url: string | null; index: number }[]; currentEntry: { index: number } | null };
 
 let retourDepuis = -Infinity;
 
-/** "Retour" buttons of the site. */
-export function revenir(router: Routeur, sinon = '/') {
-  if (window.history.length <= 1) return router.push(sinon);
+/**
+ * "Retour" buttons of the site: the page before, or the page given by `vers` (routes.ts) whatever was opened in between.
+ * When that page is in the history we go back to it, so the reader finds it at the same place.
+ */
+export function revenir(router: Routeur, vers?: string) {
+  if (vers) {
+    const { navigation } = window as unknown as { navigation?: Historique };
+    const ici = navigation?.currentEntry?.index ?? 0;
+    const cible = navigation?.entries().findLast((e) => e.index < ici && e.url && new URL(e.url).pathname === vers);
+    if (!cible) return router.replace(vers);
+    retourDepuis = performance.now();
+    return window.history.go(cible.index - ici);
+  }
+  if (window.history.length <= 1) return router.push('/');
   retourDepuis = performance.now();
   router.back();
 }
@@ -94,14 +106,14 @@ export function useSortie(ref: RefObject<HTMLElement | null>) {
     return () => {
       if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const copie = el.cloneNode(true) as HTMLElement;
-      const defile = [...el.querySelectorAll('*')].map((x) => x.scrollTop);
+      const defile = [...el.querySelectorAll('*')].map((x) => [x.scrollLeft, x.scrollTop]);
       copie.classList.add('sortie');
       copie.inert = true;
       copie.querySelectorAll('[id], [role]').forEach((x) => { x.removeAttribute('id'); x.removeAttribute('role'); });
       queueMicrotask(() => {
         if (el.isConnected) return; // still there: React only replayed the effect
         document.body.append(copie);
-        copie.querySelectorAll('*').forEach((x, i) => { if (defile[i]) x.scrollTop = defile[i]; });
+        copie.querySelectorAll('*').forEach((x, i) => { if (defile[i]?.some(Boolean)) [x.scrollLeft, x.scrollTop] = defile[i]; });
         window.setTimeout(() => copie.remove(), 220);
       });
     };
@@ -110,19 +122,33 @@ export function useSortie(ref: RefObject<HTMLElement | null>) {
 
 let verrous = 0;
 
+/** What the browser counts as 100vw. Some leave the scrollbar out of it as long as it is always there (base.css). */
+function largeurVue() {
+  const sonde = document.createElement('i');
+  sonde.style.cssText = 'position:fixed;width:100vw;visibility:hidden';
+  document.body.append(sonde);
+  const l = sonde.getBoundingClientRect().width;
+  sonde.remove();
+  return l;
+}
+
 /**
  * Nothing scrolls behind an overlay. The scrollbar goes away: its width (--barre) is given back as padding to the page
- * and to the overlay, so neither moves sideways. Call it before the browser paints (useLayoutEffect).
+ * and to the overlay, and 100vw (--vue, tokens.css) stays what it was, so nothing moves sideways. Call it before the
+ * browser paints (useLayoutEffect).
  */
 export function bloquerDefilement() {
   const { body, documentElement: html } = document;
   if (++verrous === 1) {
-    const avant = html.getBoundingClientRect().width;
+    const avant = html.getBoundingClientRect().width, vue = largeurVue();
     body.classList.add('sans-defilement');
     html.style.setProperty('--barre', `${html.getBoundingClientRect().width - avant}px`);
+    html.style.setProperty('--vue-en-trop', `${largeurVue() - vue}px`);
   }
   return () => {
-    if (--verrous === 0) body.classList.remove('sans-defilement');
+    if (--verrous > 0) return;
+    body.classList.remove('sans-defilement');
+    html.style.removeProperty('--vue-en-trop');
   };
 }
 

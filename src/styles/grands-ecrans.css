@@ -6,7 +6,7 @@
 @media (min-width: 1441px) {
   :root {
     /* 1200 px at 1440, 1368 at 1920, 1592 at 2560 */
-    --contenu-max: min(1200px + (100vw - 1440px) * 0.35, 1600px);
+    --contenu-max: min(1200px + (var(--vue) - 1440px) * 0.35, 1600px);
   }
 
   .auth {
@@ -24,7 +24,7 @@
 @media (min-width: 1700px) {
   /* The words of a short start under the logo: at the edge of the screen they would be too far from the video */
   .shorts__fiche {
-    margin-left: calc((100vw - var(--contenu-max)) / 2 - 32px);
+    margin-left: calc((var(--vue) - var(--contenu-max)) / 2 - 32px);
   }
   .mise-en-page-laterale {
     grid-template-columns: 300px 1fr;
@@ -33,7 +33,6 @@
   .mise-en-page-2col,
   .decryptage .mise-en-page-2col,
   .direct__grille,
-  .verifier__bas,
   .vote-loi__haut {
     grid-template-columns: 1fr 400px;
     gap: 36px;
@@ -50,9 +49,6 @@
   .grille-partis,
   .grille-videos {
     grid-template-columns: repeat(4, 1fr);
-  }
-  .compte .mise-en-page-laterale {
-    grid-template-columns: 300px minmax(0, 760px);
   }
   .page--etroite {
     max-width: calc(880px + 48px);
@@ -78,7 +74,6 @@
   .mise-en-page-2col,
   .decryptage .mise-en-page-2col,
   .direct__grille,
-  .verifier__bas,
   .vote-loi__haut {
     grid-template-columns: 1fr 440px;
   }

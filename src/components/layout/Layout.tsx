@@ -163,7 +163,7 @@ function BarreMobile({ handle }: { handle: Handle }) {
   const garde = enregistres.includes(pathname);
   return (
     <header className="barre-mobile barre-mobile--retour mobile-only">
-      <BoutonIcone icone="chevron-left" label="Retour" iconeTaille={24} onClick={() => revenir(router)} />
+      <BoutonIcone icone="chevron-left" label="Retour" iconeTaille={24} onClick={() => revenir(router, handle.retour)} />
       <p className="barre-mobile__titre">{titreDynamique ?? handle.titre}</p>
       <div className="barre-mobile__droite">
         {handle.actions?.includes('partager') && (

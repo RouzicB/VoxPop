@@ -309,6 +309,25 @@
   opacity: 0.85;
 }
 
+.champ__boite input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
+/* The cross of the browser is blue, and takes room from the hint */
+input::-webkit-search-cancel-button {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  background: var(--texte-secondaire);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M17 7 7 17M7 7l10 10'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+}
+
+input:placeholder-shown::-webkit-search-cancel-button {
+  display: none;
+}
+
 .champ__aide {
   font-size: 0.8125rem;
   color: var(--texte-secondaire);
@@ -823,7 +842,8 @@ a.sources:hover {
 .bandeau__motif--partis::before { mask-image: url('../assets/motifs/page-cercles.svg'); }
 .bandeau__motif--senat::before { mask-image: url('../assets/motifs/page-sieges.svg'); }
 .bandeau__motif--debats::before { mask-image: url('../assets/motifs/page-ondes.svg'); }
-.bandeau__motif--methode::before { mask-image: url('../assets/motifs/page-petales.svg'); }
+/* Always whole petals, whatever the width */
+.bandeau__motif--methode::before { mask: url('../assets/motifs/page-petales.svg') 0 0 / auto 100% round; }
 
 /* Several inks: a picture, not a mask */
 .bandeau__motif--mon-vote::before,
@@ -838,7 +858,7 @@ a.sources:hover {
 }
 
 /* Tiles: whole ones from the left edge */
-:is(.bandeau__motif--partis, .bandeau__motif--methode)::before {
+.bandeau__motif--partis::before {
   mask-position: left;
 }
 
@@ -967,16 +987,23 @@ a.sources:hover {
   }
 }
 
-/* Theme cards. Every theme looks the same: a colour per theme means nothing and could suggest a party. */
-.carte-theme__coin {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 56px;
-  height: 56px;
+/* Phone and tablet: a plain card with its search field, without the picture */
+@media (max-width: 959px) {
+  .bandeau--carte-mobile {
+    padding: 0;
+  }
+  .bandeau--carte-mobile .bandeau__motif {
+    display: none;
+  }
+  .bandeau--carte-mobile .bandeau__cadre {
+    padding: 18px 16px;
+  }
+  .bandeau--carte-mobile .bandeau__titre {
+    font-size: 1.25rem;
+  }
 }
 
-.carte-theme__picto,
+/* Themes. Every one looks the same: a colour per theme means nothing and could suggest a party. */
 .famille__picto {
   display: grid;
   place-items: center;
@@ -985,36 +1012,6 @@ a.sources:hover {
   height: 36px;
   border-radius: 50%;
   background: var(--fond-accentue);
-}
-
-.carte-theme__picto {
-  margin-bottom: 8px;
-}
-
-/* Themes grouped by family: a new theme only adds one row to its card */
-.familles {
-  display: grid;
-  grid-auto-rows: 1fr;
-  gap: 16px;
-}
-
-.famille {
-  position: relative;
-  height: 100%;
-  padding: 16px 10px 10px;
-  overflow: hidden;
-}
-
-.famille__titre {
-  padding: 0 56px 10px 8px;
-  font-family: var(--famille-titrage);
-  font-weight: 600;
-  font-size: 1.0625rem;
-}
-
-.famille__themes {
-  display: grid;
-  gap: 4px;
 }
 
 .famille__theme {
@@ -1051,15 +1048,8 @@ a.sources:hover {
   color: var(--texte-principal);
 }
 
-.famille__fleche {
-  color: var(--texte-secondaire);
-}
-
 /* Phones: small tiles, about three per row */
 @media (max-width: 599px) {
-  .famille__themes {
-    grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
-  }
   .famille__theme {
     flex-direction: column;
     gap: 6px;
@@ -1073,22 +1063,6 @@ a.sources:hover {
   .famille__nom strong {
     font-size: 0.8125rem;
     line-height: 1.25;
-  }
-  .famille__fleche {
-    display: none;
-  }
-}
-
-@media (min-width: 600px) {
-  .familles {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1180px) {
-  .familles {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
   }
 }
 
@@ -1312,68 +1286,37 @@ a.sources:hover {
   line-height: 1.5;
 }
 
+.carte-prop__bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  margin-top: auto;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
 .carte-prop__details {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin-top: auto;
-  font-weight: 600;
-  font-size: 0.875rem;
   color: var(--cta-fond);
 }
 
-/* Candidate card */
-.carte-candidat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 20px 14px 18px;
-  text-align: center;
-}
-
-.carte-candidat:hover {
-  border-color: var(--texte-secondaire);
-}
-
-.carte-candidat__photo {
+/* Above the link that covers the card */
+.carte-prop__officiel {
   position: relative;
-  margin-bottom: 12px;
-}
-
-.carte-candidat__embleme {
-  position: absolute;
-  right: -10px;
-  bottom: -6px;
-}
-
-.carte-candidat strong {
-  font-family: var(--famille-titrage);
-  font-weight: 600;
-  font-size: 0.9375rem;
-}
-
-.carte-candidat__parti {
-  font-size: 0.8125rem;
-  color: var(--texte-principal);
-}
-
-.carte-candidat__role {
-  font-size: 0.75rem;
-  color: var(--texte-secondaire);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.carte-candidat__voir {
+  z-index: 2;
   display: inline-flex;
   align-items: center;
-  margin-top: 10px;
-  font-weight: 600;
-  font-size: 0.8125rem;
-  color: var(--cta-fond);
+  gap: 6px;
+  min-height: 36px;
+  color: var(--texte-secondaire);
+}
+
+.carte-prop__officiel:hover {
+  color: var(--texte-principal);
+  text-decoration: underline;
 }
 
 /* ---------- Video player ---------- */

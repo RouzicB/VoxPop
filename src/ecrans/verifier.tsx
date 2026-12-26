@@ -1,6 +1,6 @@
 'use client';
 // Vérifier: D11/M14 search + recent checks + method, D12/M15 fact-check sheet.
-import { useMemo, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useParams } from 'next/navigation';
 import { Link } from '../components/Lien';
 import { Icon } from '../components/icons/Icon';
@@ -10,23 +10,37 @@ import { useUI } from '../state/ui';
 import { useBascule } from '../lib/mouvement';
 import { cx, norm, useEcranLarge } from '../lib/utils';
 import { VERDICTS, VERIFICATIONS, verification, type Verdict, type Verification } from '../data/verifications';
+import type { IconName } from '../components/icons/iconData';
 import { replay } from '../data/debats';
 import { Introuvable } from './divers';
 
-function CarteVerif({ v }: { v: Verification }) {
+/** One row per check: the verdict, the claim, and the answer in one sentence. */
+function ListeVerifs({ liste, className }: { liste: Verification[]; className?: string }) {
   return (
-    <Link href={`/verifier/${v.id}`} className="carte carte-pad carte-verif">
-      <span className="carte-verif__haut">
-        <BadgeVerdict verdict={v.verdict} />
-        <span className="carte-verif__date">{v.date}</span>
-        <Icon name="chevron-right" size={18} className="carte-verif__chevron" />
-      </span>
-      <strong>{v.citation}</strong>
-      <span className="muet carte-verif__sources"><Icon name="library" size={14} /> {v.sources.length} sources officielles</span>
-      <span className="muet carte-verif__resume">Vérifiée le {v.date} avec {v.sources.length} sources</span>
-    </Link>
+    <ul className={cx('verifs', className)}>
+      {liste.map((v) => (
+        <li key={v.id}>
+          <Link href={`/verifier/${v.id}`} className="verif">
+            <span className="verif__verdict"><BadgeVerdict verdict={v.verdict} /></span>
+            <strong className="verif__citation">{v.citation}</strong>
+            <span className="verif__court">{v.court}</span>
+            <span className="verif__meta"><span>{v.date}</span><span>{v.sources.length} sources</span></span>
+            <Icon name="chevron-right" size={18} />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
+
+type Filtre = 'tout' | Exclude<Verdict, 'plutot-vrai'>;
+const FILTRES: { v: Filtre; label: string; icone?: IconName }[] = [
+  { v: 'tout', label: 'Tout' },
+  { v: 'faux', label: 'Faux', icone: 'circle-x' },
+  { v: 'imprecis', label: 'Imprécis', icone: 'circle-alert' },
+  { v: 'vrai', label: 'Vrai', icone: 'circle-check' },
+];
+const filtrer = (f: Filtre) => VERIFICATIONS.filter((v) => f === 'tout' || v.verdict === f || (f === 'vrai' && v.verdict === 'plutot-vrai'));
 
 const MOTS_VIDES = new Set(['le', 'la', 'les', 'un', 'une', 'des', 'de', 'du', 'et', 'a', 'à', 'en', 'pour', 'il', 'faut', 'est', 'que', 'qui', 'se', 'on', 'pas', 'plus', 'ne']);
 
@@ -44,87 +58,90 @@ function rechercher(q: string): Verification[] {
 
 export function Verifier() {
   const { ouvrir } = useUI();
+  const champ = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState('');
   const [resultat, setResultat] = useState<{ q: string; liste: Verification[] } | null>(null);
-  const [filtre, setFiltre] = useState<'tout' | Verdict>('tout');
+  const [filtre, setFiltre] = useState<Filtre>('tout');
   const grand = useEcranLarge();
   const bascule = useBascule(filtre);
-  const recentes = VERIFICATIONS.filter((v) => filtre === 'tout' || v.verdict === filtre || (filtre === 'vrai' && v.verdict === 'plutot-vrai'));
+  const inconnue = resultat?.liste.length === 0;
 
   const soumettre = (e: FormEvent) => {
     e.preventDefault();
     if (!q.trim()) return;
     setResultat({ q: q.trim(), liste: rechercher(q) });
   };
+  const ecrire = (texte: string) => {
+    setQ(texte);
+    if (!texte) setResultat(null); // an empty field brings the recent checks back
+  };
+  const demander = (texte: string) => ouvrir({ type: 'demander-verif', texte: texte || undefined });
 
   return (
     <Page className="verifier">
-      <Bandeau page="verifier" titre="Tu as vu passer une info ?" className="bandeau--carte-mobile">
+      <Bandeau page="verifier" titre="Tu as vu passer une info ?" className="bandeau--carte-mobile">
         <form className="recherche-verif" onSubmit={soumettre} role="search">
           <label className="sr-only" htmlFor="verif-q">Lien ou phrase à vérifier</label>
           <span className="recherche-verif__champ">
             <Icon name="link" size={20} />
-            <input id="verif-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={grand ? 'Colle un lien TikTok, Instagram, X… ou écris une phrase' : 'Colle un lien ou écris une phrase…'} />
+            <input ref={champ} id="verif-q" type="search" value={q} onChange={(e) => ecrire(e.target.value)} placeholder={grand ? 'Colle un lien TikTok, Instagram, X… ou écris une phrase' : 'Colle un lien ou écris une phrase…'} />
           </span>
           <Bouton type="submit" icone="scan-search">Vérifier</Bouton>
         </form>
       </Bandeau>
 
-      {resultat && (
-        <section className="resultats-verif" aria-live="polite" aria-labelledby="h-resultat">
-          <h2 className="titre-section" id="h-resultat">
-            {resultat.liste.length ? `${resultat.liste.length} vérification${resultat.liste.length > 1 ? 's' : ''} pour « ${resultat.q} »` : 'Pas encore vérifiée'}
-          </h2>
-          {resultat.liste.length ? (
-            <ul className="grille-verifs">{resultat.liste.map((v) => <li key={v.id}><CarteVerif v={v} /></li>)}</ul>
-          ) : (
-            <div className="carte carte-pad">
-              <Vide icone="scan-search" titre="On n’a pas encore vérifié cette info" texte="Envoie-la-nous : on répond en 48 h. C’est anonyme." />
-              <Bouton icone="send" onClick={() => ouvrir({ type: 'demander-verif', texte: resultat.q })}>Demander une vérification</Bouton>
+      <div className="mise-en-page-2col">
+        <section className="carte panneau" aria-labelledby="h-liste">
+          <div className="panneau__entete" aria-live="polite">
+            {resultat ? (
+              <>
+                <h2 className="titre-section" id="h-liste">
+                  {inconnue ? 'Aucune vérification trouvée' : resultat.liste.length > 1 ? `${resultat.liste.length} vérifications trouvées` : '1 vérification trouvée'}
+                </h2>
+                <Bouton variante="contour" taille="sm" icone="x" onClick={() => { ecrire(''); champ.current?.focus(); }}>Effacer la recherche</Bouton>
+              </>
+            ) : (
+              <>
+                <h2 className="titre-section" id="h-liste">Vérifié récemment</h2>
+                <div className="puces puces--rail">
+                  {FILTRES.map((f) => (
+                    <Puce key={f.v} actif={filtre === f.v} onClick={() => setFiltre(f.v)} icone={f.icone} compte={filtrer(f.v).length}>{f.label}</Puce>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+          {inconnue ? (
+            <div className="verifier__inconnue">
+              <Vide icone="scan-search" titre="On n’a pas encore vérifié cette info" texte="Envoie-la-nous : on répond en 48 h. C’est anonyme." />
+              <Bouton icone="send" onClick={() => demander(resultat!.q)}>Demander une vérification</Bouton>
             </div>
+          ) : (
+            <ListeVerifs key={resultat ? 'resultat' : filtre} liste={resultat ? resultat.liste : filtrer(filtre)} className={bascule} />
           )}
         </section>
-      )}
 
-      <section aria-labelledby="h-recent">
-        <div className="entete-section">
-          <h2 className="titre-section" id="h-recent">Vérifié récemment</h2>
+        <div className="col-laterale">
+          {!inconnue && (
+            <section className="carte carte-pad encart-demande" aria-labelledby="h-pas-encore">
+              <span className="pastille teinte-petrole"><Icon name="send" size={20} /></span>
+              <div>
+                <h2 id="h-pas-encore">Pas encore vérifiée ?</h2>
+                <p>Envoie-la-nous, on répond en 48 h. <span className="insecable">C’est anonyme.</span></p>
+              </div>
+              <Bouton variante="contour" pleine onClick={() => demander(q)}>Demander une vérification</Bouton>
+            </section>
+          )}
+          <section className="carte carte-pad methode-verif" aria-labelledby="h-comment">
+            <h2 id="h-comment">Comment on vérifie</h2>
+            <ol className="etapes-methode">
+              <li><span className="pastille teinte-rose"><Icon name="search" size={20} /></span>On cherche la source d’origine</li>
+              <li><span className="pastille teinte-moutarde"><Icon name="library" size={20} /></span>On croise 2 sources officielles minimum</li>
+              <li><span className="pastille teinte-sauge"><Icon name="scale" size={20} /></span>On publie le verdict et les sources</li>
+            </ol>
+            <Link href="/methode" className="lien-fleche">Notre méthode <Icon name="arrow-right" size={16} /></Link>
+          </section>
         </div>
-        <div className="puces puces--rail">
-          <Puce actif={filtre === 'tout'} onClick={() => setFiltre('tout')}>Tout</Puce>
-          <Puce actif={filtre === 'faux'} onClick={() => setFiltre('faux')} icone="circle-x">Faux</Puce>
-          <Puce actif={filtre === 'imprecis'} onClick={() => setFiltre('imprecis')} icone="circle-alert">Imprécis</Puce>
-          <Puce actif={filtre === 'vrai'} onClick={() => setFiltre('vrai')} icone="circle-check">Vrai</Puce>
-        </div>
-        <ul key={filtre} className={cx('grille-verifs grille-verifs--3 grille-verifs--groupe', bascule)}>
-          {recentes.slice(0, 3).map((v) => <li key={v.id}><CarteVerif v={v} /></li>)}
-        </ul>
-      </section>
-
-      <div className="verifier__bas">
-        <section className="methode-verif" aria-labelledby="h-comment">
-          <div className="entete-section">
-            <h2 className="titre-section" id="h-comment">Comment on vérifie</h2>
-            <Link href="/methode" className="tout-voir"><span className="desktop-only">Notre méthode</span><span className="mobile-only">Méthode</span> <Icon name="chevron-right" size={16} /></Link>
-          </div>
-          <ol className="etapes-methode">
-            <li className="carte"><Icon name="search" size={20} /><strong>1. On cherche la source<span className="desktop-only"> d’origine</span></strong></li>
-            <li className="carte"><Icon name="library" size={20} /><strong>2. On croise 2 sources<span className="desktop-only"> officielles</span> minimum</strong></li>
-            <li className="carte"><Icon name="scale" size={20} /><strong>3. On publie le verdict<span className="desktop-only"> et les sources</span></strong></li>
-          </ol>
-        </section>
-
-        <section className="carte carte-pad encart-demande" aria-labelledby="h-pas-encore">
-          <span className="pastille pastille--grande teinte-petrole"><Icon name="send" size={22} /></span>
-          <div>
-            <h2 id="h-pas-encore">Pas encore vérifiée ?</h2>
-            <p>Envoie-la-nous, on répond en 48 h.<span className="desktop-only"> C’est anonyme.</span></p>
-          </div>
-          <Bouton variante="contour" pleine className="desktop-only" onClick={() => ouvrir({ type: 'demander-verif', texte: q || undefined })}>Demander une vérification</Bouton>
-          <button type="button" className="encart-demande__mobile mobile-only" aria-label="Demander une vérification" onClick={() => ouvrir({ type: 'demander-verif', texte: q || undefined })}>
-            <Icon name="chevron-right" size={20} />
-          </button>
-        </section>
       </div>
     </Page>
   );
@@ -138,45 +155,52 @@ export function FicheVerif() {
   const { id } = useParams<{ id: string }>();
   const v = verification(id);
   const { ouvrir } = useUI();
-  const autres = useMemo(() => VERIFICATIONS.filter((x) => x.id !== id).slice(0, 2), [id]);
   if (!v) return <Introuvable />;
+  // As many as fit next to the sheet
+  const autres = VERIFICATIONS.filter((x) => x.id !== id).slice(0, (v.debat ? 2 : 4) + (v.sources.length > 2 ? 1 : 0));
   const r = v.debat ? replay(v.debat.replay) : undefined;
 
   return (
     <Page className="fiche-verif">
       <FilAriane miettes={[{ label: 'Vérifier', to: '/verifier' }, { label: 'Fiche' }]} />
       <div className="mise-en-page-2col">
-        <article className="col-principale">
-          <BadgeVerdict verdict={v.verdict} taille="lg" />
-          <h1 className="titre-page fiche-verif__citation">{v.citation}</h1>
-          <p className="fiche-verif__date mobile-only">Vérifiée le {v.dateLongue}, 1 min de lecture</p>
-          <div className="echelle" role="img" aria-label={`Verdict : ${VERDICTS[v.verdict].label}, sur une échelle de Faux à Vrai`}>
-            {ECHELLE.map((e) => (
-              <span key={e} className={cx('echelle__cran', `echelle__cran--${e}`, e === v.verdict && 'echelle__cran--actif')}>{VERDICTS[e].label}</span>
-            ))}
-          </div>
-          <section className="carte carte-pad bloc-fiche" aria-labelledby="h-vrai">
+        <article className="carte panneau panneau--fiche">
+          <header className="panneau__section fiche-verif__tete">
+            <p>
+              <BadgeVerdict verdict={v.verdict} taille="lg" />
+              <span className="mobile-only">Vérifiée le {v.dateLongue}</span>
+            </p>
+            <h1 className="titre-page">{v.citation}</h1>
+            <div className="echelle" role="img" aria-label={`Verdict : ${VERDICTS[v.verdict].label}, sur une échelle de Faux à Vrai`}>
+              {ECHELLE.map((e) => (
+                <span key={e} className={cx('echelle__cran', e === v.verdict && `echelle__cran--actif echelle__cran--${e}`)}>{VERDICTS[e].label}</span>
+              ))}
+            </div>
+          </header>
+          <section className="panneau__section panneau__reponse" aria-labelledby="h-vrai">
             <h2 id="h-vrai"><Icon name="circle-check" size={20} /> Ce qui est vrai</h2>
             <p>{v.vrai}</p>
           </section>
-          <section className="carte carte-pad bloc-fiche" aria-labelledby="h-origine">
-            <h2 id="h-origine"><Icon name="history" size={20} /> D’où vient l’info ?</h2>
-            <p>{v.origine}</p>
-          </section>
-          <section aria-labelledby="h-sources">
-            <h2 className="titre-section" id="h-sources">Sources</h2>
-            <ul className="carte liste-sources">
-              {v.sources.map((s) => (
-                <li key={s.nom}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer">
-                    <span className="pastille teinte-petrole"><Icon name={s.icone} size={18} /></span>
-                    <span><strong>{s.nom}</strong><span>{s.domaine}</span></span>
-                    <Icon name="arrow-up-right" size={18} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <div className="panneau__section panneau__duo">
+            <section aria-labelledby="h-origine">
+              <h2 id="h-origine"><Icon name="history" size={20} /> D’où vient l’info ?</h2>
+              <p>{v.origine}</p>
+            </section>
+            <section aria-labelledby="h-sources">
+              <h2 id="h-sources"><Icon name="library" size={20} /> Sources</h2>
+              <ul className="liste-sources">
+                {v.sources.map((s) => (
+                  <li key={s.nom}>
+                    <a href={s.url} target="_blank" rel="noopener noreferrer">
+                      <span className="pastille"><Icon name={s.icone} size={18} /></span>
+                      <span><strong>{s.nom}</strong><span>{s.domaine}</span></span>
+                      <Icon name="arrow-up-right" size={18} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
         </article>
 
         <aside className="col-laterale">
@@ -189,7 +213,7 @@ export function FicheVerif() {
           </section>
           {v.debat && r && (
             <section className="carte carte-pad fiche-verif__vu desktop-only" aria-labelledby="h-vu">
-              <h2 className="surtitre" id="h-vu">Vu dans un débat</h2>
+              <h2 className="sous-titre" id="h-vu">Vu dans un débat</h2>
               <Link href={`/debats/replays/${r.id}`} className="vu-debat">
                 <span className="vu-debat__img"><img src={r.image} alt="" loading="lazy" /><span className="vu-debat__duree">{r.duree}</span></span>
                 <span><strong>{v.debat.label}</strong><span>Passage vérifié à {v.debat.heure}</span></span>

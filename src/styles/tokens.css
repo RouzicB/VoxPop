@@ -26,8 +26,6 @@
   --teinte-rose: #f2d3c6;
   --teinte-petrole: #d3e0e4;
   --teinte-sauge: #d8dfcf;
-  /* "What you have opened": same colour for every theme, strong enough to stand out from the background ribbon */
-  --teinte-forte-moutarde: #ecc25c;
   --ciel: #f5dfae; /* behind the sun of the home page */
   --voile: rgb(58 38 32 / 45%); /* behind a dialog */
 
@@ -85,6 +83,7 @@
   --ombre-panneau: 0 -8px 32px 0 rgb(58 38 32 / 14%);
 
   /* Layout */
+  --vue: calc(100vw - var(--vue-en-trop, 0px)); /* 100vw, the same with and without a dialog (src/lib/mouvement.ts) */
   --contenu-max: 1200px;
   --marge-mobile: 16px;
   --sous-menu: 20px; /* between the top bar and the page */
@@ -110,7 +109,6 @@
   --teinte-rose: #65372a;
   --teinte-petrole: #1e4857;
   --teinte-sauge: #3f4e33;
-  --teinte-forte-moutarde: #74490f;
   --ciel: #40211b;
   --voile: rgb(8 5 4 / 66%);
   --ombre-carte: 0 12px 28px -8px rgb(0 0 0 / 45%), 0 1px 2px 0 rgb(0 0 0 / 30%);
@@ -145,7 +143,7 @@
 /* …except on the light surfaces (dark line) and on the bars that are the same in both themes */
 :root[data-theme='sombre'] :is(
   .btn--primaire, .btn--sombre, .btn-icone--plein, .puce--actif, .puce--sombre, .etiquette--sombre, .rappel--actif,
-  .entete, .barre-laterale__item--actif, .etapes-parole .actif, .soleil, .une, .toast,
+  .entete, .barre-laterale__item--actif, .choix-theme--actif, .etapes-parole .actif, .soleil, .une, .toast,
   .barre-mobile, .onglets, .pied, .lecteur, .shorts__lecteur, .mini-lecteur
 ) {
   --ic-moutarde: #e0a630;
@@ -156,7 +154,7 @@
 }
 
 /* The open item of the side menu is light: so are its icon circles */
-:root[data-theme='sombre'] .barre-laterale__item--actif .pastille {
+:root[data-theme='sombre'] :is(.barre-laterale__item--actif, .choix-theme--actif) .pastille {
   --teinte-moutarde: #f5dfae;
   --teinte-rose: #f2d3c6;
   --teinte-petrole: #d3e0e4;

@@ -51,8 +51,9 @@ export function CarteShort({ short, petite }: { short: Short; petite?: boolean }
   );
 }
 
-export function CarteProposition({ candidat, texte, lien, compacte }: {
-  candidat: Candidat; texte: string | null; lien?: string; compacte?: boolean;
+/** officiel: opens the official text of this proposal. */
+export function CarteProposition({ candidat, texte, lien, compacte, officiel }: {
+  candidat: Candidat; texte: string | null; lien?: string; compacte?: boolean; officiel?: () => void;
 }) {
   const p = partiDe(candidat);
   const corps = (
@@ -68,8 +69,13 @@ export function CarteProposition({ candidat, texte, lien, compacte }: {
       <span className="carte-prop__trait" aria-hidden />
       <span className={cx('carte-prop__texte', !texte && 'muet')}>{texte ? <TexteGlossaire>{texte}</TexteGlossaire> : PAS_DE_PROPOSITION}</span>
       {lien && texte && (
-        <span className="carte-prop__details">
-          Détails <Icon name="chevron-right" size={16} />
+        <span className="carte-prop__bas">
+          <span className="carte-prop__details">Détails <Icon name="chevron-right" size={16} /></span>
+          {officiel && (
+            <button type="button" className="carte-prop__officiel" aria-haspopup="dialog" onClick={officiel}>
+              <Icon name="file-text" size={16} /> Texte officiel<span className="sr-only"> de {nomComplet(candidat)}</span>
+            </button>
+          )}
         </span>
       )}
     </>
@@ -88,15 +94,14 @@ export function CarteProposition({ candidat, texte, lien, compacte }: {
 export function CarteCandidat({ candidat }: { candidat: Candidat }) {
   const p = partiDe(candidat);
   return (
-    <Link href={`/candidats/${candidat.id}`} className="carte carte-candidat" onClick={(e) => partirDuPortrait(e.currentTarget)}>
+    <Link href={`/candidats/${candidat.id}`} className="carte-candidat" onClick={(e) => partirDuPortrait(e.currentTarget)}>
       <span className="carte-candidat__photo">
-        <Portrait src={candidat.photo} taille={96} className="arche" />
+        <Portrait src={candidat.photo} taille={120} className="arche" />
         <img src={p.embleme} alt={p.sigle} className="embleme carte-candidat__embleme" width={30} height={30} loading="lazy" />
       </span>
       <strong>{nomComplet(candidat)}</strong>
       <span className="carte-candidat__parti">{p.nom}</span>
       <span className="carte-candidat__role">{ageEtFonction(candidat)}</span>
-      <span className="carte-candidat__voir">Voir la fiche <Icon name="chevron-right" size={14} /></span>
     </Link>
   );
 }

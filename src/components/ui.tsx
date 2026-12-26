@@ -2,18 +2,18 @@
 // UI/Interrupteur, UI/Verdict, cards, section heads, sources…).
 import { Fragment, useEffectEvent, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Link } from './Lien';
 import { Icon } from './icons/Icon';
 import type { IconName } from './icons/iconData';
 import { bloquerDefilement, revenir, useSortie } from '../lib/mouvement';
+import { handleDe } from '../lib/routes';
 import { cx, partager } from '../lib/utils';
 import { useStore } from '../state/store';
 import { VERDICTS, type Verdict } from '../data/verifications';
 import { TERMES } from '../data/glossaire';
 import { useUI } from '../state/ui';
-import { nbSujets, type Theme } from '../data/themes';
-import coin56 from '../assets/motifs/debats-coin-56.svg';
+import type { Theme } from '../data/themes';
 
 /* ---------- Button ---------- */
 
@@ -74,8 +74,9 @@ export function BoutonIcone({ icone, label, onClick, className, taille = 44, ico
 
 /* ---------- Chips / segmented ---------- */
 
-export function Puce({ actif, onClick, icone, children, compte, to }: {
-  actif?: boolean; onClick?: () => void; icone?: IconName; children: ReactNode; compte?: number; to?: string;
+/** remplace: the link takes the place of the current page in the history (one more tab of the same page). */
+export function Puce({ actif, onClick, icone, children, compte, to, remplace }: {
+  actif?: boolean; onClick?: () => void; icone?: IconName; children: ReactNode; compte?: number; to?: string; remplace?: boolean;
 }) {
   const inner = (
     <>
@@ -86,7 +87,7 @@ export function Puce({ actif, onClick, icone, children, compte, to }: {
   );
   if (to)
     return (
-      <Link href={to} className={cx('puce', actif && 'puce--actif')} aria-current={actif ? 'page' : undefined}>
+      <Link href={to} replace={remplace} className={cx('puce', actif && 'puce--actif')} aria-current={actif ? 'page' : undefined}>
         {inner}
       </Link>
     );
@@ -242,9 +243,10 @@ export type Miette = { label: string; to?: string };
 /** Desktop "Retour | A › B › C" bar. */
 export function FilAriane({ miettes, className }: { miettes: Miette[]; className?: string }) {
   const router = useRouter();
+  const { retour } = handleDe(usePathname());
   return (
     <nav className={cx('fil', 'desktop-only', className)} aria-label="Fil d’Ariane">
-      <button type="button" className="fil__retour" onClick={() => revenir(router)}>
+      <button type="button" className="fil__retour" onClick={() => revenir(router, retour)}>
         <Icon name="arrow-left" size={16} />
         Retour
       </button>
@@ -288,14 +290,15 @@ export function Sources({ texte, url, titre = 'Sources', className }: { texte: s
 
 /** Page banner, after the cards of the brand guide: a frame, the pattern of the page over the whole width, the title below.
  * The patterns are masks (src/assets/motifs/page-*.svg), coloured in ui.css for both themes.
- * Comprendre draws the same shapes everywhere: `sujet` gives the colours of the section. */
+ * Comprendre, the account and the method each draw the same shapes everywhere: `sujet` gives the colours of the section. */
 export function Bandeau({ page, sujet, titre, children, className }: {
-  page: 'comparer' | 'comprendre' | 'partis' | 'senat' | 'debats' | 'verifier' | 'mon-vote' | 'methode'; sujet?: string; titre: ReactNode; children?: ReactNode; className?: string;
+  page: 'comparer' | 'comprendre' | 'partis' | 'senat' | 'debats' | 'verifier' | 'mon-vote' | 'compte' | 'methode'; sujet?: string; titre: ReactNode; children?: ReactNode; className?: string;
 }) {
   return (
     <header className={cx('bandeau', className)}>
       <div className={cx('bandeau__motif', `bandeau__motif--${page}`, sujet && `motif--${sujet}`)} aria-hidden>
-        {sujet && <><i className="motif__arche" /><i className="motif__disque" /><i className="motif__bloc" /><i className="motif__sol" /></>}
+        {page === 'comprendre' && <><i className="motif__arche" /><i className="motif__disque" /><i className="motif__bloc" /><i className="motif__sol" /></>}
+        {page === 'compte' && <><i className="motif__buste" /><i className="motif__reglage" /><i className="motif__cadenas"><i /></i></>}
       </div>
       <div className="bandeau__cadre">
         <h1 className="bandeau__titre">{titre}</h1>
@@ -309,27 +312,6 @@ export function Bandeau({ page, sujet, titre, children, className }: {
 export const IconeTheme = ({ theme, size = 20 }: { theme: Theme; size?: number }) => (
   <Icon name={theme.icone} size={size} fill="var(--ic-moutarde)" />
 );
-
-/** Themes of one family, in a single card: any number of themes fits. */
-export function CarteFamille({ titre, themes }: { titre: string; themes: Theme[] }) {
-  return (
-    <section className="carte famille">
-      <img src={coin56.src} alt="" className="carte-theme__coin" aria-hidden />
-      <h3 className="famille__titre">{titre}</h3>
-      <ul className="famille__themes">
-        {themes.map((t) => (
-          <li key={t.id}>
-            <Link href={`/comparer/${t.id}`} className="famille__theme">
-              <span className="famille__picto"><IconeTheme theme={t} /></span>
-              <span className="famille__nom"><strong>{t.titre}</strong><span>{nbSujets(t)}</span></span>
-              <Icon name="chevron-right" size={18} className="famille__fleche" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 /* ---------- Glossary-aware text ---------- */
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { analyse } from '../../../data/analyses';
 import { CANDIDATS, nomComplet, partiDe } from '../../../data/candidats';
+import { pagesOfficielles } from '../../../data/documents';
 import { THEMES } from '../../../data/themes';
 import { Candidat } from '../../../ecrans/comparer';
 
@@ -25,5 +26,5 @@ export default async function Page({ params }: Props) {
   // One line per document, even when several proposals quote different pages of it
   const documents = new Map(analyses.flatMap(({ a }) => a?.sources ?? []).map((x) => [x.url.split('#')[0], { ...x, url: x.url.split('#')[0] }]));
   const sources = [...documents.values()].sort((a, b) => a.texte.localeCompare(b.texte, 'fr'));
-  return <Candidat pourToi={pourToi} sources={sources} />;
+  return <Candidat pourToi={pourToi} sources={sources} officiels={pagesOfficielles(c.id)} />;
 }

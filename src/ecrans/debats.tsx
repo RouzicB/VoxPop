@@ -382,9 +382,9 @@ export function Rejoindre() {
     <Page className="rejoindre">
       <FilAriane miettes={[{ label: 'Débats', to: '/debats' }, { label: DIRECT.titre, to: '/debats/direct' }, { label: 'Rejoindre le direct' }]} />
       <div className="auth">
-        <div className="auth__txt">
+        <div className="carte auth__txt">
           <span className="puce puce--sombre"><span className="badge-direct__point" /> En direct : {DIRECT.titre}, {nombre(DIRECT.inscrits)} personnes</span>
-          <h1 className="titre-page">{mode === 'connexion' ? 'Connecte-toi pour rejoindre le direct' : 'Crée ton compte pour rejoindre le direct'}</h1>
+          <h1 className="titre-page">{mode === 'connexion' ? <><span className="insecable">Connecte-toi</span> pour rejoindre le direct</> : 'Crée ton compte pour rejoindre le direct'}</h1>
           <p className="auth__intro">Le chat, les questions aux candidat·es et les votes en direct sont réservés aux comptes vérifiés. C’est ce qui garde les échanges sûrs et représentatifs.</p>
           <ul className="avantages">
             <li><span className="pastille teinte-rose"><Icon name="lock" size={20} /></span><span><strong>Ton anonymat est protégé</strong>Tu apparais avec un pseudo de ton choix. Ton nom et ton e-mail ne sont jamais affichés, ni transmis aux partis ou aux candidat·es.</span></li>
