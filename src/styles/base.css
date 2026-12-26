@@ -13,6 +13,44 @@ html {
   overflow-y: scroll;
 }
 
+/* Scrollbars: a thin rounded bar without arrows. With a mouse only: phones draw their own, over the page.
+   Older Safari versions keep theirs: they do not know scrollbar-width, which hides the bar of the rails. */
+@supports (scrollbar-width: none) {
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    /* Inside a frame, the bar stops before the rounded corners */
+    :not(html)::-webkit-scrollbar-track {
+      margin: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      min-height: 48px;
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background: var(--defil) content-box;
+    }
+    ::-webkit-scrollbar-thumb:is(:hover, :active) {
+      background-color: var(--texte-secondaire);
+    }
+  }
+}
+
+/* Firefox */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--defil) transparent;
+  }
+  :is(.officiel__cadre, .liste__panneau, .feuille__corps) {
+    scrollbar-width: thin;
+  }
+}
+
 body {
   margin: 0;
   min-height: 100vh;

@@ -2,7 +2,7 @@
 // Same frame for every candidate. A picture is only downloaded when it is opened (eco-design).
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Bouton, BoutonIcone, Feuille, Portrait } from './ui';
-import { Icon } from './icons/Icon';
+import { ListeDeroulante, type GroupeListe } from './ListeDeroulante';
 import { cx } from '../lib/utils';
 import type { PageOfficielle } from '../data/documents';
 import { CANDIDATS_PAR_ID, nomComplet } from '../data/candidats';
@@ -33,6 +33,17 @@ export function TexteOfficiel({ pages, depart = 0, onClose }: { pages: PageOffic
   const resume = sujet.propositions[p.candidat]!;
   const plusieursCandidats = pages.some((x) => x.candidat !== p.candidat);
   const plusieursSujets = pages.some((x) => x.sujet !== p.sujet);
+  // The candidates of a comparison, the documents of one proposal, or all the subjects of a candidate by theme
+  const groupes: GroupeListe[] = plusieursCandidats || !plusieursSujets
+    ? [{ options: pages.map((x, n) => {
+        const autre = CANDIDATS_PAR_ID[x.candidat];
+        return plusieursCandidats ? { valeur: n, label: nomComplet(autre) + memeSuite(pages, n), photo: autre.photo } : { valeur: n, label: `Document ${n + 1}` };
+      }) }]
+    : THEMES.map((t) => ({
+        titre: t.titre,
+        icone: t.icone,
+        options: pages.flatMap((x, n) => { const { t: sien, s } = SUJETS.get(x.sujet)!; return sien === t ? [{ valeur: n, label: s.titre + memeSuite(pages, n) }] : []; }),
+      })).filter((g) => g.options.length);
 
   // Zooming brings the point that was pressed to the middle. With the button: from the top left corner.
   useLayoutEffect(() => {
@@ -50,7 +61,7 @@ export function TexteOfficiel({ pages, depart = 0, onClose }: { pages: PageOffic
   };
   // Once zoomed in, the arrows move the picture
   const fleches = useEffectEvent((e: KeyboardEvent) => {
-    if (zoom || pages.length < 2 || (e.target as HTMLElement).tagName === 'SELECT') return;
+    if (zoom || pages.length < 2) return;
     if (e.key === 'ArrowRight') aller(i + 1);
     if (e.key === 'ArrowLeft') aller(i - 1);
   });
@@ -84,19 +95,7 @@ export function TexteOfficiel({ pages, depart = 0, onClose }: { pages: PageOffic
         {pages.length > 1 && (
           <div className="officiel__nav">
             <BoutonIcone icone="chevron-left" label="Texte précédent" onClick={() => aller(i - 1)} />
-            <label className="officiel__choix">
-              <span className="sr-only">Choisir un texte</span>
-              <select value={i} onChange={(e) => aller(Number(e.target.value))}>
-                {plusieursCandidats || !plusieursSujets
-                  ? pages.map((x, n) => <option key={x.candidat + x.image} value={n}>{plusieursCandidats ? nomComplet(CANDIDATS_PAR_ID[x.candidat]) : `Document ${n + 1}`}{memeSuite(pages, n)}</option>)
-                  : THEMES.filter((t) => pages.some((x) => SUJETS.get(x.sujet)!.t === t)).map((t) => (
-                      <optgroup key={t.id} label={t.titre}>
-                        {pages.map((x, n) => SUJETS.get(x.sujet)!.t === t && <option key={x.sujet + x.image} value={n}>{SUJETS.get(x.sujet)!.s.titre}{memeSuite(pages, n)}</option>)}
-                      </optgroup>
-                    ))}
-              </select>
-              <Icon name="chevron-down" size={18} />
-            </label>
+            <ListeDeroulante label="Choisir un texte" valeur={i} groupes={groupes} onChange={aller} className="officiel__choix" />
             <p className="officiel__rang" aria-live="polite">{i + 1} sur {pages.length}</p>
             <BoutonIcone icone="chevron-right" label="Texte suivant" onClick={() => aller(i + 1)} />
           </div>

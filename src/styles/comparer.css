@@ -978,20 +978,20 @@
 
 /* ---------- Official text, as a picture ---------- */
 .officiel {
+  --rang: 4.55rem; /* room for « 41 sur 41 » */
   height: 94vh;
   height: 94dvh;
   max-height: none;
 }
 
-/* The name and the cross on one line: more room for the picture */
+/* The name and the cross on one line: more room for the picture. A margin, not a padding: the title must not cover the cross. */
 .officiel .feuille__haut {
   margin-bottom: -36px;
 }
 
 .officiel .feuille__titre {
   min-height: 40px;
-  margin-bottom: 14px;
-  padding-right: 48px;
+  margin: 0 48px 14px 0;
 }
 
 .officiel__qui {
@@ -1022,6 +1022,7 @@
 
 /* Fills the sheet. On a very small screen it scrolls rather than crush the picture. */
 .officiel__contenu {
+  position: relative;
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
@@ -1040,43 +1041,33 @@
   background: var(--fond-carte);
 }
 
+/* The list opens over the picture and stays inside the window */
 .officiel__choix {
-  position: relative;
-  display: flex;
+  position: static;
   flex: 1;
-  align-items: center;
-  min-width: 0;
 }
 
-.officiel__choix select {
-  width: 100%;
-  height: 44px;
-  padding: 0 40px 0 18px;
-  overflow: hidden;
-  appearance: none;
-  border: 1px solid var(--bordure);
-  border-radius: var(--r-pill);
-  background: var(--fond-carte);
-  font-weight: 600;
-  font-size: 0.9375rem;
-  text-overflow: ellipsis;
-  color: var(--texte-principal);
-  cursor: pointer;
-}
-
-.officiel__choix :is(option, optgroup) {
-  background: var(--fond-carte);
-  color: var(--texte-principal);
-}
-
-.officiel__choix svg {
+.officiel__choix .liste__voile {
   position: absolute;
-  right: 14px;
-  pointer-events: none;
+  inset: 44px 0 0;
+}
+
+.officiel__choix .liste__panneau {
+  inset: 52px 0 auto;
+  max-height: min(460px, 100% - 60px);
+}
+
+@media (min-width: 600px) {
+  /* Under its button: the arrow on the left, the number and the arrow on the right */
+  .officiel__choix .liste__panneau {
+    left: 52px;
+    right: calc(var(--rang) + 60px);
+  }
 }
 
 .officiel__rang {
-  min-width: 5.2em;
+  flex-shrink: 0;
+  width: var(--rang);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -1147,6 +1138,14 @@
   box-shadow: var(--ombre-carte);
 }
 
+/* Clear of the scrollbars */
+@media (hover: hover) and (pointer: fine) {
+  .officiel__zoom {
+    right: 22px;
+    bottom: 22px;
+  }
+}
+
 .officiel__source {
   display: flex;
   align-items: center;
@@ -1173,8 +1172,10 @@
 }
 
 @media (max-width: 959px) {
+  .officiel {
+    --rang: 3.75rem;
+  }
   .officiel__rang {
-    min-width: 4.6em;
     font-size: 0.8125rem;
   }
 }
