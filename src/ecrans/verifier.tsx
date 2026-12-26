@@ -59,7 +59,7 @@ export function Verifier() {
 
   return (
     <Page className="verifier">
-      <Bandeau titre="Tu as vu passer une info ?" intro="Colle un lien ou écris la phrase : on te dit si elle a déjà été vérifiée." motif="nuit" etroit className="bandeau--carte-mobile">
+      <Bandeau page="verifier" titre="Tu as vu passer une info ?" className="bandeau--carte-mobile">
         <form className="recherche-verif" onSubmit={soumettre} role="search">
           <label className="sr-only" htmlFor="verif-q">Lien ou phrase à vérifier</label>
           <span className="recherche-verif__champ">
@@ -79,7 +79,7 @@ export function Verifier() {
             <ul className="grille-verifs">{resultat.liste.map((v) => <li key={v.id}><CarteVerif v={v} /></li>)}</ul>
           ) : (
             <div className="carte carte-pad">
-              <Vide icone="scan-search" titre="On n’a pas encore vérifié cette info" texte="Envoie-la-nous : on répond en 48 h. C’est anonyme." />
+              <Vide icone="scan-search" titre="On n’a pas encore vérifié cette info" texte="Envoie-la-nous : on répond en 48 h. C’est anonyme." />
               <Bouton icone="send" onClick={() => ouvrir({ type: 'demander-verif', texte: resultat.q })}>Demander une vérification</Bouton>
             </div>
           )}
@@ -118,7 +118,7 @@ export function Verifier() {
           <span className="pastille pastille--grande teinte-petrole"><Icon name="send" size={22} /></span>
           <div>
             <h2 id="h-pas-encore">Pas encore vérifiée ?</h2>
-            <p>Envoie-la-nous, on répond en 48 h.<span className="desktop-only"> C’est anonyme.</span></p>
+            <p>Envoie-la-nous, on répond en 48 h.<span className="desktop-only"> C’est anonyme.</span></p>
           </div>
           <Bouton variante="contour" pleine className="desktop-only" onClick={() => ouvrir({ type: 'demander-verif', texte: q || undefined })}>Demander une vérification</Bouton>
           <button type="button" className="encart-demande__mobile mobile-only" aria-label="Demander une vérification" onClick={() => ouvrir({ type: 'demander-verif', texte: q || undefined })}>

@@ -133,12 +133,12 @@ export function MonVote() {
   const gardes = enregistres.filter(existeEncore);
   return (
     <Page className="mon-vote">
-      <Bandeau titre="Prêt·e à voter ?" intro="4 étapes pour être sûr·e de pouvoir voter. Aucune ne demande pour qui tu votes." motif="soleil-levant">
+      <Bandeau page="mon-vote" titre="Prêt·e à voter ?">
         <div className="mon-vote__progres">
           <span className="mon-vote__barre" role="progressbar" aria-valuemin={0} aria-valuemax={4} aria-valuenow={faites} aria-label="Étapes faites">
             <span style={{ width: `${(faites / 4) * 100}%` }} />
           </span>
-          <strong>{faites} / 4</strong>
+          <strong>{faites} / 4 étapes</strong>
         </div>
       </Bandeau>
 

@@ -11,6 +11,12 @@ import imgQuestions from '../assets/img/chapitre-questions.webp';
 
 export const NOTE_EXEMPLE = 'Débat d’exemple, pour montrer comment VoxPop fonctionnera. Aucun vrai candidat n’y participe.';
 
+/** Days are written "2027-01-14". Names spelled out here: same text on the server and in every browser. */
+export const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+export const jourMois = (jour: string) => `${Number(jour.slice(8))} ${MOIS[Number(jour.slice(5, 7)) - 1].toLowerCase()}`;
+export const dateLongue = (jour: string) => `${JOURS[new Date(jour).getUTCDay()]} ${jourMois(jour)}`;
+
 export type Intervenant = { lettre: string; minutes: number };
 export const nomInvite = (lettre: string) => `Invité·e ${lettre}`;
 
@@ -27,12 +33,14 @@ export const DIRECT = {
   id: 'emploi-des-jeunes',
   titre: 'Emploi des jeunes',
   image: imgEmploi.src,
+  jour: '2027-01-07',
   depuis: '20 h',
   minutes: 42,
   horloge: '42:10',
   spectateurs: 2340,
   inscrits: 1240,
-  invites: '5 invité·es, 2 jeunes tirés au sort, 1 journaliste et 1 experte',
+  resume: 'Stages, alternance, premier emploi : pose ta question et suis les temps de parole.',
+  invites: '5\u00a0invité·es, 2\u00a0jeunes tirés au sort, 1\u00a0journaliste et 1\u00a0experte',
   sousTitre: '… rémunérer les stages dès le premier mois.',
   intervenants: [
     { lettre: 'A', minutes: 6 },
@@ -59,26 +67,19 @@ export const DIRECT = {
   ] as Question[],
 };
 
-export type DebatAVenir = {
-  id: string;
-  jour: string; // JEU / NOV
-  num: string;
-  titre: string;
-  detail: string;
-  date: string;
-};
+export type DebatAVenir = { id: string; jour: string; heure: string; titre: string; invites: string };
 
 export const AGENDA: DebatAVenir[] = [
-  { id: 'climat-transports', jour: 'Jeu', num: '30', titre: 'Climat et transports', detail: 'À 20 h, 6 invité·es', date: 'jeudi 30 octobre à 20 h' },
-  { id: 'sante-des-jeunes', jour: 'Nov', num: '6', titre: 'Santé mentale des jeunes', detail: 'À 20 h, invitations en cours', date: 'jeudi 6 novembre à 20 h' },
-  { id: 'europe-mobilite', jour: 'Nov', num: '13', titre: 'Europe et mobilité', detail: 'À 20 h, invitations en cours', date: 'jeudi 13 novembre à 20 h' },
+  { id: 'climat-transports', jour: '2027-01-14', heure: '20\u00a0h', titre: 'Climat et transports', invites: '6 invité·es' },
+  { id: 'sante-des-jeunes', jour: '2027-01-21', heure: '20\u00a0h', titre: 'Santé mentale des jeunes', invites: 'Invitations en cours' },
+  { id: 'europe-mobilite', jour: '2027-01-28', heure: '20\u00a0h', titre: 'Europe et mobilité', invites: 'Invitations en cours' },
 ];
 
 /** Next debate shown on the home page (before the live one starts). */
 export const PROCHAIN = {
   id: 'emploi-des-jeunes',
   jour: 'Jeu',
-  num: '23',
+  num: '7',
   heure: '20 h',
   titre: 'Emploi des jeunes',
   detail: '5 invité·es et 2 jeunes citoyens',
@@ -88,7 +89,8 @@ export const PROCHAIN = {
 export type Replay = {
   id: string;
   titre: string;
-  date: string;
+  resume: string;
+  jour: string;
   duree: string;
   image: string;
   dureeSecondes: number;
@@ -103,7 +105,8 @@ export const REPLAYS: Replay[] = [
   {
     id: 'logement-etudiant',
     titre: 'Logement étudiant',
-    date: '14 octobre',
+    resume: 'Loyers, aides au logement et logement social.',
+    jour: '2026-12-17',
     duree: '1 h 10',
     image: imgLogementDebat.src,
     dureeSecondes: 4200,
@@ -131,7 +134,8 @@ export const REPLAYS: Replay[] = [
   {
     id: 'etudes-et-bourses',
     titre: 'Études et bourses',
-    date: '7 octobre',
+    resume: 'Montant des bourses, Parcoursup et vie étudiante.',
+    jour: '2026-12-10',
     duree: '1 h 05',
     image: imgQuestions.src,
     dureeSecondes: 3900,

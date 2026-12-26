@@ -1,12 +1,12 @@
 /* Home page: opening with the sun, "Qui propose ça ?", then reading and watching kept apart. */
 
 .accueil {
-  gap: 36px;
+  gap: 44px;
 }
 
 @media (min-width: 960px) {
   .accueil {
-    gap: 56px;
+    gap: 68px;
   }
 }
 
@@ -45,7 +45,7 @@
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   margin-top: 6px;
 }
 
@@ -243,7 +243,7 @@
 }
 
 .regarder .entete-section {
-  margin-bottom: 14px;
+  margin-bottom: 20px;
 }
 
 .regarder__videos {
@@ -372,7 +372,7 @@
 }
 
 .accueil__section > .titre-section {
-  margin-bottom: 12px;
+  margin-bottom: 18px;
 }
 
 @media (min-width: 960px) {
@@ -389,7 +389,7 @@
 @media (min-width: 1180px) {
   .galerie {
     grid-template-columns: repeat(10, 1fr);
-    gap: 16px;
+    gap: 18px;
   }
 }
 

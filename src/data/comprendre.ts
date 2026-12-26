@@ -9,6 +9,7 @@ import imgVoteBlanc from '../assets/img/vote-blanc.webp';
 import imgProcuration from '../assets/img/procuration.webp';
 import imgQuiPeutVoter from '../assets/img/qui-peut-voter.webp';
 import imgSenat from '../assets/img/senat.webp';
+import imgResultats from '../assets/img/resultats.webp'; // picture taken from the video itself
 import imgClimat from '../assets/img/climat.webp';
 import imgBourses from '../assets/img/bourses.webp';
 import imgLogement from '../assets/img/logement.webp';
@@ -80,7 +81,7 @@ export const VIDEOS: Video[] = [
     'Le Conseil constitutionnel veille au bon déroulement de l’élection, du dépôt des candidatures aux résultats.',
     ['Il vérifie les parrainages et publie la liste des candidats', 'Il examine les réclamations', 'Il proclame les résultats officiels'],
     'Conseil constitutionnel'),
-  v('lire-les-resultats', 'Comment lire les résultats\u00a0?', 'Le jour du vote', undefined,
+  v('lire-les-resultats', 'Comment lire les résultats\u00a0?', 'Le jour du vote', imgResultats.src,
     'Inscrits, votants, exprimés\u00a0: les résultats se lisent en trois chiffres.',
     ['Les pourcentages se calculent sur les exprimés', 'L’abstention se calcule sur les inscrits', 'Les blancs et nuls sont publiés à part'],
     'ministère de l’Intérieur, Conseil constitutionnel'),

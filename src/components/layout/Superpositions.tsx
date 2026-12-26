@@ -96,7 +96,7 @@ function Signaler({ d }: { d: Extract<Dialogue, { type: 'signaler-message' | 'si
                   : { titre: d.titre, detail: `${motif}, aujourd’hui`, statut: 'Reçu' },
               );
               fermer();
-              toast('Signalement envoyé. Merci, on le relit sous 48 h.', 'flag');
+              toast('Signalement envoyé. Merci, on le relit sous 48 h.', 'flag');
               if (message) router.push('/debats/direct/signalement');
             }}
           >
@@ -153,7 +153,6 @@ function ReglagesLecture() {
           { v: 'haute', label: 'Haute (720p, consomme plus)' },
         ]}
       />
-      <p className="feuille__note">Ces choix s’appliquent à toutes les vidéos. Tu les retrouves dans Compte et préférences.</p>
     </Feuille>
   );
 }
@@ -214,7 +213,7 @@ function Accessibilite() {
   const [motif, setMotif] = useState('Texte trop petit ou peu contrasté');
   const [detail, setDetail] = useState('');
   return (
-    <Feuille ouvert onClose={fermer} surTitre="Accessibilité" surIcone="accessibility" titre="Qu’est-ce qui te gêne ?" pied={<Bouton pleine icone="send" onClick={() => { fermer(); toast('Signalement envoyé. Merci, on le relit sous 48 h.', 'flag'); }}>Envoyer</Bouton>}>
+    <Feuille ouvert onClose={fermer} surTitre="Accessibilité" surIcone="accessibility" titre="Qu’est-ce qui te gêne ?" pied={<Bouton pleine icone="send" onClick={() => { fermer(); toast('Signalement envoyé. Merci, on le relit sous 48 h.', 'flag'); }}>Envoyer</Bouton>}>
       <ListeRadio
         nom="a11y"
         label="Problème"
@@ -253,7 +252,7 @@ function DemanderVerif({ texte }: { texte?: string }) {
           onClick={() => {
             ajouterSignalement({ titre: `« ${info.trim().replace(/^«\s*|\s*»$/g, '')} »`, detail: 'Demande de vérification, aujourd’hui', statut: 'En cours' });
             fermer();
-            toast('Demande envoyée. On te répond sous 48 h.', 'send');
+            toast('Demande envoyée. On te répond sous 48 h.', 'send');
           }}
         >
           Envoyer la demande
@@ -275,7 +274,7 @@ function DemanderVerif({ texte }: { texte?: string }) {
         <span>Me prévenir quand c’est vérifié</span>
         <Interrupteur label="Me prévenir quand c’est vérifié" actif={prevenir} onChange={setPrevenir} />
       </div>
-      <p className="feuille__note">Délai moyen visé : 48 h. Retrouve ta demande dans Compte › Mes signalements.</p>
+      <p className="feuille__note">Délai moyen visé : 48 h. Retrouve ta demande dans Compte › Mes signalements.</p>
     </Feuille>
   );
 }

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '../components/Lien';
 import { Icon } from '../components/icons/Icon';
 import { BarreComprendre } from '../components/BarreComprendre';
-import { Bouton, Portrait, TexteGlossaire } from '../components/ui';
+import { Bandeau, Bouton, Portrait, TexteGlossaire } from '../components/ui';
 import { Page } from '../components/layout/Layout';
 import { cx, melanger, useHydrate } from '../lib/utils';
 import { CANDIDATS, CANDIDATS_PAR_ID, nomComplet, partiDe, type CandidatId } from '../data/candidats';
@@ -57,10 +57,7 @@ export function Quiz() {
       <div className="mise-en-page-laterale">
         <BarreComprendre actif="quiz" />
         <div className="page-quiz__principal">
-          <header className="page-quiz__entete">
-            <h1 className="titre-page">Teste tes connaissances</h1>
-            <p>{PAR_SERIE} vraies propositions, une par candidat. À toi de trouver qui les défend.</p>
-          </header>
+          <Bandeau page="comprendre" sujet="quiz" titre="Teste tes connaissances" />
           {fini ? (
             <Bilan
               key={partie}

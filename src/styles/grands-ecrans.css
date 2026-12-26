@@ -9,17 +9,6 @@
     --contenu-max: min(1200px + (100vw - 1440px) * 0.35, 1600px);
   }
 
-  .bandeau {
-    grid-template-columns: 1fr 37%;
-  }
-  .bandeau--etroit {
-    grid-template-columns: 1fr 32%;
-  }
-
-  .direct-une {
-    grid-template-columns: 64% 1fr;
-  }
-
   .auth {
     grid-template-columns: 1fr minmax(480px, 40%);
   }
@@ -33,6 +22,10 @@
 }
 
 @media (min-width: 1700px) {
+  /* The words of a short start under the logo: at the edge of the screen they would be too far from the video */
+  .shorts__fiche {
+    margin-left: calc((100vw - var(--contenu-max)) / 2 - 32px);
+  }
   .mise-en-page-laterale {
     grid-template-columns: 300px 1fr;
     gap: 36px;
@@ -52,7 +45,7 @@
     flex: 1;
   }
   .glossaire__grille {
-    grid-template-columns: 36px 1fr 340px;
+    grid-template-columns: 36px minmax(0, 1fr) 300px;
   }
   .grille-partis,
   .grille-videos {

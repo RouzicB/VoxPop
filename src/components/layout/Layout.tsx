@@ -1,5 +1,5 @@
 'use client';
-// App shell: floating pill header (desktop), title/back bars and bottom tab bar (mobile), footer.
+// App shell: top bar (desktop), title/back bars and bottom tab bar (mobile), footer.
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Link } from '../Lien';
@@ -45,23 +45,33 @@ export function Logo({ taille = 34, texte = true }: { taille?: number; texte?: b
   );
 }
 
+/** The sun of the bars stays where it was when the page is outside the five sections: it sets there, and rises there again. */
+function useDernierRang(rang: number) {
+  const [dernier, setDernier] = useState(Math.max(0, rang));
+  if (rang >= 0 && rang !== dernier) setDernier(rang);
+  return dernier;
+}
+
+/** Same dark panel and same sun as on phones. */
 function EnteteDesktop() {
   const pathname = usePathname();
   const actif = ongletDe(pathname);
+  const dernier = useDernierRang(ONGLETS.findIndex((o) => o.id === actif));
+  const surMonVote = pathname === '/mon-vote';
   const { setRecherche } = useUI();
   const { compte } = useStore();
   return (
     <header className="entete desktop-only">
-      <div className="entete__pilule">
+      <div className="entete__contenu">
         <Link href="/" className="entete__logo" aria-label="VoxPop, accueil">
           <Logo />
         </Link>
         <nav aria-label="Navigation principale">
-          <ul className="entete__onglets">
-            {ONGLETS.map((o) => (
+          <ul className={cx('entete__onglets', !actif && 'entete__onglets--couche')}>
+            {ONGLETS.map((o, i) => (
               <li key={o.id}>
                 <Link href={o.to} className={cx('entete__onglet', actif === o.id && 'entete__onglet--actif')} aria-current={actif === o.id ? 'page' : undefined}>
-                  <Icon name={o.icone} size={18} />
+                  <span className={cx('entete__icone', dernier === i && 'entete__icone--soleil')}><Icon name={o.icone} size={18} /></span>
                   {o.label}
                 </Link>
               </li>
@@ -72,8 +82,8 @@ function EnteteDesktop() {
           <Icon name="search" size={18} />
           <span>Rechercher…</span>
         </button>
-        <Link href="/mon-vote" className={cx('entete__monvote', pathname === '/mon-vote' && 'entete__monvote--actif')}>
-          <Icon name="vote" size={18} color="currentColor" />
+        <Link href="/mon-vote" className={cx('entete__monvote', surMonVote && 'entete__monvote--actif')} aria-current={surMonVote ? 'page' : undefined}>
+          <Icon name="vote" size={18} />
           Mon vote
         </Link>
         <Link href="/compte" className={cx('entete__compte', compte && 'entete__compte--connecte')} aria-label={compte ? `Mon compte (${compte.pseudo})` : 'Compte et préférences'}>
@@ -193,8 +203,7 @@ function BarreOnglets() {
   if (arrivee !== pathname) { setArrivee(pathname); setVise(null); }
   const montre = vise ?? actif;
   const rang = ONGLETS.findIndex((o) => o.id === montre);
-  const [dernier, setDernier] = useState(Math.max(0, rang));
-  if (rang >= 0 && rang !== dernier) setDernier(rang);
+  const dernier = useDernierRang(rang);
   return (
     <nav className="onglets mobile-only" aria-label="Navigation principale">
       <ul className={cx(rang < 0 && 'onglets--couche')} style={{ '--rang': dernier } as CSSProperties}>
@@ -235,7 +244,9 @@ const PIED: { titre: string; liens: [string, string][] }[] = [
   },
 ];
 
+/** The top bar, mirrored. */
 function Pied() {
+  const pathname = usePathname();
   return (
     <footer className="pied desktop-only">
       <div className="pied__fond" style={{ backgroundImage: `url("${frise.src}")` }} aria-hidden />
@@ -250,7 +261,7 @@ function Pied() {
               <p className="pied__titre">{c.titre}</p>
               <ul>
                 {c.liens.map(([l, to]) => (
-                  <li key={l}><Link href={to}>{l}</Link></li>
+                  <li key={l}><Link href={to} aria-current={to === pathname ? 'page' : undefined}>{l}</Link></li>
                 ))}
               </ul>
             </div>

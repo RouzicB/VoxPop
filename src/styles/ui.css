@@ -102,7 +102,7 @@
 .puces {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .puces--rail {
@@ -607,6 +607,12 @@
   padding: 20px;
 }
 
+@media (min-width: 960px) {
+  .carte-pad {
+    padding: 24px;
+  }
+}
+
 .surtitre {
   font-weight: 600;
   font-size: 0.75rem;
@@ -657,7 +663,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 18px;
 }
 
 .titre-section {
@@ -783,69 +789,181 @@ a.sources:hover {
 
 /* Banner with motif */
 .bandeau {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr;
-  overflow: hidden;
+  padding: 10px 10px 0;
+  border: 1px solid var(--bordure);
   border-radius: var(--r-panel);
-  background: var(--fond-accentue);
+  background: var(--fond-carte);
+  box-shadow: var(--ombre-carte);
 }
 
-.bandeau__texte {
+.bandeau__motif {
+  --encre: var(--palette-chocolat);
+  --papier: var(--palette-lin);
+  height: 124px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--papier);
+}
+
+.bandeau__motif::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--encre);
+  mask: center / cover no-repeat;
+}
+
+.bandeau__motif--comparer { --encre: var(--palette-sauge); }
+.bandeau__motif--partis { --encre: var(--palette-petrole); }
+.bandeau__motif--senat { --encre: var(--palette-terracotta); --papier: var(--palette-rose); }
+.bandeau__motif--methode { --encre: var(--palette-moutarde); }
+
+/* Always whole checks, whatever the width */
+.bandeau__motif--comparer::before { mask: url('../assets/motifs/page-damier.svg') 0 0 / 62px 62px round; }
+.bandeau__motif--partis::before { mask-image: url('../assets/motifs/page-cercles.svg'); }
+.bandeau__motif--senat::before { mask-image: url('../assets/motifs/page-sieges.svg'); }
+.bandeau__motif--debats::before { mask-image: url('../assets/motifs/page-ondes.svg'); }
+.bandeau__motif--methode::before { mask-image: url('../assets/motifs/page-petales.svg'); }
+
+/* Several inks: a picture, not a mask */
+.bandeau__motif--mon-vote::before,
+.bandeau__motif--verifier::before {
+  background: url('../assets/motifs/page-arches.svg') center / cover no-repeat;
+  mask: none;
+}
+/* Lays itself out in its frame: no crop */
+.bandeau__motif--verifier::before {
+  background-image: url('../assets/motifs/page-echos.svg');
+  background-size: 100% 100%;
+}
+
+/* Tiles: whole ones from the left edge */
+:is(.bandeau__motif--partis, .bandeau__motif--methode)::before {
+  mask-position: left;
+}
+
+/* Bright stripes would dazzle at night: dark paper, softer inks */
+:root[data-theme='sombre'] .bandeau__motif { --papier: #1a120f; }
+:root[data-theme='sombre'] .bandeau__motif--debats { --encre: #a9714c; }
+:root[data-theme='sombre'] .bandeau__motif--partis { --encre: #4f8ba3; }
+:root[data-theme='sombre'] .bandeau__motif--senat { --papier: #4a271d; }
+:root[data-theme='sombre'] .bandeau__motif--verifier::before { background-image: url('../assets/motifs/page-echos-sombre.svg'); }
+
+/* Comprendre, after the brand guide: an arch, a disc and a block on a checked floor, once each.
+   The drawing is the same in every section, the colours change. */
+.bandeau__motif--comprendre {
+  --sol: var(--palette-chocolat);
+  --case: 11px;
   position: relative;
-  z-index: 1;
+  container-type: size;
+}
+
+.bandeau__motif--comprendre::before {
+  display: none;
+}
+
+.bandeau__motif--comprendre > i {
+  position: absolute;
+  bottom: 0;
+}
+
+.motif__arche {
+  top: 11%;
+  left: 9%;
+  width: min(26cqw, 143cqh);
+  border-radius: 999px 999px 0 0;
+  background: var(--arche);
+}
+
+.bandeau__motif--comprendre > .motif__disque {
+  top: 36%;
+  bottom: auto;
+  left: 47.5%;
+  width: min(11.5cqw, 59cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--disque);
+  transform: translate(-50%, -50%);
+}
+
+.motif__bloc {
+  right: 9%;
+  width: min(31cqw, 205cqh);
+  height: 56%;
+  border-top-left-radius: min(15.5cqw, 51cqh);
+  background: var(--bloc);
+}
+
+.motif__sol {
+  inset-inline: 0;
+  height: calc(var(--case) * 2 - 3px);
+  background: var(--sol);
+  mask: url('../assets/motifs/page-damier.svg') 0 0 / calc(var(--case) * 2) calc(var(--case) * 2);
+  opacity: 0.86;
+}
+
+/* The paper is always one of the three soft colours, the strong ones are for the shapes: the sections go together.
+   Presidential election, institutions, voting and glossary are the four pictures of the brand guide. */
+.motif--election-presidentielle { --papier: var(--palette-lin); --arche: var(--palette-petrole); --disque: var(--palette-moutarde); --bloc: var(--palette-sauge); }
+.motif--institutions { --papier: var(--palette-rose); --arche: var(--palette-terracotta); --disque: var(--palette-lin); --bloc: var(--palette-moutarde); }
+.motif--voter-en-pratique { --papier: var(--palette-sauge); --arche: var(--palette-petrole); --disque: var(--palette-orange); --bloc: var(--palette-lin); }
+.motif--lire-un-programme { --papier: var(--palette-lin); --arche: var(--palette-rose); --disque: var(--palette-moutarde); --bloc: var(--palette-terracotta); }
+.motif--s-informer { --papier: var(--palette-sauge); --arche: var(--palette-lin); --disque: var(--palette-moutarde); --bloc: var(--palette-petrole); }
+.motif--glossaire { --papier: var(--palette-lin); --arche: var(--palette-orange); --disque: var(--palette-moutarde); --bloc: var(--palette-chocolat); }
+.motif--quiz { --papier: var(--palette-rose); --arche: var(--palette-orange); --disque: var(--palette-lin); --bloc: var(--palette-chocolat); }
+
+:root[data-theme='sombre'] .bandeau__motif--comprendre {
+  --palette-petrole: #4f8ba3;
+  --palette-lin: #e4d8c6;
+  --palette-chocolat: #a9714c;
+  --sol: #57443a;
+}
+:root[data-theme='sombre'] :is(.motif--institutions, .motif--quiz) { --papier: #4a271d; --sol: #1a120f; }
+:root[data-theme='sombre'] :is(.motif--voter-en-pratique, .motif--s-informer) { --papier: #3b4433; --sol: #1a120f; }
+
+.bandeau__cadre {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 24px 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 40px;
+  padding: 18px 10px 20px;
+}
+
+.bandeau__cadre .btn-icone {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--bordure);
+  background: var(--fond-principal);
 }
 
 .bandeau__titre {
   font-family: var(--famille-titrage);
   font-weight: 700;
-  font-size: 1.875rem;
+  font-size: 1.75rem;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
-.bandeau__intro {
-  max-width: 660px;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--texte-secondaire);
-}
-
-.bandeau__motif {
-  height: 140px;
-  order: -1;
-}
-
-.bandeau__motif img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 @media (min-width: 960px) {
   .bandeau {
-    grid-template-columns: 1fr 440px;
-    min-height: 300px;
-  }
-  .bandeau--etroit {
-    grid-template-columns: 1fr 380px;
-  }
-  .bandeau__texte {
-    justify-content: center;
-    padding: 40px 56px;
-    gap: 16px;
-  }
-  .bandeau__titre {
-    font-size: 3rem;
+    padding: 14px 14px 0;
   }
   .bandeau__motif {
-    order: 0;
-    height: auto;
+    height: 210px;
+  }
+  .bandeau__motif--comparer::before {
+    mask-size: 105px 105px;
+  }
+  .bandeau__motif--comprendre {
+    --case: 18px;
+  }
+  .bandeau__cadre {
+    min-height: 100px;
+    padding: 22px 22px 24px;
+  }
+  .bandeau__titre {
+    font-size: 2.75rem;
   }
 }
 
@@ -877,7 +995,7 @@ a.sources:hover {
 .familles {
   display: grid;
   grid-auto-rows: 1fr;
-  gap: 12px;
+  gap: 16px;
 }
 
 .famille {
@@ -896,7 +1014,7 @@ a.sources:hover {
 
 .famille__themes {
   display: grid;
-  gap: 2px;
+  gap: 4px;
 }
 
 .famille__theme {
@@ -970,7 +1088,7 @@ a.sources:hover {
 @media (min-width: 1180px) {
   .familles {
     grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
+    gap: 24px;
   }
 }
 
@@ -1006,7 +1124,7 @@ a.sources:hover {
 .carte-video {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
 }
 
@@ -1042,37 +1160,6 @@ a.sources:hover {
   background: linear-gradient(180deg, transparent 50%, rgb(58 38 32 / 45%));
 }
 
-.carte-video__num {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 2px 8px;
-  border-radius: 8px;
-  background: rgb(255 252 247 / 92%);
-  color: var(--palette-chocolat);
-  font-weight: 700;
-  font-size: 0.6875rem;
-}
-
-.carte-video__statut {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 8px;
-  background: var(--palette-sauge);
-  color: var(--palette-chocolat);
-  font-weight: 700;
-  font-size: 0.6875rem;
-}
-
-.carte-video__statut--en-cours {
-  background: var(--palette-moutarde);
-}
-
 .carte-video__progres {
   position: absolute;
   left: 0;
@@ -1092,7 +1179,7 @@ a.sources:hover {
 .carte-video__txt {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   font-size: 0.8125rem;
   color: var(--texte-secondaire);
 }
@@ -1116,7 +1203,7 @@ a.sources:hover {
 .carte-video--h {
   flex-direction: row;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .carte-video--h .carte-video__vignette {
@@ -1178,8 +1265,8 @@ a.sources:hover {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
+  gap: 16px;
+  padding: 20px;
 }
 
 .carte-prop--lien:hover {
@@ -1240,8 +1327,8 @@ a.sources:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 18px 12px 16px;
+  gap: 4px;
+  padding: 20px 14px 18px;
   text-align: center;
 }
 
@@ -1251,7 +1338,7 @@ a.sources:hover {
 
 .carte-candidat__photo {
   position: relative;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .carte-candidat__embleme {
@@ -1283,7 +1370,7 @@ a.sources:hover {
 .carte-candidat__voir {
   display: inline-flex;
   align-items: center;
-  margin-top: 8px;
+  margin-top: 10px;
   font-weight: 600;
   font-size: 0.8125rem;
   color: var(--cta-fond);
@@ -1298,7 +1385,7 @@ a.sources:hover {
   background: #1e1613;
   color: #fffbf5;
   isolation: isolate;
-  scroll-margin-top: 104px; /* below the header when a chapter brings it back into view */
+  scroll-margin-top: var(--colle); /* below the header when a chapter brings it back into view */
 }
 
 .lecteur--vertical {
@@ -1903,7 +1990,7 @@ a.sources:hover {
   align-items: center;
   gap: 12px;
   min-height: 62px;
-  padding: 10px 0;
+  padding: 13px 0;
   border-bottom: 1px solid var(--bordure);
 }
 
@@ -2100,7 +2187,7 @@ a.sources:hover {
   align-items: center;
   gap: 12px;
   min-height: 60px;
-  padding: 10px 0;
+  padding: 13px 0;
   border-bottom: 1px solid var(--bordure);
 }
 

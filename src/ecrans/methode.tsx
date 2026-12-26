@@ -44,7 +44,7 @@ export function Methode() {
   }, [ancre]);
   return (
     <Page className="methode">
-      <Bandeau titre="Comment VoxPop reste neutre" intro="Les mêmes règles pour chaque candidat, et tu peux les vérifier." motif="lune" />
+      <Bandeau page="methode" titre="Comment VoxPop reste neutre" />
       <div className="methode__grille">
         <div className="methode__col">
           <section aria-labelledby="h-regles">

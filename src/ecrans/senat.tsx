@@ -4,8 +4,8 @@ import { useMemo, useState, type PointerEvent } from 'react';
 import { useParams } from 'next/navigation';
 import { Link } from '../components/Lien';
 import { Icon } from '../components/icons/Icon';
-import { Champ, FilAriane, Puce, Segment } from '../components/ui';
-import { BarreComprendre, teinteSujet } from '../components/BarreComprendre';
+import { Bandeau, Champ, FilAriane, Puce, Segment } from '../components/ui';
+import { BarreComprendre } from '../components/BarreComprendre';
 import { Page } from '../components/layout/Layout';
 import { cx, norm } from '../lib/utils';
 import {
@@ -38,21 +38,9 @@ export function Lois() {
     <Page className="lois">
       <div className="mise-en-page-laterale">
         <BarreComprendre actif="senat" />
-        <div>
-          <header className="sujet-entete">
-            <span className={`pastille pastille--grande teinte-${teinteSujet('senat')}`}><Icon name="vote" size={26} /></span>
-            <p className="surtitre">Comprendre</p>
-            <h1 className="titre-page">Lois votées au Sénat</h1>
-            <p className="sujet-entete__desc">Les textes votés en séance publique, du plus récent au plus ancien. Ouvre une loi pour voir le vote de chaque groupe, siège par siège.</p>
-            <ul className="meta-puces">
-              <li>{LOIS.length} textes votés</li>
-              <li>{adoptes} adoptés</li>
-              <li>{LOIS.length - adoptes} rejetés</li>
-              <li>Session 2026-2027</li>
-              <li>Mis à jour le 9 déc.</li>
-            </ul>
-          </header>
-          <div className="filtres">
+        <article className="carte panneau">
+          <Bandeau page="senat" titre="Lois votées au Sénat" />
+          <div className="filtres panneau__section">
             <div className="puces">
               <Puce actif={filtre === 'tous'} onClick={() => setFiltre('tous')} compte={LOIS.length}>Tous</Puce>
               <Puce actif={filtre === 'adoptes'} onClick={() => setFiltre('adoptes')} compte={adoptes}>Adoptés</Puce>
@@ -67,7 +55,7 @@ export function Lois() {
           {mois.map((m) => {
             const duMois = liste.filter((l) => l.moisLong === m);
             return (
-              <section key={m} className="lois__mois" aria-label={m}>
+              <section key={m} className="panneau__section" aria-label={m}>
                 <h2 className="lois__mois-titre">{m} <span>{duMois.length} texte{duMois.length > 1 ? 's' : ''} voté{duMois.length > 1 ? 's' : ''}</span></h2>
                 <ul className="lois__liste">
                   {duMois.map((l) => <LigneLoi key={l.id} l={l} />)}
@@ -75,9 +63,9 @@ export function Lois() {
               </section>
             );
           })}
-          {liste.length === 0 && <p className="section-intro">Aucune loi ne correspond à ta recherche.</p>}
-          <p className="note-tirage"><Icon name="info" size={16} /> Source : scrutins publics du Sénat (senat.fr). Liste mise à jour après chaque séance.</p>
-        </div>
+          {liste.length === 0 && <p className="panneau__section panneau__vide">Aucune loi ne correspond à ta recherche.</p>}
+          <p className="note-tirage panneau__note"><Icon name="info" size={16} /> Source : scrutins publics du Sénat (senat.fr). Dernière mise à jour le 9 déc.</p>
+        </article>
       </div>
     </Page>
   );
@@ -90,10 +78,10 @@ function LigneLoi({ l }: { l: Loi }) {
   const tot = TOTAL_SIEGES;
   return (
     <li>
-      <Link href={`/comprendre/senat/${l.id}`} className="carte ligne-loi">
+      <Link href={`/comprendre/senat/${l.id}`} className="ligne-loi">
         <span className="ligne-loi__date"><strong>{l.jour}</strong>{l.mois}</span>
         <span className="ligne-loi__corps">
-          <span className="ligne-loi__meta"><span className="etiquette">{l.theme}</span> {l.type}, scrutin public n° {l.numero}</span>
+          <span className="ligne-loi__meta"><span className="etiquette">{l.theme}</span> {l.type}, scrutin public n° {l.numero}</span>
           <strong>{l.titre}</strong>
         </span>
         <span className="ligne-loi__resultat">

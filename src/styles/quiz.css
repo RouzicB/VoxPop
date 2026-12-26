@@ -2,16 +2,22 @@
 .page-quiz__principal {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 28px;
 }
 
-.page-quiz__entete {
-  display: grid;
-  gap: 6px;
+/* The question stays in sight: a lower pattern when the window is not tall */
+@media (max-height: 1000px) {
+  .page-quiz .bandeau__motif {
+    --case: 11px;
+    height: 124px;
+  }
 }
 
-.page-quiz__entete p {
-  color: var(--texte-secondaire);
+@media (max-width: 599px) {
+  .page-quiz .bandeau__motif {
+    --case: 8px;
+    height: 84px;
+  }
 }
 
 .quiz {
@@ -464,6 +470,6 @@
 
 @media (max-width: 959px) {
   .page-quiz__principal {
-    gap: 24px;
+    gap: 28px;
   }
 }

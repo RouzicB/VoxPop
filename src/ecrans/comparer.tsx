@@ -55,8 +55,7 @@ export function Themes() {
 
   return (
     <Page className="themes">
-      <Bandeau titre="Comparer les programmes" intro="Choisis un sujet : tous les candidats sont présentés de la même façon." motif="climat" className="desktop-only" />
-      
+      <Bandeau page="comparer" titre="Comparer les programmes" className="desktop-only" />
 
       <div className="themes__recherche">
         <Champ

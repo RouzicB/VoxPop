@@ -82,12 +82,13 @@
 
   /* Elevation */
   --ombre-carte: 0 10px 28px -6px rgb(58 38 32 / 7%), 0 1px 2px 0 rgb(58 38 32 / 5%);
-  --ombre-nav: 0 8px 24px 0 rgb(59 38 31 / 8%);
   --ombre-panneau: 0 -8px 32px 0 rgb(58 38 32 / 14%);
 
   /* Layout */
   --contenu-max: 1200px;
   --marge-mobile: 16px;
+  --sous-menu: 20px; /* between the top bar and the page */
+  --colle: 114px; /* where sticky blocks stop, below the top bar */
   --tabbar-h: 84px; /* bar, air under it, and the sun that sticks out */
 
   color-scheme: light;
@@ -113,7 +114,6 @@
   --ciel: #40211b;
   --voile: rgb(8 5 4 / 66%);
   --ombre-carte: 0 12px 28px -8px rgb(0 0 0 / 45%), 0 1px 2px 0 rgb(0 0 0 / 30%);
-  --ombre-nav: 0 10px 28px 0 rgb(0 0 0 / 45%);
   color-scheme: dark;
 }
 
@@ -145,7 +145,7 @@
 /* …except on the light surfaces (dark line) and on the bars that are the same in both themes */
 :root[data-theme='sombre'] :is(
   .btn--primaire, .btn--sombre, .btn-icone--plein, .puce--actif, .puce--sombre, .etiquette--sombre, .rappel--actif,
-  .entete__onglet--actif, .entete__monvote, .barre-laterale__item--actif, .etapes-parole .actif, .soleil, .une, .toast,
+  .entete, .barre-laterale__item--actif, .etapes-parole .actif, .soleil, .une, .toast,
   .barre-mobile, .onglets, .pied, .lecteur, .shorts__lecteur, .mini-lecteur
 ) {
   --ic-moutarde: #e0a630;
@@ -184,4 +184,10 @@
   --palette-petrole: var(--petrole);
   --palette-chocolat: var(--chocolat);
   --palette-lin: var(--lin);
+}
+
+@media (min-width: 960px) {
+  :root {
+    --sous-menu: 56px;
+  }
 }

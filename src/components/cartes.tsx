@@ -9,27 +9,32 @@ import { ageEtFonction, nomComplet, partiDe, type Candidat } from '../data/candi
 import { PAS_DE_PROPOSITION } from '../data/themes';
 
 export function CarteVideo({ video, statut, numero, horizontal }: {
-  video: Video; statut?: 'vue' | 'en-cours'; numero?: string; horizontal?: boolean;
+  video: Video; statut?: 'vue' | 'en-cours'; numero?: number; horizontal?: boolean;
 }) {
   return (
     <Link href={`/decryptages/${video.id}`} className={cx('carte-video', horizontal && 'carte-video--h')}>
       <span className="carte-video__vignette">
         {video.image ? <img src={video.image} alt="" loading="lazy" decoding="async" /> : <span className="damier-vignette" />}
         <span className="carte-video__voile" aria-hidden />
-        {numero && <span className="carte-video__num">{numero}</span>}
-        {statut && (
-          <span className={cx('carte-video__statut', `carte-video__statut--${statut}`)}>
-            <Icon name={statut === 'vue' ? 'check' : 'circle-play'} size={12} strokeWidth={2.2} fill="none" />
-            {statut === 'vue' ? 'Vue' : 'En cours'}
-          </span>
-        )}
         <span className="duree">{duree(video.duree)}</span>
         {statut === 'en-cours' && <span className="carte-video__progres" aria-hidden><span /></span>}
       </span>
       <span className="carte-video__txt">
         <span className="carte-video__tag mobile-only">{video.tag}</span>
         <strong>{video.titre}</strong>
-        <span>{dureeLongue(video.duree)}, sous-titrée</span>
+        {numero ? (
+          <span className="carte-video__suivi">
+            Vidéo {numero}
+            {statut && (
+              <span className={cx('carte-video__statut', `carte-video__statut--${statut}`)}>
+                <Icon name={statut === 'vue' ? 'check' : 'circle-play'} size={12} strokeWidth={2.2} fill="none" />
+                {statut === 'vue' ? 'Vue' : 'En cours'}
+              </span>
+            )}
+          </span>
+        ) : (
+          <span>{dureeLongue(video.duree)}, sous-titrée</span>
+        )}
       </span>
     </Link>
   );

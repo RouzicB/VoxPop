@@ -10,6 +10,7 @@ import '../styles/base.css';
 import '../styles/layout.css';
 import '../styles/ui.css';
 import '../styles/pages.css';
+import '../styles/comprendre.css';
 import '../styles/accueil.css';
 import '../styles/quiz.css';
 import '../styles/grands-ecrans.css';

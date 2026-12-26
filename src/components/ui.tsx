@@ -14,16 +14,6 @@ import { TERMES } from '../data/glossaire';
 import { useUI } from '../state/ui';
 import { nbSujets, type Theme } from '../data/themes';
 import coin56 from '../assets/motifs/debats-coin-56.svg';
-import bandeauClimat from '../assets/motifs/bandeau-climat.svg';
-import bandeauDeuxSoleils from '../assets/motifs/bandeau-deux-soleils.svg';
-import bandeauLune from '../assets/motifs/bandeau-lune.svg';
-import bandeauNuit from '../assets/motifs/bandeau-nuit.svg';
-import bandeauSoleilLevant from '../assets/motifs/bandeau-soleil-levant.svg';
-import bandeauClimatSombre from '../assets/motifs/bandeau-climat-sombre.svg';
-import bandeauDeuxSoleilsSombre from '../assets/motifs/bandeau-deux-soleils-sombre.svg';
-import bandeauLuneSombre from '../assets/motifs/bandeau-lune-sombre.svg';
-import bandeauNuitSombre from '../assets/motifs/bandeau-nuit-sombre.svg';
-import bandeauSoleilLevantSombre from '../assets/motifs/bandeau-soleil-levant-sombre.svg';
 
 /* ---------- Button ---------- */
 
@@ -296,33 +286,22 @@ export function Sources({ texte, url, titre = 'Sources', className }: { texte: s
   );
 }
 
-/** Light and dark versions: bright stripes would dazzle at night. */
-const MOTIFS = {
-  climat: [bandeauClimat.src, bandeauClimatSombre.src],
-  'deux-soleils': [bandeauDeuxSoleils.src, bandeauDeuxSoleilsSombre.src],
-  nuit: [bandeauNuit.src, bandeauNuitSombre.src],
-  'soleil-levant': [bandeauSoleilLevant.src, bandeauSoleilLevantSombre.src],
-  lune: [bandeauLune.src, bandeauLuneSombre.src],
-};
-
-export type Motif = keyof typeof MOTIFS;
-
-/** Page banner: title, intro and a "Climat" motif panel on the right. */
-export function Bandeau({ titre, intro, motif = 'climat', children, etroit, className }: {
-  titre: ReactNode; intro?: ReactNode; motif?: Motif; children?: ReactNode; etroit?: boolean; className?: string;
+/** Page banner, after the cards of the brand guide: a frame, the pattern of the page over the whole width, the title below.
+ * The patterns are masks (src/assets/motifs/page-*.svg), coloured in ui.css for both themes.
+ * Comprendre draws the same shapes everywhere: `sujet` gives the colours of the section. */
+export function Bandeau({ page, sujet, titre, children, className }: {
+  page: 'comparer' | 'comprendre' | 'partis' | 'senat' | 'debats' | 'verifier' | 'mon-vote' | 'methode'; sujet?: string; titre: ReactNode; children?: ReactNode; className?: string;
 }) {
   return (
-    <section className={cx('bandeau', etroit && 'bandeau--etroit', className)}>
-      <div className="bandeau__texte">
+    <header className={cx('bandeau', className)}>
+      <div className={cx('bandeau__motif', `bandeau__motif--${page}`, sujet && `motif--${sujet}`)} aria-hidden>
+        {sujet && <><i className="motif__arche" /><i className="motif__disque" /><i className="motif__bloc" /><i className="motif__sol" /></>}
+      </div>
+      <div className="bandeau__cadre">
         <h1 className="bandeau__titre">{titre}</h1>
-        {intro && <p className="bandeau__intro">{intro}</p>}
         {children}
       </div>
-      <div className="bandeau__motif" aria-hidden>
-        <img src={MOTIFS[motif][0]} alt="" loading="lazy" className="en-clair" />
-        <img src={MOTIFS[motif][1]} alt="" loading="lazy" className="en-sombre" />
-      </div>
-    </section>
+    </header>
   );
 }
 

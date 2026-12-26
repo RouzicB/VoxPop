@@ -10,11 +10,11 @@ import { SautVideo } from '../components/SautVideo';
 import { Volume } from '../components/Volume';
 import { useStore } from '../state/store';
 import { useUI } from '../state/ui';
-import { revenir } from '../lib/mouvement';
+import { revenir, useBascule } from '../lib/mouvement';
 import { cx, partager } from '../lib/utils';
 import { useSauts, useTape } from '../lib/lecture';
 import { useVersionVideo } from '../lib/videos';
-import { SHORTS, dureeLongue, type Short } from '../data/comprendre';
+import { SHORTS, type Short } from '../data/comprendre';
 import { sousTitres } from '../data/sousTitres';
 
 const N = SHORTS.length;
@@ -32,6 +32,7 @@ export function Shorts() {
   const { prefs, setPref } = useStore();
   const [pos, setPos] = useState(() => MILIEU + rangDe(chemin));
   const s = shortA(pos);
+  const bascule = useBascule(s.id);
   // On the server only the first short exists; the scroller appears around it before the first picture
   const [pret, setPret] = useState(false);
   const [lecture, setLecture] = useState(false);
@@ -239,102 +240,85 @@ export function Shorts() {
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('wheel', onWheel); };
   }, [aller, lire, sauter, router]);
 
-  const suivants = [1, 2, 3, 4].map((k) => pos + k);
-
   return (
     <div className="shorts">
       <button type="button" className="shorts__fermer" onClick={() => revenir(router, '/comprendre')} aria-label="Fermer les shorts">
         <Icon name="x" size={22} color="#fffbf5" />
       </button>
-      <div className="shorts__scene">
-        <div className="shorts__lecteur">
-          <div ref={defil} className={cx('shorts__defil', pret && 'shorts__defil--pret')} onScroll={surDefil} tabIndex={-1}>
-            {pret && Array.from({ length: N * TOURS }, (_, i) => <span key={i} className="shorts__cran" style={{ top: `${i * 100}%` }} aria-hidden />)}
-            {[0, 1, 2].map((k) => {
-              const i = pos + ((k - (pos % 3) + 4) % 3) - 1; // the place that this player has around the current one
-              const x = shortA(i);
-              const actif = i === pos;
-              return (
-                <div key={k} className="shorts__diapo" style={{ top: `${(pret ? i : i - pos) * 100}%` }} aria-hidden={!actif || undefined} inert={!actif}>
-                  <div className="shorts__film" onClick={toucher}>
-                    <img src={x.image} alt="" />
-                    <video
-                      ref={(v) => { videos.current[k] = v; }}
-                      className={cx((prefs.audioSeul || !vus.includes(i)) && 'shorts__video--cachee')}
-                      src={pret && charges.includes(i) ? `/videos/shorts/${x.id}${version}` : undefined}
-                      preload="auto"
-                      playsInline
-                      loop
-                      muted={prefs.muet || sourdine}
-                      aria-hidden
-                      tabIndex={-1}
-                      onPlaying={() => setVus((v) => (v.includes(i) ? v : [...v, i]))}
-                      onPlay={() => actif && setLecture(true)}
-                      onPause={() => actif && setLecture(false)}
-                      onError={() => { if (actif) { setLecture(false); setErreur(true); } }}
-                    />
-                  </div>
-                  <span className="shorts__voile" aria-hidden />
-                  <div className="shorts__infos">
-                    {actif && (erreur
-                      ? <p className="shorts__st" role="alert">La vidéo n’a pas pu être chargée. Vérifie ta connexion, puis réessaie.</p>
-                      : prefs.sousTitres && <SousTitre key={i} short={x} videos={videos} k={k} />)}
-                    <p className="shorts__auteur">
-                      <span className="auteur__vp" aria-hidden>VP</span>
-                      VoxPop Décryptage <Icon name="badge-check" size={14} color="#fffbf5" fill="var(--palette-petrole)" />
-                      <span className="shorts__tag">{x.tag}</span>
-                    </p>
-                    {actif ? <h1>{x.titre}</h1> : <p className="shorts__titre">{x.titre}</p>}
-                    <p className="shorts__desc">{x.description}</p>
-                    {x.decryptage && (
-                      <Link href={`/decryptages/${x.decryptage}`} className="shorts__lien">Voir le décryptage complet <Icon name="arrow-right" size={16} /></Link>
-                    )}
-                  </div>
-                  <Actions short={x} className="mobile-only" onSources={() => setSources(true)} />
-                </div>
-              );
-            })}
-          </div>
-          <Progres key={pos} videos={videos} k={pos % 3} />
-          <div className="shorts__ctrl">
-            <button type="button" onClick={lire} aria-label={lecture ? 'Pause' : 'Lecture'}><Icon name={lecture ? 'pause' : 'play'} size={20} color="#fffbf5" fill={lecture ? 'none' : '#fffbf5'} /></button>
-            <Volume className="volume--pastille" sourdine={sourdine} onSon={remettreSon} />
-            <button type="button" onClick={() => setPref('sousTitres', !prefs.sousTitres)} aria-label="Sous-titres" aria-pressed={prefs.sousTitres}><Icon name="captions" size={20} color="#fffbf5" fill={prefs.sousTitres ? 'var(--palette-moutarde)' : 'none'} /></button>
-          </div>
-          {sourdine && lecture && (
-            <button type="button" className="shorts__son" onClick={remettreSon}><Icon name="volume-x" size={18} color="#fffbf5" fill="none" /> Activer le son</button>
-          )}
-          <button type="button" className={cx('shorts__centre', lecture && 'shorts__centre--lecture', auto && !erreur && 'shorts__centre--auto')} onClick={lire} aria-label={lecture ? 'Pause' : 'Lecture'}>
-            <Icon name={lecture ? 'pause' : 'play'} size={30} color="#fffbf5" fill={lecture ? 'none' : '#fffbf5'} />
-          </button>
-          <SautVideo saut={saut} />
-        </div>
-        <Actions short={s} className="desktop-only" onSources={() => setSources(true)} />
+      {/* Computers: the words on the left of the video, the buttons against it, the arrows at the edge of the screen */}
+      <div className="shorts__cote desktop-only">
+        <section key={s.id} className={cx('carte shorts__fiche', bascule)} aria-label="À propos de ce short">
+          <Auteur tag={s.tag} />
+          <h1>{s.titre}</h1>
+          <p className="shorts__desc">{s.description}</p>
+          {s.decryptage && <Bouton variante="contour" iconeFin="arrow-right" to={`/decryptages/${s.decryptage}`}>Voir le décryptage complet</Bouton>}
+        </section>
       </div>
-      <aside className="shorts__cote desktop-only">
-        <div className="shorts__nav">
-          <button type="button" onClick={() => aller(-1)} aria-label="Short précédent"><Icon name="arrow-up" size={22} /></button>
-          <button type="button" onClick={() => aller(1)} aria-label="Short suivant"><Icon name="arrow-up" size={22} style={{ transform: 'rotate(180deg)' }} /></button>
-          <p>Au clavier&nbsp;: ↑ ↓<br />± 5 secondes&nbsp;: ← →</p>
-        </div>
-        <h2 className="sous-titre">À suivre</h2>
-        <ul className="shorts__suivants">
-          {suivants.map((i) => {
+      <div className="shorts__lecteur">
+        <div ref={defil} className={cx('shorts__defil', pret && 'shorts__defil--pret')} onScroll={surDefil} tabIndex={-1}>
+          {pret && Array.from({ length: N * TOURS }, (_, i) => <span key={i} className="shorts__cran" style={{ top: `${i * 100}%` }} aria-hidden />)}
+          {[0, 1, 2].map((k) => {
+            const i = pos + ((k - (pos % 3) + 4) % 3) - 1; // the place that this player has around the current one
             const x = shortA(i);
+            const actif = i === pos;
             return (
-              <li key={x.id}>
-                <Link
-                  href={`/shorts/${x.id}`}
-                  onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); allerA(i); }}
-                >
-                  <img src={x.image} alt="" loading="lazy" />
-                  <span><strong>{x.titre}</strong><span>{x.tag}, {dureeLongue(x.duree)}</span></span>
-                </Link>
-              </li>
+              <div key={k} className="shorts__diapo" style={{ top: `${(pret ? i : i - pos) * 100}%` }} aria-hidden={!actif || undefined} inert={!actif}>
+                <div className="shorts__film" onClick={toucher}>
+                  <img src={x.image} alt="" />
+                  <video
+                    ref={(v) => { videos.current[k] = v; }}
+                    className={cx((prefs.audioSeul || !vus.includes(i)) && 'shorts__video--cachee')}
+                    src={pret && charges.includes(i) ? `/videos/shorts/${x.id}${version}` : undefined}
+                    preload="auto"
+                    playsInline
+                    loop
+                    muted={prefs.muet || sourdine}
+                    aria-hidden
+                    tabIndex={-1}
+                    onPlaying={() => setVus((v) => (v.includes(i) ? v : [...v, i]))}
+                    onPlay={() => actif && setLecture(true)}
+                    onPause={() => actif && setLecture(false)}
+                    onError={() => { if (actif) { setLecture(false); setErreur(true); } }}
+                  />
+                </div>
+                <span className="shorts__voile" aria-hidden />
+                <div className="shorts__infos">
+                  {actif && (erreur
+                    ? <p className="shorts__st" role="alert">La vidéo n’a pas pu être chargée. Vérifie ta connexion, puis réessaie.</p>
+                    : prefs.sousTitres && <SousTitre key={i} short={x} videos={videos} k={k} />)}
+                  <Auteur tag={x.tag} />
+                  {actif ? <h1>{x.titre}</h1> : <p className="shorts__titre">{x.titre}</p>}
+                  <p className="shorts__desc">{x.description}</p>
+                  {x.decryptage && (
+                    <Link href={`/decryptages/${x.decryptage}`} className="shorts__lien">Voir le décryptage complet <Icon name="arrow-right" size={16} /></Link>
+                  )}
+                </div>
+                <Actions short={x} className="mobile-only" onSources={() => setSources(true)} />
+              </div>
             );
           })}
-        </ul>
-      </aside>
+        </div>
+        <Progres key={pos} videos={videos} k={pos % 3} />
+        <div className="shorts__ctrl">
+          <button type="button" onClick={lire} aria-label={lecture ? 'Pause' : 'Lecture'}><Icon name={lecture ? 'pause' : 'play'} size={20} color="#fffbf5" fill={lecture ? 'none' : '#fffbf5'} /></button>
+          <Volume className="volume--pastille" sourdine={sourdine} onSon={remettreSon} />
+          <button type="button" onClick={() => setPref('sousTitres', !prefs.sousTitres)} aria-label="Sous-titres" aria-pressed={prefs.sousTitres}><Icon name="captions" size={20} color="#fffbf5" fill={prefs.sousTitres ? 'var(--palette-moutarde)' : 'none'} /></button>
+        </div>
+        {sourdine && lecture && (
+          <button type="button" className="shorts__son" onClick={remettreSon}><Icon name="volume-x" size={18} color="#fffbf5" fill="none" /> Activer le son</button>
+        )}
+        <button type="button" className={cx('shorts__centre', lecture && 'shorts__centre--lecture', auto && !erreur && 'shorts__centre--auto')} onClick={lire} aria-label={lecture ? 'Pause' : 'Lecture'}>
+          <Icon name={lecture ? 'pause' : 'play'} size={30} color="#fffbf5" fill={lecture ? 'none' : '#fffbf5'} />
+        </button>
+        <SautVideo saut={saut} />
+      </div>
+      <div className="shorts__cote desktop-only">
+        <Actions short={s} onSources={() => setSources(true)} />
+        <div className="shorts__nav">
+          <button type="button" onClick={() => aller(-1)} aria-label="Short précédent" aria-keyshortcuts="ArrowUp"><Icon name="arrow-up" size={24} /></button>
+          <button type="button" onClick={() => aller(1)} aria-label="Short suivant" aria-keyshortcuts="ArrowDown"><Icon name="arrow-up" size={24} style={{ transform: 'rotate(180deg)' }} /></button>
+        </div>
+      </div>
       <Feuille ouvert={sources} onClose={() => setSources(false)} surTitre="Shorts" surIcone="library" titre="Sources" pied={<Bouton pleine onClick={() => setSources(false)}>Compris</Bouton>}>
         <p>{s.sources}</p>
         <p className="feuille__note">Chaque vidéo cite ses sources officielles. Une erreur ? Signale-la depuis le décryptage complet.</p>
@@ -343,7 +327,15 @@ export function Shorts() {
   );
 }
 
-function Actions({ short, className, onSources }: { short: Short; className: string; onSources: () => void }) {
+const Auteur = ({ tag }: { tag: string }) => (
+  <p className="shorts__auteur">
+    <span className="auteur__vp" aria-hidden>VP</span>
+    <span className="shorts__nom">VoxPop Décryptage <Icon name="badge-check" size={14} color="#fffbf5" fill="var(--palette-petrole)" /></span>
+    <span className="shorts__tag">{tag}</span>
+  </p>
+);
+
+function Actions({ short, className, onSources }: { short: Short; className?: string; onSources: () => void }) {
   const { utile, basculer, enregistres } = useStore();
   const { toast } = useUI();
   const chemin = `/shorts/${short.id}`;

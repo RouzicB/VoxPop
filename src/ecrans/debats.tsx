@@ -9,14 +9,14 @@ import {
 } from '../components/ui';
 import { CarteProposition } from '../components/cartes';
 import { Lecteur } from '../components/Lecteur';
+import { CalendrierDebats } from '../components/CalendrierDebats';
 import { ListeChapitres } from '../components/ListeChapitres';
 import { FormulaireCompte } from '../components/FormulaireCompte';
 import { Page } from '../components/layout/Layout';
 import { useStore } from '../state/store';
 import { useUI } from '../state/ui';
-import { useBascule } from '../lib/mouvement';
 import { cx, horloge, nombre, useHydrate, useTirage } from '../lib/utils';
-import { AGENDA, DIRECT, NOTE_EXEMPLE, REPLAYS, nomInvite, replay as trouverReplay, type Question } from '../data/debats';
+import { AGENDA, DIRECT, NOTE_EXEMPLE, REPLAYS, dateLongue, jourMois, nomInvite, replay as trouverReplay, type Question } from '../data/debats';
 import { CANDIDATS } from '../data/candidats';
 import { THEMES_PAR_ID, trouverSujet } from '../data/themes';
 import { verification } from '../data/verifications';
@@ -29,109 +29,94 @@ const NoteExemple = () => <p className="note-tirage note-exemple"><Icon name="in
 export function Debats() {
   const { rappels, basculer } = useStore();
   const { toast } = useUI();
-  const [vue, setVue] = useState<'avenir' | 'replays'>('avenir');
-  const bascule = useBascule(vue);
+  const [vise, setVise] = useState<string>();
 
+  // A day of the calendar shows its card, wherever it is on the screen
+  const choisir = (id: string) => {
+    setVise(id);
+    document.getElementById(`debat-${id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
   const rappel = (id: string, titre: string) => {
     const on = basculer('rappels', id);
-    toast(on ? `Rappel activé : ${titre}` : 'Rappel retiré', 'bell');
+    toast(on ? `Rappel activé : ${titre}` : 'Rappel retiré', 'bell');
   };
 
   return (
     <Page className="debats">
-      <Segment
-        label="Débats"
-        valeur={vue}
-        onChange={setVue}
-        options={[{ v: 'avenir', label: 'À venir' }, { v: 'replays', label: 'Replays' }]}
-        className="debats__segment-mobile mobile-only"
-      />
-      <Bandeau
-        className="mobile-hidden"
-        titre="Débats"
-        intro="Les candidat·es face à face, en direct ou en replay. Chaque temps de parole sera chronométré et affiché pendant le débat."
-        motif="deux-soleils"
-      >
-        <div className="puces">
-          <Link href="/debats/direct" className="puce puce--sombre"><Icon name="radio" size={16} /> En direct maintenant : {DIRECT.titre}</Link>
-          <button type="button" className="puce" onClick={() => setVue('avenir')}><Icon name="calendar" size={16} /> {AGENDA.length} débats à venir</button>
-          <button type="button" className="puce" onClick={() => setVue('replays')}><Icon name="history" size={16} /> {REPLAYS.length} replays</button>
-        </div>
-        <Segment
-          label="Débats"
-          valeur={vue}
-          onChange={setVue}
-          options={[{ v: 'avenir', label: 'À venir' }, { v: 'replays', label: 'Replays' }]}
-          className="debats__segment"
-        />
-      </Bandeau>
-      <NoteExemple />
+      <Bandeau page="debats" titre="Débats" className="mobile-hidden" />
 
       <section className="carte direct-une" aria-labelledby="h-direct">
-        <Link href="/debats/direct" className="direct-une__visuel">
+        {/* Same target as the button below: once is enough for the keyboard and screen readers */}
+        <Link href="/debats/direct" className="direct-une__visuel" tabIndex={-1} aria-hidden>
           <img src={DIRECT.image} alt="" />
-          <span className="direct-une__haut">
-            <span className="etiquette etiquette--sombre">Aujourd’hui depuis {DIRECT.depuis}</span>
-            <BadgeDirect clair />
-          </span>
-          <span className="direct-une__titre">{DIRECT.titre}</span>
-          <span className="direct-une__lecture" aria-hidden><Icon name="play" size={26} color="#fffbf5" fill="#fffbf5" /></span>
+          <BadgeDirect clair />
+          <span className="lecture-ronde" />
         </Link>
         <div className="direct-une__txt">
-          <p className="surtitre">En ce moment</p>
+          <p className="surtitre">Aujourd’hui depuis {DIRECT.depuis}</p>
           <h2 id="h-direct">{DIRECT.titre}</h2>
-          <ul className="avatars" aria-label="Invité·es">
-            {DIRECT.intervenants.map(({ lettre }) => <li key={lettre}><span className="sr-only">{nomInvite(lettre)}</span><Initiale lettre={lettre} taille={40} /></li>)}
-          </ul>
-          <p><span className="desktop-only">{DIRECT.invites}</span><span className="mobile-only">5 invité·es et 2 jeunes citoyens tirés au sort</span></p>
-          <div className="actions">
-            <Bouton icone="play" to="/debats/direct">Regarder</Bouton>
-            <Bouton variante="contour" icone="calendar" onClick={() => document.getElementById('h-calendrier')?.scrollIntoView({ behavior: 'smooth' })}>Calendrier</Bouton>
+          <p>{DIRECT.resume}</p>
+          <div className="direct-une__invites">
+            <ul className="avatars" aria-label="Invité·es">
+              {DIRECT.intervenants.map(({ lettre }) => <li key={lettre}><span className="sr-only">{nomInvite(lettre)}</span><Initiale lettre={lettre} taille={40} /></li>)}
+            </ul>
+            <p>{DIRECT.invites}</p>
           </div>
+          <Bouton icone="play" to="/debats/direct">Regarder le direct</Bouton>
+          <NoteExemple />
         </div>
       </section>
 
-      {vue === 'avenir' ? (
-        <section key="avenir" className={bascule} aria-labelledby="h-calendrier">
-          <h2 className="titre-section" id="h-calendrier">Calendrier</h2>
-          <ul className="grille-agenda carte-mobile">
+      <section aria-labelledby="h-calendrier">
+        <h2 className="titre-section" id="h-calendrier">Prochains débats</h2>
+        <p className="section-intro">Active un rappel pour ne pas les rater.</p>
+        <div className="debats__agenda">
+          <CalendrierDebats vise={vise} onVise={setVise} onChoix={choisir} />
+          <ul className="grille-agenda">
             {AGENDA.map((d) => {
               const on = rappels.includes(d.id);
               return (
-                <li key={d.id} className="carte agenda">
-                  <span className="badge-date"><span>{d.jour}</span><strong>{d.num}</strong></span>
-                  <span className="agenda__txt"><strong>{d.titre}</strong><span>{d.detail}</span></span>
-                  <button type="button" className={cx('btn-icone', on && 'btn-icone--actif')} aria-pressed={on} aria-label={on ? `Retirer le rappel : ${d.titre}` : `Me rappeler : ${d.titre}`} onClick={() => rappel(d.id, d.titre)}>
-                    <Icon name="bell" size={20} fill={on ? 'var(--ic-moutarde)' : 'none'} />
+                <li key={d.id} id={`debat-${d.id}`} className={cx('carte agenda', d.id === vise && 'agenda--vise')} onMouseEnter={() => setVise(d.id)} onMouseLeave={() => setVise(undefined)}>
+                  <span className="badge-date" aria-hidden><span>{dateLongue(d.jour).slice(0, 3)}</span><strong>{Number(d.jour.slice(8))}</strong></span>
+                  <div className="agenda__txt"><h3>{d.titre}</h3><p>{dateLongue(d.jour)} à {d.heure}</p><p>{d.invites}</p></div>
+                  <button
+                    type="button"
+                    className={cx('btn btn--contour agenda__rappel', on && 'agenda__rappel--actif')}
+                    aria-label={`${on ? 'Rappel activé' : 'Me rappeler'} : ${d.titre}`}
+                    onClick={() => rappel(d.id, d.titre)}
+                  >
+                    <Icon name="bell" size={18} fill={on ? 'var(--ic-moutarde)' : 'none'} /> <span>{on ? 'Rappel activé' : 'Me rappeler'}</span>
                   </button>
                 </li>
               );
             })}
           </ul>
-        </section>
-      ) : (
-        <section key="replays" className={bascule} aria-labelledby="h-replays">
-          <h2 className="titre-section" id="h-replays">Replays</h2>
-          <ul className="grille-replays">
-            {REPLAYS.map((r) => (
-              <li key={r.id}>
-                <Link href={`/debats/replays/${r.id}`} className="carte carte-replay">
-                  <span className="carte-replay__img">
-                    <img src={r.image} alt="" loading="lazy" />
-                    <span className="duree">{r.duree}</span>
-                  </span>
-                  <span className="carte-replay__txt">
-                    <span className="surtitre">Replay du {r.date}</span>
-                    <strong>{r.titre}</strong>
-                    <span>{r.chapitres.length} chapitres et {r.verifs.length} vérification{r.verifs.length > 1 ? 's' : ''}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="note-tirage"><Icon name="captions" size={16} /> Tous les replays sont sous-titrés et découpés par thème.</p>
-        </section>
-      )}
+        </div>
+      </section>
+
+      <section aria-labelledby="h-replays">
+        <h2 className="titre-section" id="h-replays">Replays</h2>
+        <p className="section-intro">Tous sous-titrés et découpés par thème.</p>
+        <ul className="grille-replays">
+          {REPLAYS.map((r) => (
+            <li key={r.id}>
+              <Link href={`/debats/replays/${r.id}`} className="carte carte-replay">
+                <span className="carte-replay__img">
+                  <img src={r.image} alt="" loading="lazy" />
+                  <span className="lecture-ronde" aria-hidden />
+                  <span className="duree">{r.duree}</span>
+                </span>
+                <span className="carte-replay__txt">
+                  <span className="surtitre">{jourMois(r.jour)}</span>
+                  <strong>{r.titre}</strong>
+                  <span>{r.resume}</span>
+                  <span className="carte-replay__infos">{r.chapitres.length} chapitres et {r.verifs.length} vérification{r.verifs.length > 1 ? 's' : ''}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </Page>
   );
 }
@@ -483,7 +468,7 @@ export function Replay() {
           <header className="direct__entete">
             <p className="surtitre">Débat en replay</p>
             <h1 className="titre-page">{r.titre}</h1>
-            <p className="direct__meta">Diffusé le {r.date}, durée {r.duree}</p>
+            <p className="direct__meta">Diffusé le {jourMois(r.jour)}, durée {r.duree}</p>
             <NoteExemple />
             <div className="actions">
               <Bouton variante="contour" taille="sm" icone="file-text" onClick={() => setTranscription(true)}>Transcription</Bouton>

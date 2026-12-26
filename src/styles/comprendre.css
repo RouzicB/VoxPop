@@ -1,0 +1,391 @@
+/* Comprendre: the right-hand side is a single card (D17/M34, D20a, D21/M38).
+   A tinted head, then sections separated by a line. Nothing lies directly on the background ribbon. */
+
+.panneau {
+  min-width: 0;
+  overflow: clip; /* not hidden: the index of the glossary sticks */
+  border-radius: var(--r-panel);
+}
+
+.panneau .carte {
+  box-shadow: none;
+}
+
+/* ---------- Head: the framed pattern ---------- */
+.panneau > .bandeau {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (min-width: 960px) {
+  .panneau > .bandeau .bandeau__cadre {
+    padding-inline: 18px; /* in line with the sections below */
+  }
+}
+
+@media (min-width: 1180px) {
+  .panneau > .bandeau .bandeau__cadre {
+    padding-inline: 26px;
+  }
+}
+
+.panneau > .bandeau + .panneau__section {
+  border-top: 1px solid var(--bordure);
+}
+
+/* Subjects: where to start, a text and the next video */
+.panneau__depart {
+  display: grid;
+  gap: 24px;
+}
+
+.panneau__texte {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+}
+
+
+.panneau__description {
+  max-width: 560px;
+  line-height: 1.55;
+  color: var(--texte-secondaire);
+}
+
+.panneau__infos {
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.panneau__video {
+  position: relative;
+  order: -1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.panneau__video > :is(img, .damier-vignette) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The next video: its picture fills the side of the head */
+.panneau__video {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 240px;
+  padding-top: 18px;
+  color: var(--sur-photo);
+}
+
+.panneau__video > img {
+  transition: transform 0.4s;
+}
+
+.panneau__video:hover > img {
+  transform: scale(1.03);
+}
+
+/* In the space left above the words: it never touches them */
+.panneau__lecture {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  margin: auto;
+  border-radius: 50%;
+  background: #fffbf5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5.5v13l11-6.5z' fill='%233a2620'/%3E%3C/svg%3E") center / 28px no-repeat;
+  box-shadow: 0 6px 20px rgb(30 20 16 / 30%);
+  transition: transform 0.2s;
+}
+
+.panneau__video:hover .panneau__lecture {
+  transform: scale(1.06);
+}
+
+.panneau__legende {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: -56px;
+  padding: 72px 76px 20px 20px; /* room for the duration */
+  /* The veil starts above the text, however many lines it has: white stays readable on any picture */
+  background: linear-gradient(180deg, transparent, rgb(30 20 16 / 72%) 64px, rgb(30 20 16 / 88%));
+  font-size: 0.875rem;
+}
+
+.panneau__legende strong {
+  font-family: var(--famille-titrage);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.panneau__video .duree {
+  z-index: 1;
+  right: 16px;
+  bottom: 20px;
+}
+
+/* One mark per video */
+.etapes-vues {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  color: var(--texte-secondaire);
+}
+
+.etapes-vues > span {
+  display: flex;
+  flex: 1;
+  gap: 5px;
+  max-width: 260px;
+}
+
+.etapes-vues i {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--texte-principal) 16%, transparent);
+}
+
+.etapes-vues .vue {
+  background: var(--texte-principal);
+}
+
+.etapes-vues .en-cours {
+  background: linear-gradient(90deg, var(--texte-principal) 45%, color-mix(in srgb, var(--texte-principal) 16%, transparent) 45%);
+}
+
+.etapes-vues p {
+  white-space: nowrap;
+}
+
+.panneau__texte .actions {
+  margin-top: 4px;
+}
+
+/* ---------- Sections ---------- */
+.panneau__section {
+  padding: 24px 16px;
+}
+
+:is(.panneau__section, .parti__entete) + .panneau__section {
+  border-top: 1px solid var(--bordure);
+}
+
+.panneau__section > .filtres {
+  margin-bottom: 24px;
+}
+
+.panneau__vide {
+  color: var(--texte-secondaire);
+}
+
+.panneau__note {
+  padding: 18px 16px;
+  border-top: 1px solid var(--bordure);
+}
+
+.panneau__pied {
+  display: grid;
+  gap: 28px;
+  padding: 28px 16px;
+  border-top: 1px solid var(--bordure);
+  font-size: 0.9375rem;
+}
+
+.panneau__pied h2 {
+  margin-bottom: 14px;
+  font-family: var(--famille-titrage);
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+
+.panneau__pied .note-tirage {
+  margin-top: 12px;
+}
+
+.panneau__mots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Videos ---------- */
+.grille-videos {
+  display: grid;
+  gap: 28px;
+}
+
+.carte-video__suivi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.carte-video__statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--texte-principal);
+}
+
+.sujet-comprendre .rail--shorts > li {
+  width: 150px;
+}
+
+.rail--shorts .carte-short {
+  width: 100%;
+}
+
+.carte-short .duree {
+  top: auto;
+  bottom: 12px;
+}
+
+.carte-short__titre {
+  bottom: 34px;
+}
+
+@media (min-width: 600px) {
+  .grille-videos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 700px) {
+  .panneau__depart {
+    grid-template-columns: minmax(0, 1fr) 42%;
+    gap: 32px;
+  }
+  .panneau__video {
+    order: 0;
+    height: auto;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1179px) {
+  .panneau__legende strong {
+    font-size: 1.125rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .panneau__section {
+    padding: 32px;
+  }
+  .panneau__section > .filtres {
+    margin-bottom: 28px;
+  }
+  .panneau__note {
+    padding: 20px 32px;
+  }
+  .panneau__pied {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    padding: 32px;
+  }
+  .grille-videos {
+    gap: 32px 24px;
+  }
+  .sujet-comprendre .rail--shorts {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .sujet-comprendre .rail--shorts > li {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1180px) {
+  .panneau__depart {
+    grid-template-columns: minmax(0, 1fr) 46%;
+    gap: 40px;
+  }
+  .panneau :is(.parti__identite, .parti__faits > div:first-child) {
+    padding-left: 40px;
+  }
+  .panneau__section {
+    padding: 32px 40px 36px;
+  }
+  .panneau__note {
+    padding-inline: 40px;
+  }
+  .panneau__pied {
+    padding: 32px 40px 36px;
+  }
+  .grille-videos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Laws of the Senate: rows inside the card ---------- */
+.lois__mois-titre {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-family: var(--famille-titrage);
+  font-weight: 700;
+  font-size: 1.375rem;
+}
+
+.lois__mois-titre span {
+  font-weight: 400;
+  font-size: 0.8125rem;
+  color: var(--texte-secondaire);
+}
+
+.lois__liste li + li {
+  border-top: 1px solid var(--bordure);
+}
+
+.ligne-loi {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 14px;
+  padding-block: 20px;
+}
+
+.ligne-loi__corps > strong {
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+
+.ligne-loi:hover .ligne-loi__corps > strong {
+  text-decoration-color: currentcolor;
+}
+
+@media (min-width: 960px) {
+  .ligne-loi {
+    grid-template-columns: 68px 1fr 210px 20px;
+    gap: 24px;
+    padding-block: 24px;
+  }
+}
+
+.lois__liste li:last-child .ligne-loi {
+  padding-bottom: 0;
+}
+
+/* ---------- Parties ---------- */
+.grille-phares li,
+.parti__candidat {
+  background: var(--fond-principal);
+}

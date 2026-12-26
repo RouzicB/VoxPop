@@ -228,7 +228,7 @@ export function MesSignalements() {
           ))}
         </ul>
       </section>
-      <p className="note-tirage"><Icon name="clock" size={16} /> On te répond sous 48 h. Tes signalements restent anonymes pour les autres utilisateurs.</p>
+      <p className="note-tirage"><Icon name="clock" size={16} /> On te répond sous 48 h. Tes signalements restent anonymes pour les autres utilisateurs.</p>
       <Bouton variante="contour" icone="scan-search" onClick={() => ouvrir({ type: 'demander-verif' })}>Demander une vérification</Bouton>
     </CadreCompte>
   );

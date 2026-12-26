@@ -51,16 +51,17 @@
 }
 
 .page {
+  --air: 32px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding-top: 8px;
+  gap: var(--air);
+  padding-top: var(--sous-menu);
 }
 
 @media (min-width: 960px) {
   .page {
-    gap: 32px;
-    padding-top: 32px;
+    --air: 48px;
+    gap: var(--air);
   }
 }
 
@@ -90,28 +91,38 @@
   letter-spacing: 0.01em;
 }
 
-/* ---------- Desktop header (floating pill) ---------- */
+/* ---------- Desktop header ----------
+   Same dark panel as on phones, hemmed with the colours of the background ribbon. Same colours in both themes. */
 .entete {
+  --bande: 4px;
   position: sticky;
   top: 0;
   z-index: 50;
-  padding: 16px 24px 0;
+  margin-bottom: 8px; /* the hem hangs over it */
+  padding-inline: 24px;
+  border-radius: 0 0 28px 28px;
+  background: var(--footer-fond);
+  color: var(--footer-texte);
+  box-shadow:
+    0 var(--bande) 0 var(--moutarde),
+    0 calc(2 * var(--bande)) 0 var(--orange),
+    0 calc(3 * var(--bande)) 0 var(--terracotta),
+    0 calc(4 * var(--bande)) 0 var(--petrole),
+    0 calc(4 * var(--bande) + 10px) 24px -6px rgb(30 22 19 / 25%);
 }
 
-.entete__pilule {
+.entete__contenu {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   max-width: var(--contenu-max);
-  height: 56px;
+  height: 72px;
   margin-inline: auto;
-  padding: 0 8px 0 11px;
-  border: 1px solid var(--bordure);
-  border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--fond-carte) 92%, transparent);
-  backdrop-filter: blur(9px);
-  -webkit-backdrop-filter: blur(9px);
-  box-shadow: var(--ombre-nav);
+}
+
+.entete a:focus-visible,
+.entete button:focus-visible {
+  outline-color: #f0c55f;
 }
 
 .entete__logo {
@@ -119,38 +130,59 @@
   border-radius: 12px;
 }
 
+.entete .logo__texte {
+  font-size: 1.5rem;
+}
+
 .entete__onglets {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  gap: 4px;
+  gap: 14px;
 }
 
 .entete__onglet {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+  gap: 11px;
+  height: 40px;
+  padding: 0 14px 0 6px;
   border-radius: var(--r-pill);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.9375rem;
-  color: var(--texte-secondaire);
+  color: rgb(243 235 221 / 82%);
   white-space: nowrap;
-  transition: background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, color 0.2s;
 }
 
 .entete__onglet:hover {
-  background: var(--fond-accentue);
-  color: var(--texte-principal);
+  background: rgb(255 255 255 / 10%);
+  color: var(--footer-texte);
 }
 
 .entete__onglet--actif,
 .entete__onglet--actif:hover {
-  background: var(--texte-principal);
-  color: var(--fond-carte);
-  font-weight: 600;
+  background: none;
+  color: #f0c55f;
 }
 
-.entete__onglet--actif svg path[fill]:not([fill='none']) {
-  fill: var(--palette-orange);
+.entete__icone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--footer-texte);
+  transition: color 0.2s;
+}
+
+/* The sun behind the current section. It travels to the next one where the browser can follow it (animations.css). */
+.entete__onglet--actif .entete__icone {
+  --ic-moutarde: #fffcf7;
+  background: var(--moutarde);
+  box-shadow: 0 0 0 3px var(--orange), 0 0 0 6px var(--terracotta);
+  color: var(--chocolat);
 }
 
 .entete__recherche {
@@ -158,21 +190,21 @@
   align-items: center;
   gap: 8px;
   width: 196px;
-  min-width: 44px;
-  height: 44px;
+  min-width: 40px;
+  height: 40px;
   margin-left: auto;
-  padding: 0 8px 0 14px;
-  border: 1px solid var(--bordure);
+  padding: 0 14px;
   border-radius: var(--r-pill);
-  background: var(--fond-carte);
-  font-size: 0.875rem;
-  color: var(--texte-secondaire);
+  background: rgb(255 255 255 / 12%);
+  font-size: 0.9375rem;
+  color: inherit;
 }
 
 .entete__recherche span {
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -191,17 +223,24 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
+  height: 40px;
+  margin-inline: 4px; /* room for the rings */
+  padding: 0 16px;
   border-radius: var(--r-pill);
-  background: var(--cta-fond);
-  color: var(--texte-inverse);
+  background: var(--moutarde);
+  color: var(--chocolat);
   font-weight: 600;
   font-size: 0.9375rem;
   white-space: nowrap;
 }
 
 .entete__monvote:hover {
-  background: var(--cta-presse);
+  background: #edba50;
+}
+
+/* On its page, the button takes the rings of the sun */
+.entete__monvote--actif {
+  box-shadow: 0 0 0 3px var(--orange), 0 0 0 6px var(--terracotta);
 }
 
 .entete__compte {
@@ -211,38 +250,45 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--fond-carte);
+  background: rgb(255 255 255 / 12%);
 }
 
-.entete__compte--connecte {
-  background: var(--cta-doux);
-  color: var(--cta-fond);
+.entete__recherche:hover,
+.entete__compte:hover {
+  background: rgb(255 255 255 / 20%);
 }
 
-@media (max-width: 1180px) {
+.entete__compte--connecte,
+.entete__compte--connecte:hover {
+  background: var(--lin);
+  color: var(--chocolat);
+}
+
+/* The search field needs a large screen: before that, a circle like on phones leaves air around the words */
+@media (max-width: 1679px) {
   .entete__recherche {
-    width: 44px;
+    width: 40px;
     padding: 0;
     justify-content: center;
   }
   .entete__recherche span {
     display: none;
   }
-  .entete__onglet {
-    padding: 8px 10px;
-  }
 }
 
-/* Larger text on a small laptop: the words stay, the icons of the tabs make room */
-@media (max-width: 1100px) {
-  :root[data-texte='agrandi'] .entete__onglet svg {
-    display: none;
+/* Small laptops: the word goes under its icon, like in the phone's tab bar */
+@media (max-width: 1280px) {
+  .entete__onglets {
+    gap: 8px;
   }
-}
-
-@media (max-width: 1000px) {
   .entete__onglet {
-    padding: 8px;
+    flex-direction: column;
+    gap: 8px;
+    height: 60px;
+    padding: 7px 10px 0;
+    border-radius: 18px;
+    font-size: 0.8125rem;
+    line-height: 1.2;
   }
 }
 
@@ -272,12 +318,15 @@
     0 calc(4 * var(--bande) + 10px) 20px -6px rgb(30 22 19 / 25%);
 }
 
-.barre-mobile .logo__marque {
+:is(.entete, .barre-mobile) .logo__marque {
   background: rgb(255 255 255 / 12%);
 }
 
 .barre-mobile .logo__texte {
   font-size: min(1.5rem, 6.4vw);
+}
+
+:is(.entete, .barre-mobile) .logo__texte {
   color: inherit;
 }
 
@@ -497,13 +546,25 @@
   border-radius: 20px;
 }
 
-/* ---------- Footer ---------- */
+/* ---------- Footer ----------
+   The top bar, mirrored: same panel, same hem, same marks. */
 .pied {
+  --bande: 4px;
   position: relative;
   z-index: 1;
   margin-top: auto;
+  border-radius: 28px 28px 0 0;
   background: var(--footer-fond);
   color: var(--footer-texte);
+  box-shadow:
+    0 calc(-1 * var(--bande)) 0 var(--moutarde),
+    0 calc(-2 * var(--bande)) 0 var(--orange),
+    0 calc(-3 * var(--bande)) 0 var(--terracotta),
+    0 calc(-4 * var(--bande)) 0 var(--petrole);
+}
+
+.pied a:focus-visible {
+  outline-color: #f0c55f;
 }
 
 /* The circles fill the footer, behind its text */
@@ -511,6 +572,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
+  border-radius: inherit;
   background-position: center bottom;
   background-repeat: repeat-x;
   background-size: auto 100%;
@@ -519,9 +581,10 @@
 
 .pied__corps {
   display: flex;
+  flex-wrap: wrap; /* larger text on a small laptop: the links go under the name */
   justify-content: space-between;
-  gap: 48px;
-  padding: 44px max(24px, calc((100% - var(--contenu-max)) / 2)) 32px;
+  gap: 36px 48px;
+  padding: 48px max(24px, calc((100% - var(--contenu-max)) / 2)) 32px;
 }
 
 .pied__logo {
@@ -551,33 +614,60 @@
 .pied__titre {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
   font-weight: 700;
   font-size: 0.8125rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--palette-moutarde);
+  color: #f0c55f;
 }
 
+/* The sun of the bars, small */
 .pied__titre::before {
   content: '';
   width: 8px;
   height: 8px;
+  margin-left: 4px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--moutarde);
+  box-shadow: 0 0 0 2px var(--orange), 0 0 0 4px var(--terracotta);
 }
 
 .pied__colonnes ul {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 2px;
   font-size: 1rem;
 }
 
+.pied__colonnes a {
+  display: block;
+  margin-inline: -12px; /* the words stay in line with the titles */
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+
 .pied__colonnes a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  background: rgb(255 255 255 / 10%);
+}
+
+.pied__colonnes a[aria-current] {
+  color: #f0c55f;
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
+}
+
+@media (max-width: 1180px) {
+  .pied__colonnes {
+    gap: 40px;
+  }
+  .pied__slogan {
+    font-size: 1.25rem;
+  }
 }
 
 .pied__mentions {
@@ -611,7 +701,7 @@
     width: 640px;
     height: auto;
     max-height: calc(100vh - 140px);
-    margin: 88px auto 0;
+    margin: 100px auto 0;
     border: 1px solid var(--bordure);
     border-radius: var(--r-card-lg);
     background: var(--fond-carte);
@@ -860,6 +950,12 @@
 body.sans-defilement {
   overflow: hidden;
   padding-right: var(--barre, 0); /* width of the scrollbar that has just gone */
+}
+
+/* The bars that go from edge to edge also cover that place */
+body.sans-defilement :is(.entete, .barre-mobile, .pied) {
+  margin-right: calc(-1 * var(--barre, 0px));
+  border-right: var(--barre, 0) solid transparent;
 }
 
 body.sans-defilement .fond-rubans {

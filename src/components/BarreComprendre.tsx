@@ -2,7 +2,7 @@
 import { Link } from './Lien';
 import { Icon } from './icons/Icon';
 import { cx } from '../lib/utils';
-import { SHORTS, SUJETS_COMPRENDRE, SUJETS_LECTURE, SUJETS_VIDEO, type SujetComprendre } from '../data/comprendre';
+import { SUJETS_COMPRENDRE, SUJETS_LECTURE, SUJETS_VIDEO, type SujetComprendre } from '../data/comprendre';
 
 export const TEINTES_SUJETS = ['moutarde', 'rose', 'rose', 'moutarde', 'sauge', 'petrole', 'sauge', 'petrole'];
 
@@ -28,13 +28,6 @@ export function BarreComprendre({ actif, mobile }: { actif: string; mobile?: boo
         <h2 className="barre-laterale__titre"><Icon name="circle-play" size={18} /> À regarder</h2>
         <ul>
           {SUJETS_VIDEO.map((s) => <Lien key={s.id} s={s} actif={s.id === actif} />)}
-          <li>
-            <Link href="/shorts" className="barre-laterale__item">
-              <span className="pastille teinte-rose"><Icon name="play" size={18} /></span>
-              <span className="barre-laterale__txt"><strong>Shorts</strong><span>{SHORTS.length} vidéos courtes</span></span>
-              <Icon name="chevron-right" size={18} className="barre-laterale__chevron" />
-            </Link>
-          </li>
         </ul>
         <h2 className="barre-laterale__titre"><Icon name="book-open" size={18} /> À lire</h2>
         <ul>
